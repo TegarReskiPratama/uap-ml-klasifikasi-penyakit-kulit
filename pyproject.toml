@@ -1,0 +1,9 @@
+[project]
+name = "uap-ml-klasifikasi-penyakit-kulit"
+version = "0.1.0"
+description = "Klasifikasi Penyakit Kulit Menggunakan Arsitektur ConvNeXt-Tiny dan ResNet50 dengan Explainable Artificial Intelligence"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pdm]
+distribution = false
