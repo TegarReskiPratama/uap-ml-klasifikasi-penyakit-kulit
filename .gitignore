@@ -1,0 +1,39 @@
+# Python dan lingkungan lokal
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+__pypackages__/
+.pdm-python
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Konfigurasi lokal
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+kaggle.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dataset dan hasil pelatihan lokal
+/data/*
+!/data/.gitkeep
+*.zip
+*.tar.gz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.keras
+/checkpoints/
+/runs/
+/wandb/
