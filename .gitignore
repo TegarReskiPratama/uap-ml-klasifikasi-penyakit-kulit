@@ -37,3 +37,17 @@ Thumbs.db
 /checkpoints/
 /runs/
 /wandb/
+
+# Agregat aman. Dilarang memasukkan foto, arsip dataset dan keluaran mentah.
+!/data/public/
+!/data/ood/
+/data/public/*
+!/data/public/manifest.json
+!/data/public/research.json
+/data/ood/*
+!/data/ood/ood_metrics.json
+!/data/ood/ood_config.json
+*.npz
+*.ipynb
+*.pkl
+*.log

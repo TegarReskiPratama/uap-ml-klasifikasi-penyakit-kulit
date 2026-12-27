@@ -1,0 +1,14 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit==1.69.0
+torch==2.8.0+cpu
+torchvision==0.23.0+cpu
+numpy==2.2.6
+pandas==2.3.3
+Pillow==12.3.0
+scipy==1.16.3
+scikit-learn==1.7.2
+scikit-image==0.25.2
+shap==0.48.0
+lime==0.2.0.1
+requests>=2.32.4,<3
+reportlab>=4.2,<6

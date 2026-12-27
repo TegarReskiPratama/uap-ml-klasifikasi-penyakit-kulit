@@ -1,0 +1,177 @@
+{
+  "version": "bricklab-ood-1",
+  "config_sha256": "fe9e6b68c69b6c64b43c542a8296dc63974966e580c13915919004920157edd8",
+  "samples": {
+    "kalibrasi": {
+      "validasi": 1998,
+      "oi_bangunan": 50,
+      "oi_transport": 50,
+      "oi_fauna": 50,
+      "oi_vegetasi": 50
+    },
+    "laporan": {
+      "validasi": 1964,
+      "oi_transport": 100,
+      "oi_fauna": 100,
+      "oi_vegetasi": 100,
+      "oi_bangunan": 100
+    }
+  },
+  "common": {
+    "auroc_ood": 0.8950127291242364,
+    "false_accept_ood": 345,
+    "far": 0.8625,
+    "false_reject_id": 27,
+    "frr": 0.01374745417515275,
+    "accepted_id": 1937,
+    "coverage": 0.9862525458248472,
+    "accepted_ood_by_source": {
+      "oi_bangunan": 83,
+      "oi_fauna": 95,
+      "oi_transport": 92,
+      "oi_vegetasi": 75
+    }
+  },
+  "models": {
+    "CN": {
+      "projection": {
+        "auroc_ood": 0.9999121690427698,
+        "false_accept_ood": 0,
+        "far": 0.0,
+        "false_reject_id": 89,
+        "frr": 0.04531568228105906,
+        "accepted_id": 1875,
+        "coverage": 0.9546843177189409,
+        "accepted_ood_by_source": {
+          "oi_bangunan": 0,
+          "oi_fauna": 0,
+          "oi_transport": 0,
+          "oi_vegetasi": 0
+        },
+        "correct_accepted_id": 1586,
+        "accuracy_accepted_id": 0.8458666666666667
+      },
+      "msp": {
+        "auroc_ood": 0.8816191446028514,
+        "false_accept_ood": 226,
+        "far": 0.565,
+        "false_reject_id": 91,
+        "frr": 0.04633401221995927,
+        "accepted_id": 1873,
+        "coverage": 0.9536659877800407,
+        "accepted_ood_by_source": {
+          "oi_bangunan": 59,
+          "oi_fauna": 60,
+          "oi_transport": 44,
+          "oi_vegetasi": 63
+        },
+        "correct_accepted_id": 1613,
+        "accuracy_accepted_id": 0.8611852642819007
+      },
+      "energy": {
+        "auroc_ood": 0.9679658859470469,
+        "false_accept_ood": 207,
+        "far": 0.5175,
+        "false_reject_id": 23,
+        "frr": 0.011710794297352342,
+        "accepted_id": 1941,
+        "coverage": 0.9882892057026477,
+        "accepted_ood_by_source": {
+          "oi_bangunan": 54,
+          "oi_fauna": 45,
+          "oi_transport": 40,
+          "oi_vegetasi": 68
+        },
+        "correct_accepted_id": 1636,
+        "accuracy_accepted_id": 0.8428645028335909
+      },
+      "combined": {
+        "auroc_ood": 0.9950420061099796,
+        "false_accept_ood": 0,
+        "far": 0.0,
+        "false_reject_id": 202,
+        "frr": 0.10285132382892057,
+        "accepted_id": 1762,
+        "coverage": 0.8971486761710794,
+        "accepted_ood_by_source": {
+          "oi_bangunan": 0,
+          "oi_fauna": 0,
+          "oi_transport": 0,
+          "oi_vegetasi": 0
+        },
+        "correct_accepted_id": 1525,
+        "accuracy_accepted_id": 0.8654937570942112
+      }
+    },
+    "RN": {
+      "projection": {
+        "auroc_ood": 0.9999541751527495,
+        "false_accept_ood": 0,
+        "far": 0.0,
+        "false_reject_id": 96,
+        "frr": 0.048879837067209775,
+        "accepted_id": 1868,
+        "coverage": 0.9511201629327902,
+        "accepted_ood_by_source": {
+          "oi_bangunan": 0,
+          "oi_fauna": 0,
+          "oi_transport": 0,
+          "oi_vegetasi": 0
+        },
+        "correct_accepted_id": 1548,
+        "accuracy_accepted_id": 0.828693790149893
+      },
+      "msp": {
+        "auroc_ood": 0.7840224032586558,
+        "false_accept_ood": 311,
+        "far": 0.7775,
+        "false_reject_id": 100,
+        "frr": 0.05091649694501019,
+        "accepted_id": 1864,
+        "coverage": 0.9490835030549898,
+        "accepted_ood_by_source": {
+          "oi_bangunan": 84,
+          "oi_fauna": 78,
+          "oi_transport": 72,
+          "oi_vegetasi": 77
+        },
+        "correct_accepted_id": 1573,
+        "accuracy_accepted_id": 0.8438841201716738
+      },
+      "energy": {
+        "auroc_ood": 0.8462601832993889,
+        "false_accept_ood": 361,
+        "far": 0.9025,
+        "false_reject_id": 13,
+        "frr": 0.006619144602851324,
+        "accepted_id": 1951,
+        "coverage": 0.9933808553971487,
+        "accepted_ood_by_source": {
+          "oi_bangunan": 91,
+          "oi_fauna": 91,
+          "oi_transport": 84,
+          "oi_vegetasi": 95
+        },
+        "correct_accepted_id": 1602,
+        "accuracy_accepted_id": 0.8211173757047668
+      },
+      "combined": {
+        "auroc_ood": 0.9984394093686354,
+        "false_accept_ood": 0,
+        "far": 0.0,
+        "false_reject_id": 209,
+        "frr": 0.10641547861507128,
+        "accepted_id": 1755,
+        "coverage": 0.8935845213849287,
+        "accepted_ood_by_source": {
+          "oi_bangunan": 0,
+          "oi_fauna": 0,
+          "oi_transport": 0,
+          "oi_vegetasi": 0
+        },
+        "correct_accepted_id": 1505,
+        "accuracy_accepted_id": 0.8575498575498576
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "arch": "RN",
+  "tag": "RN-O2",
+  "condition": "original",
+  "guarded": false,
+  "classes": [
+    "Atopic Dermatitis",
+    "Basal Cell Carcinoma",
+    "Benign Keratosis-like Lesions",
+    "Eczema",
+    "Melanocytic Nevi",
+    "Melanoma",
+    "Psoriasis dan penyakit terkait",
+    "Seborrheic Keratoses dan tumor jinak lain",
+    "Tinea dan infeksi jamur lain",
+    "Warts dan infeksi virus lain"
+  ],
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "size": 224,
+  "image": "EXIF, RGB, PIL bilinear, CHW float32 / 255, normalize",
+  "version": "UAP-2.2-final-1",
+  "training": "af0af968d0228e6bc5c3ebd46f8131d15de559bcb03f0db339be82bed207bd10",
+  "mode": "EKSPERIMEN PENUH",
+  "storage": "FP32",
+  "compute": "FP32",
+  "sha256": "475a98cf3df370e7307216b70225991dc8ebc814ac1b7fd08b39d1b3e15c8546",
+  "guard_buffers": [
+    "guard",
+    "guard_stem",
+    "guard_pool"
+  ],
+  "guard_active_area": 0.0,
+  "guard_rule": "nonaktif",
+  "packages": {
+    "torch": "2.8.0+cu126",
+    "torchvision": "0.23.0+cu126",
+    "Pillow": "12.3.0",
+    "numpy": "2.2.6",
+    "lime": "0.2.0.1",
+    "shap": "0.48.0",
+    "scikit-image": "0.25.2",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.16.3",
+    "numba": "0.67.0",
+    "opencv-python-headless": "4.11.0.86",
+    "python": "3.12.10"
+  },
+  "xai": [
+    "Grad-CAM++",
+    "LIME",
+    "SHAP"
+  ],
+  "note": "Demonstrasi akademik, tidak untuk diagnosis medis."
+}

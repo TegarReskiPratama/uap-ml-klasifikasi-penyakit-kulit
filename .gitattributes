@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.pt binary
+*.json -text
+brick_lab/three.r160.min.js -text
