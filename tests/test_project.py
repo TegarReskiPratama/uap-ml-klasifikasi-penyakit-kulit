@@ -24,7 +24,7 @@ def test_streamlit():
         assert len(at.get("component_instance")) == 1
 
 
-@pytest.mark.parametrize("bad", ["../test","folder/../etc","C:/data","/etc/password"])
+@pytest.mark.parametrize("bad", ["../test","folder/../etc","Z:/data","/etc/password"])
 def test_unsafe_path(bad):
     with pytest.raises(ValueError):
         safe(bad)

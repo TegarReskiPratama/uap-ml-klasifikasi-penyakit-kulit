@@ -31,7 +31,7 @@ function intake(i){
  return `<div class="tabs">${[['single','Satu foto'],['batch','Banyak foto'],['camera','Kamera']].map(([k,n])=>btn('mode-'+k,n,k===mode?'on':'')).join('')}</div>
  <div class="msg">${archs.map(a=>{const r=health.models[a];return `<div class="between"><b>${a}-O2</b><span class="${available.includes(a)?'good':'muted'}">${!r?.ready?'Model belum tersedia':r.calibrated?'Terverifikasi':health.demo?'Demo berlabel':'Kalibrasi diperlukan'}</span></div>`}).join('')}
  ${waiting.length?`<p class="muted">Unduh bobot resmi sekali ke server. Waktu awal bergantung pada jaringan.</p>${waiting.map(a=>btn('prepare-'+a,'Siapkan '+a+'-O2','wide')).join('')}${waiting.length===2?btn('prepare-both','Siapkan kedua model','primary wide'):''}`:''}
- ${!available.length&&!waiting.length?'<p>Periksa model.pt dan config.json di models/CN atau models/RN.</p>':''}
+ ${!available.length&&!waiting.length&&!Object.values(health.models).some(r=>r.ready)?'<p>Periksa model.pt dan config.json di models/CN atau models/RN.</p>':''}
  ${Object.values(health.models).some(r=>r.ready&&!r.calibrated)?'<p>Pemeriksaan gambar di luar cakupan belum tervalidasi.</p>':''}</div>
  ${available.length?`${pick('model','Model yang digunakan',options(available),model)}
  <p>Gunakan foto kulit yang fokus, terang merata dan tanpa identitas. Foto dikirim ke server setelah persetujuan dan diproses dalam sesi.</p>
@@ -72,6 +72,19 @@ function details(m){
  const legend={r2:'R² lokal',segments:'Segmen',samples:'Sampel',base_value:'Nilai dasar',residual:'Residu',min:'Min',max:'Maks',layer:'Lapisan',evals:'Evaluasi'};
  return Object.entries(m.details).map(([k,v])=>esc(legend[k]||k)+' '+(typeof v==='number'?(Number.isInteger(v)?v:num(v,6)):esc(v))).join('　·　')
 }
+function compareMaps(i, models, y){
+ const cells=[];
+ for(const m of methods){
+  for(const a of models){
+   const x=i.maps?.[a]?.[m];
+   if(x?.status==='ok'&&x.target===y&&x.budget===budget)
+    cells.push(picture(i.input,a+'-O2 · '+m,x.map));
+  }
+ }
+ if(cells.length<2)return '';
+ return '<section><h2>Perbandingan peta</h2><p class="muted">Target tetap · '+esc(data.health.labels[y])+
+  '. Semua peta memakai masukan dan anggaran yang sama. Nilai warna relatif terhadap tiap peta.</p><div class="pair">'+cells.join('')+'</div></section>'
+}
 function explain(i){
  const aa=accepts(i);
  if(!aa.length)return (i?selection()+(i.status==='preview'?noImage():refusal(i)):noImage())+btn('xresearch','Evaluasi XAI penelitian','wide');
@@ -93,7 +106,7 @@ function explain(i){
  <p class="muted">${method==='Grad-CAM++'?'Kuning menunjukkan dukungan positif.':method==='LIME'?'LIME · '+(budget==='Cepat'?'48 sampel, 25 segmen.':'1.000 sampel, 100 segmen.'):'SHAP Partition · '+(budget==='Cepat'?32:500)+' evaluasi. Masker blur 31 × 31.'} ${method!=='Grad-CAM++'?'Merah (+) mendukung target, biru (−) menurunkan skor.':''}</p>
  ${btn('xai','Hitung '+method,'primary wide')}
  <label>Opasitas <output id="percent">${opacity}%</output><input type="range" min="0" max="100" value="${opacity}" id="opacity"></label>
- ${outputs}<p class="muted">Peta menunjukkan pengaruh terhadap skor. Skala tiap metode berbeda. Satu penghitungan memakai seed 42 dan tidak menentukan batas lesi.</p>
+ ${compareMaps(i,list(xModel),target)}${outputs}<p class="muted">Peta menunjukkan pengaruh terhadap skor. Skala tiap metode berbeda. Satu penghitungan memakai seed 42 dan tidak menentukan batas lesi.</p>
  ${btn('xresearch','Evaluasi XAI penelitian','wide')}`
 }
 function reports(i){

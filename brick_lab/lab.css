@@ -77,3 +77,7 @@ footer.bar{bottom:0;height:var(--bot);border-top:1px solid #384f5c;gap:20px}
 #mobileLegend{top:13%;font-size:20px}#mobileLegend small{letter-spacing:2px;color:var(--ice)}
 #mobileHint{bottom:13%;font-size:13px;color:#bad2df}
 }
+@media(min-width:1011px){#footnote{padding-right:100px}}
+@media(max-width:1010px){#hint{padding-right:96px}}
+@media(max-width:640px){#hint{display:none}}
+@media(max-width:719px){#panel{padding-bottom:70px}}
