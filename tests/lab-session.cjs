@@ -23,7 +23,7 @@ async function openLab(page) {
     if (lab && await lab.locator('#room:not([hidden])').isVisible().catch(() => false)) {
       verifyOrigin(page, lab);
       assert(await lab.evaluate(() => data.brand === 'DermaLens / Brick Lab 06'
-        && data.research?.run === '01_da4ec591c01c' && rooms.length === 21),
+        && data.research?.run === '01_da4ec591c01c' && rooms.length === 22),
         'Identitas aplikasi atau versi riset tidak sesuai.');
       return lab;
     }

@@ -20,11 +20,12 @@ const rooms=[
  ['18','Alat kebersihan',15.25,-20.4,'Ikuti petugas','cleaning'],
  ['15','Kantor staf',15.25,-14.3,'Buka arsip','research'],
  ['16','Ruang rapat',15.25,-8.2,'Perbandingan','compare'],
- ['17','Kafetaria',15.25,-2.1,'Istirahat','seat'],
+ ['17','Brick Café',15.25,-2.1,'Istirahat','seat'],
  ['14','Ruang tunggu',15.25,4,'Peta fasilitas','map']
 ];
 for(const r of rooms)if(r.length===6)r.push(r[2],r[3]+.75);
 const bays=rooms.slice(11);
+rooms.push(['22','Kamar istirahat R.P.D.',10.5,-26.6,'Temukan ranjang','rest',10.45,-25.65]);
 function addWings({T,main,piece,bar,pin,block,handle,sign,pane,worktop,crt,keys,chair,camera,lamp,fan,shade,lights,simple,box,tube,plate,bevel,peg}){
  const steel=0x536675,ink=0x152230,silver=0xa5b0b2,ruby=0xd12021,amber=0xffb539,ice=0xb9f6ff,green=0x45ffb0,coal=0x0a1018;
  // Satu lantai. Dua bukaan samping dan jalur lintas di selatan.
@@ -57,7 +58,7 @@ function addWings({T,main,piece,bar,pin,block,handle,sign,pane,worktop,crt,keys,
     if(i>4)for(let q=0;q<6;q++)piece(x,1.34+.19*q,z+.224,.69,.085,.057,ink)
    }
    bar(s*15.32,2.98,z+.232,5.62,.069,.06,j%3?ice:ruby);
-   if(!j){piece(10.48*s,1.76,z,3.78,3.52,.34,steel);fan(10.45*s,2.2,z+.23,.79)}
+   if(!j&&s<0){piece(10.48*s,1.76,z,3.78,3.52,.34,steel);fan(10.45*s,2.2,z+.23,.79)}
    if(j<5){
     for(let side of [-1,1]){
      const a=z+3.05+side*2.09;
@@ -132,65 +133,55 @@ function addWings({T,main,piece,bar,pin,block,handle,sign,pane,worktop,crt,keys,
   }
   handle(x,1.49,b,3.95,2.86,1.21,id,label,action)
  }
- // Jalur lintas di sisi dalam dan pagar pengaman.
- for(let j=-12;j<=12;j++){
-  const x=j*1.5;
-  for(let k=0;k<2;k++)piece(x,-.087,7.59+k*1.72,1.474,.159,1.705,j%2?0x263340:0x283c48);
-  piece(x,.037,9.8,1.46,.066,.23,j%2?amber:ink);
-  piece(x,.78,10.22,.15,1.56,.165,steel);pin(x,1.57,10.22,ruby);
-  for(let i=-2;i<=2;i++)piece(x+i*.28,.59,10.22,.028,.98,.028,silver)
+ const white=0xe9f0fa;
+ for(let j=-12;j<=12;j++)for(let k=0;k<4;k++){
+  piece(j*1.5,-.087,7.59+k*1.72,1.474,.159,1.705,j%2?0x263340:0x283c48)
  }
- block(0,10.22,38,.24,1.58);
- for(let h of [.21,1.09])piece(0,h,10.22,37.5,.093,.1,ink);
- for(let i=-12;i<=12;i++)for(let j=0;j<6;j++){
-  const x=i*1.5,z=11+j*1.5;
-  piece(x,-.143,z,1.48,.24,1.48,(i+j)%2?0x18212c:0x1f2a39);
-  if(j===0)piece(x,.011,z,.85,.04,.09,ruby)
- }
+ // Sayap utara. Pintu menghadap perpanjangan koridor kanan.
+ piece(10.53,-.08,-26.68,6.86,.16,6.48,0x303b46);
  for(const s of [-1,1]){
-  block(s*4.6,9.18,1.02,.79);block(s*10.3,9.18,1.02,.79);
-  for(const x of [2.25,7.5,14.99]){
-   piece(x*s,1.5,10.24,.47,3,.52,ink);
-   bar(x*s,2.78,10.24,.48,.19,.54,x===7.5?ice:ruby);
-   block(x*s,10.24,.48,.54)
-  }
+  const x=10.5+s*3.44;
+  piece(x,1.57,-26.62,.24,3.14,6.58,steel);block(x,-26.62,.25,6.58,3.14);
+  piece(10.5+s*2.38,1.55,-23.45,2.12,3.1,.22,ink);block(10.5+s*2.38,-23.45,2.12,.24,3.1);
+  bar(10.5+s*1.35,1.54,-23.32,.08,2.98,.07,ruby);
+  for(let i=0;i<15;i++)pin(x,3.17,-29.63+.42*i,i%4?steel:ruby)
  }
- // Mobil dinas, barikade, lampu rotator, dan strip reflektif.
- const cobalt=0x16469b,white=0xe9f0fa;
- const carZ=11.86;
- piece(0,.53,carZ,4.76,.61,1.93,cobalt,bevel);
- piece(0,.94,carZ,4.61,.37,1.92,white,bevel);
- piece(0,1.03,carZ,4.65,.23,1.98,cobalt,plate);
- piece(.05,1.42,carZ,2.97,.73,1.78,0x0a1b2b,bevel);
- piece(.1,1.81,carZ,2.68,.17,1.8,white,plate);
- piece(-1.76,1.14,carZ,1.21,.09,1.87,cobalt,plate);
- piece(-1.42,1.42,carZ,.16,.89,1.69,0x254458,box,false,0,0,-.46);
- for(const side of [-1,1]){
-  piece(.12,1.48,carZ+side*.91,.1,.78,.085,ink);
-  piece(side*2.25,.42,carZ,.32,.24,1.97,ink);
-  bar(-2.4,.84,carZ+.67*side,.14,.232,.415,amber);
-  bar(2.37,.84,carZ+.67*side,.14,.232,.415,ruby);
-  for(const x of [-1.5,1.51]){
-   piece(x,.51,carZ+side*.97,1,.357,1,coal,tube,false,Math.PI/2);
-   piece(x,.51,carZ+side*1.16,.58,.071,.58,steel,tube,false,Math.PI/2);
-   piece(x,.51,carZ+side*1.21,.26,.056,.26,silver,tube,false,Math.PI/2)
-  }
-  const signal=side<0?0xff2415:0x2e93ff;
-  piece(.06,1.95,carZ+.32*side,.52,.13,.55,ink);
-  lights.push(simple(main,.06,2.09,carZ+.32*side,.48,.17,.52,signal,plate,true));
-  for(const n of [1,2,3,4]){
-   const x=side*(n*3.7+.56);
-   piece(x,.41,10.55,3.42,.82,.54,steel,plate);
-   piece(x,.42,10.837,3.17,.53,.042,coal);
-   for(let k=-4;k<=4;k++)piece(x+k*.347,.42,10.88,.202,.51,.039,amber,box,false,0,0,-.42);
-   for(const s of [-1,1]){
-    piece(x+1.69*s,.63,10.55,.19,1.26,.61,steel,plate);
-    piece(x+1.69*s,1.31,10.55,.21,.18,.21,ruby,tube,true)
-   }
-  }
+ piece(10.5,1.61,-29.88,7,3.22,.31,ink);block(10.5,-29.88,7,.32,3.22);
+ sign(10.6,2.94,-29.69,3.25,.63,'22 / R.P.D.  REST','#ffd398');
+ // Tempat tidur, bantal dan selimut
+ piece(8.55,.34,-26.51,1.74,.68,3.49,ink,plate);block(8.55,-26.51,1.74,3.49,1.04);
+ piece(8.55,.77,-26.51,1.78,.22,3.52,white,bevel);
+ piece(8.55,.91,-26.04,1.79,.16,2.58,0x285584,bevel);
+ for(const z of [-25.13,-25.35])piece(8.55,1,z,1.76,.025,.077,amber);
+ piece(8.55,.95,-27.78,1.3,.23,.62,white,bevel);
+ piece(8.55,.83,-28.29,1.79,1.66,.17,steel);
+ piece(10.15,.51,-28.82,1.14,1.02,1.12,0x895137,plate);block(10.15,-28.82,1.14,1.12,1.85);
+ piece(10,1.34,-28.7,.091,.63,.091,amber,tube);bar(10,1.7,-28.7,.57,.43,.55,0xffcc85);
+ piece(10.51,1.26,-28.71,.32,.48,.26,ink);piece(10.65,1.76,-28.7,.036,.58,.036,steel);
+ sign(10.51,1.32,-28.55,.29,.15,'06');lamp(10.05,1.97,-28.45,0xff974b,17,5);
+ piece(8.24,2.56,-29.65,.81,.093,.81,white,tube,false,Math.PI/2);
+ piece(8.25,2.68,-29.56,.041,.26,.041,ink);piece(8.39,2.56,-29.56,.29,.046,.04,ink);
+ for(let i=0;i<2;i++){
+  piece(12.27+i*.91,1.26,-29.1,.88,2.52,.89,steel,plate);
+  sign(12.27+i*.91,2.02,-28.636,.77,.32,'R.P.D.');pin(12.27+i*.91,2.54,-29,steel);
  }
- sign(0,.738,carZ+1.003,1.49,.34,'R.P.D.','#e8f8ff');
- shade(0,carZ,6.25,3.6);
+ block(12.72,-29.1,1.8,.92);chair(11.39,-27.81);
+ piece(13.22,.39,-26,1.08,.78,2.34,0x194757,bevel);
+ piece(13.67,1.13,-26,.24,1.12,2.31,0x215467,bevel);
+ for(let i of [-1,1])piece(13.2,.99,-26+i*1.12,1.07,.46,.2,0x193b47,bevel);
+ block(13.22,-26,1.08,2.38,1.66);
+ lamp(12.11,3,-25,0xffc183,12,6);
+ // Mesin minuman, daftar menu, lampu gantung dan sofa kafe.
+ sign(14.35,2.54,-4.84,2.55,.53,'ESPRESSO  /  LATTE','#ffdfad');
+ piece(17.51,1.32,-4.13,.82,2.64,1.11,0x8e2323,plate);block(17.51,-4.13,.84,1.12);
+ for(let i=0;i<4;i++)for(let j=0;j<3;j++)piece(17.28+j*.23,.75+i*.412,-3.54,.18,.29,.14,[ruby,amber,ice][j],tube,true);
+ for(const x of [14.26,16.24]){
+  piece(x,3.24,-3.18,.04,.94,.04,ink,tube);bar(x,2.75,-3.18,.38,.22,.38,0xffca84)
+ }
+ piece(15.17,.39,.36,2.11,.78,.75,0x91302a,bevel);piece(15.17,1,.66,2.11,.79,.18,0x69392d,bevel);
+ block(15.17,.36,2.11,.82,1.42);
+ piece(13.26,.46,.35,.48,.92,.48,steel,tube);block(13.26,.35,.58,.58,1);
+ lamp(15,2.68,-1.62,0xffb976,12,5);
  // Benda kecil pada meja, tanda sektor, dan karakter ruang.
  for(const [x,z,name] of [[-4.9,-17.65,'02 / CITRA MEDIS'],[4.9,-17.65,'09 / KONTROL'],[-4.9,-11.86,'13 / RESEPSI'],[4.9,-11.86,'08 / SERVER'],[4.9,-23.1,'19 / MESIN']]){
   piece(x,3.61,z,4.21,.64,.21,ink);

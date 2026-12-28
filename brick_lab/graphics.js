@@ -78,12 +78,12 @@ function studioPipeline(T,R,C,S){
    'if(rad<.78+.68*dither)discard;}')
  }
 
- function finish(m,g){
+ function finish(m,g,player){
   if(m.isMeshPhongMaterial&&!m.transparent&&!m.map){
-   const key=m.color.getHex()+'/'+m.vertexColors+'/'+!!g.attributes.uv;
+   const key=!!player+'/'+m.color.getHex()+'/'+m.vertexColors+'/'+!!g.attributes.uv;
    if(cache.has(key))return cache.get(key);
    const n=new T.MeshStandardMaterial({color:m.color,vertexColors:m.vertexColors,metalness:.025,roughness:.385,roughnessMap:g.attributes.uv?rough:null});
-   n.onBeforeCompile=occlusion;cache.set(key,n);pbr.push(n);return n
+   if(!player)n.onBeforeCompile=occlusion;cache.set(key,n);pbr.push(n);return n
   }
   if(m.map)textures.add(m.map);
   if(m.isMeshStandardMaterial)pbr.push(m);
@@ -93,7 +93,7 @@ function studioPipeline(T,R,C,S){
   S.traverse(node=>{
    if(node.isPointLight){lamps.push(node);return}
    if(!node.material)return;
-   if(node.isMesh)node.material=Array.isArray(node.material)?node.material.map(m=>finish(m,node.geometry)):finish(node.material,node.geometry);
+   if(node.isMesh)node.material=Array.isArray(node.material)?node.material.map(m=>finish(m,node.geometry,node.userData.player)):finish(node.material,node.geometry,node.userData.player);
    const m=node.material;
    if(m.map)textures.add(m.map);
    if(m.transparent&&m.map&&m.color?.getHex()===0)contacts.push([m,m.opacity]);

@@ -12,7 +12,7 @@ function roster(){
  add('Kebersihan',[10.5,-8,'Mengepel'],[10.5,-13,'Menyapu'],[10.5,-15,'Ambil alat',0],[10.5,-8,'Dorong troli'],[10.5,-15,'Dorong troli']);
  add('Kebersihan',[14.75,-20.27,'Lap peralatan'],[15.5,-20.26,'Lap meja'],[14.75,-18.95,'Angkut sampah',-1.02],[15.55,-19,'Menyapu'],[15.3,-20.22,'Ambil alat']);
  add('Kebersihan',[-16.44,-7.91,'Lap kaca'],[-15.2,-7.97,'Lap komputer'],[-14.37,-6.8,'Mengepel']);
- add('Polisi',[-10.73,7.84,'Radio'],[-6.5,8.26,'Jaga akses',0],[5.91,8.29,'Patroli',0],[9.92,8.07,'Radio']);
+ add('Polisi',[-10.73,7.84,'Radio'],[-10.43,9.97,'Jaga akses',0],[-10.5,4,'Patroli',0],[-10.73,7.84,'Radio']);
  add('Keamanan',[.72,-8,'Periksa kartu',0],[.72,-16,'Patroli'],[.73,-18.8,'Radio'],[.61,-9.2,'Jaga akses',0]);
  add('Polisi',[-15,4.13,'Radio'],[-14,5.65,'Membaca laporan'],[-10.7,4,'Patroli']);
  add('Keamanan',[-4.79,-19.47,'Jaga B-07'],[-2.67,-19.76,'Periksa kartu',-1.57],[-3.5,-19.48,'Radio']);
@@ -34,8 +34,10 @@ function roster(){
  add('Karyawan',[14.7,-14.24,'Mengetik'],[15.95,-14.2,'Bawa dokumen'],[13.12,-6.84,'Diskusi',1.57]);
  add('Profesor',[15.24,-7.69,'Diskusi',0],[15.24,-7.69,'Membaca laporan'],[15.24,-7.69,'Diskusi',0]);
  add('Karyawan',[15.24,-6.32,'Diskusi'],[16.63,-6.31,'Membaca'],[14.77,-6.55,'Diskusi']);
- add('Karyawan',[15.26,-1.63,'Ambil kopi'],[15.26,-.38,'Membaca',0],[13.21,-.59,'Istirahat',1.57]);
+ add('Karyawan',[15.26,-1.63,'Ambil kopi'],[15.26,-.86,'Membaca',0],[16.26,-.75,'Istirahat',-1.57]);
  add('Karyawan',[-13.53,-20.12,'Bawa sampel'],[-10.56,-19.99,'Bawa sampel'],[-13.53,-14.23,'Bawa sampel']);
+ add('Barista',[15.17,-4.39,'Seduh kopi',0],[14.27,-4.4,'Ambil kopi',0]);
+ add('Medis',[-2.91,-14.48,'Membaca laporan'],[-3.15,-13.16,'Diskusi',0]);
  return people
 }
 function shiftSystem(T,S,bounds,doors,picks){
@@ -47,8 +49,8 @@ function shiftSystem(T,S,bounds,doors,picks){
   let x=player.x,z=player.z;
   const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075));
   for(let i=0;i<n;i++){
-   if(nav.free(x+dx/n,z))x+=dx/n;
-   if(nav.free(x,z+dz/n))z+=dz/n
+   if(sim.game?sim.game.free(x+dx/n,z):nav.free(x+dx/n,z))x+=dx/n;
+   if(sim.game?sim.game.free(x,z+dz/n):nav.free(x,z+dz/n))z+=dz/n
   }
   const d=Math.hypot(x-player.x,z-player.z);
   if(d>.0001){
@@ -72,14 +74,16 @@ function shiftSystem(T,S,bounds,doors,picks){
    workShift(sim,dt)
   }
   for(const d of doors){
-   const near=all.some(v=>Math.abs(v.z-d.z)<(d.side?1.62:2.15)&&Math.abs(v.x-d.x)<(d.side?1.94:1.81));
-   if(!d.near&&near&&Math.hypot(player.x-d.x,player.z-d.z)<2.26)action('wave');
+   const near=all.some(v=>!v.dead&&Math.abs(v.z-d.z)<(d.side?1.62:2.15)&&Math.abs(v.x-d.x)<(d.side?1.94:1.81));
+   if(!d.near&&near&&!player.sleep&&!player.sit&&Math.hypot(player.x-d.x,player.z-d.z)<2.26){
+    action('wave');labAudio.effect('door',d.x-player.x,d.z-player.z,.37)
+   }
    d.near=near;
    d.travel+=((near||d.hold?1:0)-d.travel)*(dt?1-Math.exp(-dt*7.5):0);
    if(d.side)continue;
    d.panels[0].position.x=-.72-d.travel*1.44;d.panels[1].position.x=.72+d.travel*1.44
   }
-  render.tick(t,dt,sim)
+  render.tick(t,dt,sim);sim.game?.animate(t);if(sim.game?.isDriving()||player.sleep)marker.visible=false
  }
  tick(0,0,'iso',lead.root);
  return {sim,move,action,tick,player,people,nav,lead,dispose(){K.dispose()}}
@@ -87,6 +91,8 @@ function shiftSystem(T,S,bounds,doors,picks){
 function workShift(sim,dt){
  const {area,people,player}=sim,{nav}=area;
  for(const w of people){
+  if(w.dead)continue;
+  if(w.greet>0){w.greet-=dt;w.speed=0;continue}
   w.time-=dt;
   if(!w.route.length&&w.time<=0){
    w.task=(w.task+1)%w.tasks.length;
@@ -106,7 +112,7 @@ function workShift(sim,dt){
    continue
   }
   const speed=(.92+.086*(w.ix%6)),f=Math.min(d,dt*speed)/d;
-  const can=(x,z)=>nav.free(x,z,.27)&&Math.hypot(player.x-x,player.z-z)>.7&&!people.some(o=>o!==w&&(o.x-x)**2+(o.z-z)**2<.43);
+  const can=(x,z)=>nav.free(x,z,.31)&&(!sim.game||sim.game.canStaff(x,z,w))&&Math.hypot(player.x-x,player.z-z)>.84&&!people.some(o=>o!==w&&!o.dead&&(o.x-x)**2+(o.z-z)**2<.68);
   let x=w.x+dx*f,z=w.z+dz*f;
   if(!can(x,z)){
    w.blocked+=dt;w.speed=0;
@@ -123,7 +129,7 @@ function drawStaff(T,S,K,lead){
  const people=K.batch(S,true),draw=people.put,{box,peg,rim,ball}=K;
  const gold=0xffca26,ink=0x17283b,white=0xeaf1f3,blue=0x2b5fab,teal=0x178b89;
  const shadow=new T.MeshBasicMaterial({color:0x162739,transparent:true,opacity:.2,depthWrite:false});
- const colors={Profesor:white,Peneliti:0xe2edee,Teknisi:0x49637e,Arsiparis:0xb45e36,Polisi:0x163b79,Keamanan:0x23354a,Karyawan:teal,Resepsionis:0x683d89,Analis:0x3878ad,Kebersihan:0xf5a333};
+ const colors={Barista:0x7d3d25,Medis:0x48a7ad,Profesor:white,Peneliti:0xe2edee,Teknisi:0x49637e,Arsiparis:0xb45e36,Polisi:0x163b79,Keamanan:0x23354a,Karyawan:teal,Resepsionis:0x683d89,Analis:0x3878ad,Kebersihan:0xf5a333};
  const patches=simPatches();
  function simPatches(){
   const c=document.createElement('canvas');c.width=192;c.height=80;
@@ -134,7 +140,7 @@ function drawStaff(T,S,K,lead){
  const spin=(q,d,k)=>q+Math.atan2(Math.sin(d-q),Math.cos(d-q))*k;
  function tick(t,dt,sim){
   const v=sim.player;
-  const step=Math.sin(v.steps)*Math.min(1,v.speed*.48),sit=v.pose==='seat',air=v.y>.02;
+  const step=Math.sin(v.steps)*Math.min(1,v.speed*.48),sit=false,air=v.y>.02;
   const k=1-Math.exp(-dt*13);
   v.angle=spin(v.angle,v.facing,k);
   lead.root.position.set(v.x,v.y+.04,v.z);lead.root.rotation.y=v.angle;
@@ -152,7 +158,8 @@ function drawStaff(T,S,K,lead){
    draw(v.x,.37,v.z,.68,.11,.59,teal,rim,0,v.angle)
   }
   for(const w of sim.people){
-   const job=w.job,clock=t*2.8+w.ix*2.38,walk=w.speed>0;
+   if(w.dead)continue;
+   const job=w.greet>0?"Sambut tamu":w.job,clock=t*2.8+w.ix*2.38,walk=w.speed>0;
    w.angle=spin(w.angle,w.facing??Math.PI,k);
    const sn=Math.sin(w.angle),cs=Math.cos(w.angle);
    const bounce=walk?.038*Math.abs(Math.sin(w.steps)):.012*Math.sin(clock);
@@ -196,7 +203,11 @@ function drawStaff(T,S,K,lead){
     if(job==='Mikroskop'||job==='Mengoperasikan mesin'||job==='Periksa kabel'){handY=.96+.09*Math.cos(clock+s);handZ=.56}
     if(s===1&&job==='Ambil alat')part(.45,.43,.21,.36,.39,.36,blue,peg);
     if(job==='Bawa sampel'&&s===1)part(handX,handY+.17,handZ,.14,.34,.14,0x5ee9cc,peg);
-    if(job==='Ambil kopi'&&s===1)part(handX,handY+.13,handZ,.18,.2,.18,white,peg);
+    if(['Istirahat','Ambil kopi','Seduh kopi'].includes(job)&&s===1){
+      const sip=.5+.5*Math.sin(t*1.69);
+      handY=.78+.31*sip;handZ=.33;handX=.27-.1*sip;
+      part(handX,handY+.13,handZ,.18,.2,.18,white,peg)
+    }
     if(job==='Dorong troli'){handY=.85;handZ=.49}
 
     if(role==='Kebersihan'&&s>0){

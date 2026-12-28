@@ -42,7 +42,9 @@ function kit(T){
 // Jaringan A* mengikuti batas fisik ruangan dan pintu.
 function footpaths(walls,doors){
  function free(x,z,r=.32,staticOnly=false){
-  if(Math.abs(x)>18.36-r||z< -23.1+r||z>10-r)return false;
+  const rest=z< -23.1+r&&x>=7.2+r&&x<=13.78-r&&z>=-29.66+r;
+  if(!rest&&(Math.abs(x)>18.36-r||z< -23.1+r||z>12.77-r))return false;
+  if(z< -23.1+r && z> -23.78-r && Math.abs(x-10.5)>1.3-r)return false;
   for(const w of walls)if(Math.abs(x-w.x)<r+w.w&&Math.abs(z-w.z)<r+w.d)return false;
   if(!staticOnly)for(const g of doors){
    const cross=Math.abs(g.side?x-g.x:z-g.z),along=Math.abs(g.side?z-g.z:x-g.x);
@@ -50,12 +52,12 @@ function footpaths(walls,doors){
   }
   return true
  }
- const W=161,H=141,ix=(x,z)=>Math.round((z+24)*4)*W+Math.round((x+20)*4);
- const pos=i=>({x:(i%W)/4-20,z:Math.floor(i/W)/4-24});
+ const W=161,H=181,ix=(x,z)=>Math.round((z+31)*4)*W+Math.round((x+20)*4);
+ const pos=i=>({x:(i%W)/4-20,z:Math.floor(i/W)/4-31});
  const grid=new Uint8Array(W*H);
  for(let i=0;i<grid.length;i++){const {x,z}=pos(i);grid[i]=+free(x,z,.32,true)}
  function closest(x,z){
-  let i=ix(x,z);if(grid[i])return i;
+  let i=ix(x,z);if(Math.abs(x)<20&&z>=-31&&z<=13&&grid[i])return i;
   let m=Infinity,b=-1;
   for(let k=0;k<grid.length;k++)if(grid[k]){
    const q=pos(k),d=(q.x-x)**2+(q.z-z)**2;

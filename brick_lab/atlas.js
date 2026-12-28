@@ -11,7 +11,8 @@ function floorGuide(root,choose){
  }
  function paint(c,s,slant,t){
   const a=c.getContext('2d'),small=c===mini,W=c.width,H=c.height;
-  const pt=(x,z)=>slant?[W*(.5+(x-z-6.6)/76),H*(.5+(x+z+6.6)/80)]:[W*(.5+x/40),H*(.5+(z+6.6)/36.5)];
+  const outdoors=Math.abs(s.player.x)>18.9||s.player.z>13||s.player.z< -30;
+  const pt=(x,z)=>outdoors?[W*(.5+x/82),H*(.5+(z+5)/82)]:slant?[W*(.5+(x-z-8)/88),H*(.5+(x+z+8)/99)]:[W*(.5+x/40),H*(.5+(z+8)/48)];
   function rect(x,z,w,d,col){
    a.fillStyle=col;a.beginPath();
    for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]])a.lineTo(...pt(x+u*w/2,z+v*d/2));a.closePath();a.fill()
@@ -27,12 +28,19 @@ function floorGuide(root,choose){
   if(!small)for(const q of s.picks){
    const {x,z}=q.position;rect(x,z,.5,.12,'#7abbe3');rect(x,z,.12,.5,'#7abbe3')
   }
+  const g=s.game;
+  if(g){
+   rect(0,12.6,4.4,.42,g.gate.open?'#36ffe4':'#ef4736');
+   rect(10.48,-26.54,6.98,6.2,'#263c45');
+   for(const car of g.fleet)dot(car.x,car.z,small?4:7,'#6a99ff')
+  }
   if(selected>=0){
    const p=s.player,key=selected+':'+Math.round(p.x*2)+':'+Math.round(p.z*2);
    if(key!==prev){path=s.nav.route(p,dest(selected));prev=key}
    a.strokeStyle='#ffe091';a.lineWidth=small?3:5;a.beginPath();a.moveTo(...pt(p.x,p.z));
    for(const q of path)a.lineTo(...pt(q.x,q.z));a.stroke()
   }
+  if(outdoors)for(const w of s.game.actors)if(w.zed&&!w.dead)dot(w.pos.x,w.pos.z,small?3:5,'#fa5946');
   if(!small)spots=[];
   for(const [i,r] of rooms.entries()){
    const [x,y]=pt(r[2],r[3]-(i===10?0:1.21));
@@ -41,7 +49,7 @@ function floorGuide(root,choose){
    a.fillStyle=lit?'#fbad58':'#09141f';a.fillRect(x-(small?11:18),y-(small?9:15),small?22:36,small?18:30);
    a.textAlign='center';a.fillStyle=lit?'#09131d':'#eff6fe';a.font='bold '+(small?15:22)+'px monospace';a.fillText(r[0],x,y+(small?5:8))
   }
-  for(const w of [...s.people,s.sim.guide,...s.posts])dot(w.x,w.z,small?3:5,'#ffb965');
+  for(const w of [...s.people,s.sim.guide,...s.posts])if(!w.dead)dot(w.x,w.z,small?3:5,'#ffb965');
   dot(s.player.x,s.player.z,small?9:13,'#062c32');dot(s.player.x,s.player.z,small?6:9,'#46fbe1');
   if(!small&&over>=0)$('planCaption').textContent=rooms[over][0]+'  /  '+rooms[over][1]
  }

@@ -10,10 +10,10 @@ Sumber visual merupakan ZIP BrickLab-Guard yang diberikan pemilik proyek. Basis 
 | Stasiun | Unggah di belakang kiri, hasil di belakang kanan, XAI di depan kiri, laporan di depan kanan. Koordinat absolut X 4,55 dan Z 3. Heliks hanya dekorasi. |
 | Monitor | Nilai contoh, lukisan SVG, daftar kelas simulasi, waktu progres fiktif dan laporan TXT dihapus. Status berasal dari sesi yang sama dengan panel. Peta valid saja dapat masuk monitor. Cetak dipicu saat berkas siap. |
 | B-07 | Ruang sampel aman dengan rak tabung, gelembung, alarm dan penjaga. |
-| Perimeter | Empat petugas melindungi pagar. Delapan zombi hanya bergerak di luar. Efek visual terpisah dari hasil penelitian. |
+| Perimeter | Empat petugas melindungi pagar. Dua belas zombi hanya bergerak di luar. Efek visual terpisah dari hasil penelitian. |
 | Sayap | Dua koridor samping, sepuluh ruangan tambahan, kendaraan, barikade dan dua belas pintu geser termasuk dua pintu pusat. |
 | Navigasi | Jalur A* memakai batas geometri yang sama dengan collision dan denah. Posisi Leon, profesor, petugas, peralatan dan bukaan diproyeksikan ke kanvas denah. |
-| Karakter | Figur Leon mengadaptasi gambar jaket cokelat yang diberikan pengguna. Polisi memakai tanda R.P.D. dan warna biru sesuai referensi seragam. Gerak figur dan alat dianimasikan secara prosedural. |
+| Karakter | Figur Leon memakai seragam biru R.P.D. dengan rambut belah samping sesuai referensi pengguna. Polisi memakai tanda R.P.D. dan warna biru sesuai referensi seragam. Gerak figur dan alat dianimasikan secara prosedural. |
 | Arsip | Ringkasan tujuh butir modul dan rubrik, pencarian dokumen, penjelajahan lapisan, animasi saat menggulir, zoom grafik dan ekspor data. |
 
 ## Beranda dan personel
@@ -23,6 +23,10 @@ Aplikasi membuka bunker satu lantai. Kamera awal di desktop memperlihatkan sayap
 Logo berbentuk delapan bidang mengelilingi lensa. Tulisan DERMA LENS menggunakan Anton. Navigasi memakai Barlow Condensed dan teks memakai Barlow. Berkas lokal serta lisensi SIL Open Font License berada di [fonts](../brick_lab/fonts). Sumber resmi [Anton](https://github.com/google/fonts/tree/main/ofl/anton), [Barlow Condensed](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) dan [Barlow](https://github.com/google/fonts/tree/main/ofl/barlow). Tidak ada permintaan font eksternal saat membuka aplikasi.
 
 ![Potret Leon](gambar/PotretLeon.png)
+
+## Area luar dan kendali
+
+[game.js](../brick_lab/game.js) memperbarui interaksi dan benturan di peramban. [grounds.js](../brick_lab/grounds.js) memakai posisi pohon, pagar dan gerbang yang sama untuk gambar dan tabrakan. [patrol.js](../brick_lab/patrol.js) merender tiga kendaraan. Sedan pusat dikendalikan pemain. [radio.js](../brick_lab/radio.js) mencampur dua pemutar musik, atmosfer dan efek posisi. Hanya preferensi audio dan tampilan pemain yang disimpan lokal oleh modul ini.
 
 ## Integrasi
 

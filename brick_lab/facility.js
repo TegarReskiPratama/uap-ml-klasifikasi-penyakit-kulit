@@ -2,7 +2,7 @@
 // Koordinat meter miniatur x, z. Gerbang pusat menghubungkan dua sayap.
 function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,lab}){
  const steel=0x536675,ink=0x152230,silver=0xa5b0b2,ruby=0xe8382b,amber=0xffb539,ice=0xb9f6ff,green=0x45ffb0,coal=0x0a1018;
- const north=group(S),main=group(S),roof=group(S),parts=new Map(),signs=[],glassParts=[],picks=[],doors=[],fans=[],cams=[],pipes=[],lights=[],crew=[];
+ const seats=[];const north=group(S),main=group(S),roof=group(S),parts=new Map(),signs=[],glassParts=[],picks=[],doors=[],fans=[],cams=[],pipes=[],lights=[],crew=[];
  const obj=new T.Object3D(),tube=new T.CylinderGeometry(.5,.5,1,24),bevel=rounded(1,1,1,.09),plate=rounded(1,1,1,.046);
  const frame=new T.MeshPhongMaterial({shininess:42}),led=new T.MeshBasicMaterial(),bounds=[],cold=new T.Color();
  const glass=new T.MeshPhysicalMaterial({color:0x97f4f3,opacity:.17,transparent:true,roughness:.2,metalness:0,clearcoat:.21,depthWrite:false});
@@ -132,6 +132,7 @@ function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,la
   shade(x,z,6,3.3);block(x,z,4,1.31,1.39)
  }
  function chair(x,z){
+  seats.push({x,z,angle:Math.PI,kind:"seat"});
   piece(x,.65,z,.774,.26,.675,0x2e4559,bevel);
   piece(x,1.046,z+.32,.754,.85,.168,ink,bevel);
   piece(x,.32,z,.178,.634,.178,silver,tube);piece(x,.08,z,.719,.119,.719,ink,tube);
@@ -342,7 +343,7 @@ function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,la
    s.position.set(.31*Math.sin(t+i),v*1.63,.13);s.material.opacity=aux?.25*Math.sin(v*Math.PI):0
   }
  }
- return {...sim,tick,picks,doors,blockers:bounds,main,north,
+ return {...sim,seats,tick,picks,doors,blockers:bounds,main,north,
   setPower(){aux=!aux;return aux},setLamp(){desk=!desk;deskLamp.intensity=desk?3.2:0;return desk},
   dispose(){gateSet.dispose();sim.dispose();proxyMat.dispose();if(!glassParts.length)glass.dispose()}}
 }

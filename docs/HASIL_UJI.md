@@ -1,4 +1,6 @@
-# Hasil pengujian versi satu lantai
+# Pengujian sebelum V4
+
+Lihat [laporan V4](UJI_V4.md) untuk hasil terbaru. Angka pada halaman ini dicatat sebelum penambahan kamar, gerbang dan kendaraan.
 
 Pengujian lokal dilakukan di Windows melalui Streamlit pada 127.0.0.1 port 8590 dengan Python 3.12 dan Chromium. PyTorch 2.8.0 CPU menjalankan prediksi. WebGL menggunakan RTX 4060 Laptop melalui ANGLE D3D11. Angka di halaman ini mengukur fungsi aplikasi. Metrik penelitian tetap berasal dari run terkunci `01_da4ec591c01c`.
 

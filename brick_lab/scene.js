@@ -47,7 +47,8 @@ obj(x,.75,z,3.36,.86,1.4,steel);obj(x,1.21,z,3.6,.12,1.68,light);screen(x,2.05,z
 for(let j=0;j<4;j++)obj(x,1.29,z+.22+j*.12,1.32,.05,.08,ink)
 }else{
 for(let j=-1;j<=1;j++){let u=x+j*1.13;obj(u,1.28,z,1.08,1.9,1.6,steel);for(let k=0;k<4;k++){obj(u,.6+k*.45,z+.81,1,.4,.12,light);obj(u,.6+k*.45,z+.88,.52,.11,.04,ink)}}
-screen(x,2.48,z+.32,1.38,'LAPORAN','#fff')}
+// Layar dinamis 04 dipasang di atas meja, di antara lampu dan mesin tik.
+}
 }
 for(let [h,d,c] of [[.12,3.4,ink],[.24,3.14,steel],[.32,2.81,red],[.41,2.72,ink],[.55,2.29,steel],[.63,2,ice],[3.53,2,ice],[3.64,2.25,steel],[3.78,2,ink],[3.86,1.55,red],[3.95,1.47,ink]])disk(0,h,0,d,.13,c,c===red||c===ice);
 for(let s of [-1,1])obj(s,2,0,.14,3,.2,steel);
@@ -127,7 +128,7 @@ function suit(a){
 }
 function actor(zombie,type=0){
  const rpd=type===5,armored=rpd||type===3, isDoc=!zombie&&type===0;
- let b=zombie,root=group(S),hip=group(root),chest=group(hip),head=group(chest,0,.765,0),legs=[],arms=[],c=rpd?0xf6c599:armored?0x192739:b?tones[type]:0xffca1c,j=rpd?0x103e75:armored?0x183246:b?[0x456649,0x554786,0x9a3626][type]:0xf4f8ff,tr=b?0x342b34:0x203651;
+ let b=zombie,root=group(S),hip=group(root),chest=group(hip),head=group(chest,0,.765,0),legs=[],arms=[],c=rpd?0xf6c599:armored?0x192739:b?tones[type%3]:0xffca1c,j=rpd?0x103e75:armored?0x183246:b?[0x456649,0x173669,0xcd731b,0xd0ddd8][type]:0xf4f8ff,tr=b?0x342b34:0x203651;
  function toy(p,col,x,y,z,g,map){let m=new T.MeshPhongMaterial({color:col,shininess:60,specular:0x515151,map:map||null}),q=new T.Mesh(g,m);q.position.set(x,y,z);p.add(q);return q}
  function brick(p,col,x,y,z,w,h,d,r){return toy(p,col,x,y,z,rounded(w,h,d,r))}
  function tube(p,col,x,y,z,r,h){return toy(p,col,x,y,z,new T.CylinderGeometry(r,r,h,32))}
@@ -201,12 +202,17 @@ function actor(zombie,type=0){
  muzzle=group(gun,0,0,.68)
  }else for(let k=-1;k<3;k++)brick(head,hc,k*.119,.62,.19,.128,.091,.25,.042).rotation.z=.38;
  if(b){
+  if(type===1||type===2){
+   tube(head,j,0,.698,0,.39,.14);brick(head,j,0,.652,.28,.65,.076,.42);
+   brick(chest,type===2?0xf7e197:0xc89131,-.18,.49,.219,.138,.138,.039)
+  }
+  if(type===3){brick(chest,0x24685c,0,.46,.22,.14,.45,.04);brick(chest,0x162d3c,.23,.44,.23,.16,.15,.04)}
   for(let r=0;r<7;r++){
    let angle=.64+r*.8;
-   let q=toy(head,tones[type],Math.sin(angle)*.342,.3+.115*Math.sin(r*3),Math.cos(angle)*.342,type===0?new T.SphereGeometry(.077,8,6):new T.OctahedronGeometry(.11));
+   let q=toy(head,tones[type%3],Math.sin(angle)*.342,.3+.115*Math.sin(r*3),Math.cos(angle)*.342,type===0?new T.SphereGeometry(.077,8,6):new T.OctahedronGeometry(.11));
    q.scale.y=type===2?1.6:1
   }
-  for(let r=0;r<4;r++)brick(chest,tones[type],-.2+r*.13,.44-.059*r,.222,.084,.052,.024)
+  for(let r=0;r<4;r++)brick(chest,tones[type%3],-.2+r*.13,.44-.059*r,.222,.084,.052,.024)
  }
  batchFixedParts(root,T);
  return {root,hip,chest,head,legs,arms,zombie,muzzle}
@@ -214,13 +220,13 @@ function actor(zombie,type=0){
 const staff=[actor(false)];
 function walk(o,time){
  const {root,hip,chest,head,legs,arms,zombie:b}=o;
- let v=b?.83:1.14,r=.416,L=2.36,total=2*L+2*Math.PI*r,u=(time*v+(b?total-2.02:.17))%total,ang=0,x=0,z=0;
+ let v=b?.83:1.14,r=.416,L=2.21,total=2*L+2*Math.PI*r,u=(time*v+(b?total-2.02:.17))%total,ang=0,x=0,z=0;
  if(u<L)z=u;
  else if((u-=L)<Math.PI*r){ang=u/r;x=r*(1-Math.cos(ang));z=L+r*Math.sin(ang)}
  else if((u-=Math.PI*r)<L){ang=Math.PI;x=2*r;z=L-u}
  else {ang=Math.PI+(u-L)/r;x=r*(1-Math.cos(ang));z=r*Math.sin(ang)}
  let dir=b?-1:1,phase=time*v*Math.PI/(b?.45:.57),swing=Math.sin(phase);
- root.position.set(dir*(-1.57+x),.01,2.67+z);root.rotation.y=ang*dir;
+ root.position.set(dir*(-1.68+x*.54),.01,2.67+z);root.rotation.y=ang*dir;
  hip.position.y=.906+.025*Math.cos(phase*2);
  chest.rotation.x=b?.25+.065*swing:.055;chest.rotation.y=-.11*swing;chest.rotation.z=b?.08+.09*swing:.025*swing;
  head.rotation.x=b?-.145+.088*swing:-.06;head.rotation.y=.23*Math.sin(time*1.4);
@@ -390,16 +396,18 @@ const stripe=halo(-4.55,2,-2.37,red,3.1,.17);
 const pads=[[-3.44,-.78],[3.44,-.78],[-3.44,5.42],[3.44,5.42]],devices=[];
 let homePos,goalIndex=-2,step=0;
 for(let i=1;i<4;i++){
- const [x,z]=pads[i],side=Math.sign(x),cx=x+.4*side,tx=side*4.63,tz=z-1.22;
+ const [x,z]=pads[i],side=Math.sign(x),cx=x+.4*side,tx=i===3?4.56:side*4.63,tz=i===3?2.89:i===2?2.7:z-1.22,sy=i===3?3.09:i===2?3.11:2.04,sw=i===3?1.56:i===2?1.68:2.37;
+ if(i===2)mesh(rounded(.19,.48,.14),new T.MeshPhongMaterial({color:ink}),tx,2.56,tz-.11);
+ if(i===3)mesh(rounded(.21,.52,.15),new T.MeshPhongMaterial({color:ink}),tx,2.55,tz-.08);
  mesh(rounded(.88,.23,.54),new T.MeshPhongMaterial({color:ink}),cx,1.08,z-.83);
  mesh(rounded(.22,.94,.23),new T.MeshPhongMaterial({color:steel}),cx,.62,z-.83);
  const key=mesh(cyl,new T.MeshBasicMaterial({color:0xffb436}),cx,1.24,z-.73);key.scale.set(.21,.086,.21);
  const texture=tex(()=>{}),ctx=texture.image.getContext('2d');
- mesh(rounded(2.5,1.31,.117),new T.MeshPhongMaterial({color:ink}),tx,2.04,tz-.07);
- mesh(new T.PlaneGeometry(2.37,1.18),new T.MeshBasicMaterial({map:texture}),tx,2.04,tz);
+ mesh(rounded(sw+.13,sw/2+.13,.117),new T.MeshPhongMaterial({color:ink}),tx,sy,tz-.07);
+ mesh(new T.PlaneGeometry(sw,sw/2),new T.MeshBasicMaterial({map:texture}),tx,sy,tz);
  const light=lamp(tx,2.13,tz+.35,[0,0x42ebfa,0xff832b,0x8cffbf][i],0,3);
- const line=mesh(box,new T.MeshBasicMaterial({color:[0,0x65ffff,0xff5126,0x76ffc3][i]}),tx,2,tz+.02);line.scale.set(2.37,.022,.018);
- devices[i]={key,light,line,ctx,texture};
+ const line=mesh(box,new T.MeshBasicMaterial({color:[0,0x65ffff,0xff5126,0x76ffc3][i]}),tx,2,tz+.02);line.scale.set(sw,.022,.018);
+ devices[i]={key,light,line,ctx,texture,sy,sw};
 }
 let paper=mesh(new T.PlaneGeometry(1.14,1.05),new T.MeshBasicMaterial({map:tex(a=>{
  a.fillStyle='#f0f7ff';a.fillRect(0,0,512,256);a.fillStyle='#142334';a.font='bold 35px monospace';a.fillText('LAB 06',25,46);
@@ -432,7 +440,7 @@ function updateScreens(){
      a.fillText(busy==='xai'?'Menghitung':map?'Peta tersedia':'Belum dihitung',24,183,455);
    }else{
      a.fillText(busy==='export'?'Menyiapkan':lab.fileReady?'Berkas siap':item?'Sesi aktif':'Arsip riset',24,132);
-     a.fillText('PDF   /   CSV',24,205)
+     a.fillText('PDF / CSV / JSON',24,205)
    }
    texture.needsUpdate=true;
  }
@@ -452,7 +460,7 @@ function deviceState(i,tap){
  const dev=devices[i],{key,light,line}=dev;
  const run=['','analyze','xai','export'][i]===lab.pending;
  key.position.y=1.24-.063*tap;key.material.color.set(run?red:0xf9ae32);
- light.intensity=run?2.6:.25;line.visible=run;line.position.y=2.04+.55*Math.cos(4*t);
+ light.intensity=run?2.6:.25;line.visible=run;line.position.y=dev.sy+dev.sw*.23*Math.cos(4*t);
  if(i===3){paper.visible=lab.fileReady;let h=stop?1:Math.min(1,Math.max(.001,(t-printedAt)*1.6));paper.scale.y=h;paper.position.y=1.38-.525*h}
 }
 const tangent=new T.Vector3(),travelPos=new T.Vector3();
@@ -533,6 +541,7 @@ window.addEventListener('pointermove',pointer);
 const aim=new T.Vector3(),V=T.Vector3;
 const facility=buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,lab});
 facility.posts=perimeter.posts.map(g=>g.o.root.position);
+const game=facility.game=facility.sim.game=fieldGame(T,S,facility,perimeter,doc,lamp);
 const deck=flightDeck(T,R,C,facility,invalidate);
 S.add(deck.outline);deck.outline.visible=false;
 surface.collect();surface.resize();
@@ -553,7 +562,11 @@ function positionLabels(){
    labels[i].style.transform='translate3d('+left.toFixed(2)+'px,'+top.toFixed(2)+'px,0) translate(-50%,-50%)'
  }
 }
-function draw(dt,init=false){if(!stop)t+=dt;perimeter.tick(t,stop?0:dt);work(stop?0:dt);motes.position.y=Math.sin(t*.43)*.27;motes.position.x=.2*Math.cos(t*.34);dna.rotation.y=t*.88;beacon.intensity=15+10*Math.sin(t*2);
+function draw(dt,init=false){if(!stop)t+=dt;const oldX=doc.root.position.x,oldZ=doc.root.position.z;
+work(stop?0:dt);
+if(active<0&&doc.root.visible&&(Math.hypot(doc.root.position.x-facility.player.x,doc.root.position.z-facility.player.z)<.86||facility.people.some(o=>!o.dead&&Math.hypot(doc.root.position.x-o.x,doc.root.position.z-o.z)<.84))){
+ doc.root.position.x=oldX;doc.root.position.z=oldZ;if(!route)patrol-=stop?0:dt
+}motes.position.y=Math.sin(t*.43)*.27;motes.position.x=.2*Math.cos(t*.34);dna.rotation.y=t*.88;beacon.intensity=15+10*Math.sin(t*2);
 let f=active<0,k=stop||init?1:1-Math.exp(-dt*5),[x,z]=f?[0,0]:pts[active],d=Math.max(1,(compact?1.05:1.49)/C.aspect),a=f?subject.set(0,.4,0):subject.set(x+(compact?0:1.7),compact?-1.6:1.25,z),p=f?eye.set(Math.sin(t*.33)*1.1+(stop?0:px*1.6),(compact?14.7:12.9)*d+(stop?0:py*.8),(compact?11.3:13.5)*d):eye.set(x+(x>0?-1:1),compact?7:4.9,z+(compact?9:5.8));
 focus+=((active>=0?1:0)-focus)*k;
 if(focus>.001){C.setViewOffset(innerWidth,innerHeight,compact?0:panelWidth*focus/2,compact?innerHeight*.255*focus:0,innerWidth,innerHeight)}else if(C.view?.enabled)C.clearViewOffset();
@@ -609,7 +622,7 @@ function frame(now){
  schedule()
 }
 function dispose(){
- disposed=true;deck.dispose();facility.dispose();surface.dispose();cancelAnimationFrame(raf);observe.disconnect();
+ disposed=true;game.dispose();deck.dispose();facility.dispose();surface.dispose();cancelAnimationFrame(raf);observe.disconnect();
  document.removeEventListener('visibilitychange',visibility);
  window.removeEventListener('resize',resize);window.removeEventListener('pointermove',pointer);
  const resources=new Set();
@@ -630,6 +643,6 @@ if(warm){
  cancelAnimationFrame(raf);raf=0;warming=true;
  warm.catch(()=>{}).finally(()=>{warming=false;ready()})
 }else ready();
-return {select,refresh,view:deck.view,key:deck.key,use:deck.use,clearKeys:deck.clearKeys,updateScreens,printReady,dispose,visibility,facility,perimeter,deck,
+return {select,refresh,view:deck.view,key:deck.key,use:deck.use,clearKeys:deck.clearKeys,updateScreens,printReady,dispose,visibility,facility,perimeter,deck,game,
  pause(v){stop=v;last=0;surface.reset();invalidate()}}
 }

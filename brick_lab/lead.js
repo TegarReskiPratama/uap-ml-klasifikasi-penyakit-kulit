@@ -21,7 +21,7 @@ function rounded(w,h,d,r=.024){
  }return g
 }
 
- const root=group(S),hip=group(root),chest=group(hip),head=group(chest,0,.765,0),legs=[],arms=[],c=0xf5cfaa,j=0x673827,tr=0x232630;
+ const root=group(S),hip=group(root),chest=group(hip),head=group(chest,0,.765,0),legs=[],arms=[],c=0xf5cfaa,j=0x103e75,tr=0x232630;
   function toy(p,col,x,y,z,g,map){let m=new T.MeshPhongMaterial({color:col,shininess:60,specular:0x515151,map:map||null}),q=new T.Mesh(g,m);q.position.set(x,y,z);p.add(q);return q}
  function brick(p,col,x,y,z,w,h,d,r){return toy(p,col,x,y,z,rounded(w,h,d,r))}
  function tube(p,col,x,y,z,r,h){return toy(p,col,x,y,z,new T.CylinderGeometry(r,r,h,32))}
@@ -59,8 +59,9 @@ function rounded(w,h,d,r=.024){
  brick(head,hc,0,.508,-.235,.558,.271,.245,.08);
 
  dressFigure(T,{head,arms,legs,chest,brick,tube,toy,group},true);
- brick(chest,0x512c23,0,.45,-.233,.55,.38,.068);
- brick(chest,0x916845,0,.45,-.274,.36,.095,.04);
+ brick(chest,0x172e49,0,.45,-.233,.55,.38,.068);
+ brick(chest,0x295183,0,.45,-.274,.36,.095,.04);
  root.scale.setScalar(.94);batchFixedParts(root,T);
+ root.traverse(node=>node.userData.player=true);
  return {root,hip,chest,head,legs,arms}
 }

@@ -8,7 +8,7 @@ function printUniform(a,isLeon){
  }
  function rect(color,...r){a.fillStyle=color;a.fillRect(...r)}
  function dot(c,x,y,r){a.beginPath();a.arc(x,y,r,0,7);a.fillStyle=c;a.fill()}
- rect(isLeon?'#633728':'#e5e7e5',0,0,512,256);
+ rect(isLeon?'#103e75':'#e5e7e5',0,0,512,256);
  const shirt=isLeon?'#313234':'#235359';
  path(shirt,dark,8,[162,0],[350,0],[313,211],[190,211],[162,0]);
  path(isLeon?'#282729':'#ffcb27',dark,6,[214,-3],[259,55],[302,-3]);
@@ -22,9 +22,9 @@ function printUniform(a,isLeon){
  for(const side of [-1,1]){
   a.save();if(side===1){a.translate(512,0);a.scale(-1,1)}
   if(isLeon){
-   path('#452920',dark,5,[0,89],[108,74],[166,123],[171,208],[0,208]);
+   path('#173958',dark,5,[0,89],[108,74],[166,123],[171,208],[0,208]);
    path(null,'#251718',8,[32,198],[135,164],[118,156],[31,186]);
-   path('#e6cc98',dark,6,[92,0],[169,0],[200,60],[182,202],[164,202],[167,57],[126,38],[63,40],[92,0]);
+   path('#25446b',dark,6,[92,0],[169,0],[200,60],[182,202],[164,202],[167,57],[126,38],[63,40],[92,0]);
    rect('#261b18',54,14,41,107);rect('#653e2d',60,14,29,102);
    rect('#b5a293',49,63,51,26);rect('#2f2420',56,70,38,12);
    rect('#dfbb80',0,196,168,11)
@@ -37,6 +37,8 @@ function printUniform(a,isLeon){
   a.restore();
  }
  if(isLeon){
+  rect('#0d1a29',96,61,320,120);rect('#28384a',105,69,302,104);
+  a.fillStyle='#f7fbfd';a.font='bold 71px Condensed, sans-serif';a.textAlign='center';a.fillText('R.P.D.',256,146,269);
   rect('#211f21',0,209,512,47);rect('#393838',5,219,502,23);
   for(let j=0;j<7;j++)rect('#1b1617',j*80,210,13,46)
  }else rect('#1f2426',185,199,143,57);
@@ -105,22 +107,12 @@ function dressFigure(T,body,leon){
   for(const side of [-1,1]){
    const arm=arms[side<0?0:1].upper;
    tube(arm,0xe0bc82,0,-.183,0,.136,.045);
-   brick(chest,0xf5d69f,side*.205,.719,.207,.199,.096,.075,.032).rotation.z=-side*.19
+   brick(chest,0x283e59,side*.205,.719,.207,.199,.096,.075,.032).rotation.z=-side*.19
   }
   const radio=group(chest,-.22,.613,-.344);
   brick(radio,0x202731,0,0,0,.19,.215,.112);
   tube(radio,0x15181b,0,.188,0,.014,.207);
-  const tool=group(arms[1].elbow,0,-.366,.098);
-  tool.rotation.x=1.61;
-  brick(tool,0x212328,0,0,0,.161,.244,.163);
-  brick(tool,0x595f63,0,.154,.196,.185,.152,.539,.021);
-  brick(tool,0x212631,0,.16,.478,.091,.083,.028,.01);
-  for(let k=0;k<5;k++)brick(tool,0x303338,0,.152,-.045+.025*k,.192,.096,.012,.002);
-  const lamp=group(arms[0].elbow,0,-.416,.061);
-  tube(lamp,0x242329,0,0,0,.078,.436);
-  tube(lamp,0xb5a27a,0,-.191,0,.102,.09);
-  tube(lamp,0xffe6b7,0,-.239,0,.084,.01);
-  return group(tool,0,.16,.5)
+  return  // Aksesori di tangan mengikuti aksi di game.js
  }
  const hand=arms[1].elbow,glass=group(hand,0,-.406,.089);
  glass.rotation.x=.55;

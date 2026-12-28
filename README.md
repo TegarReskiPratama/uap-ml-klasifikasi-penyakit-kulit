@@ -4,7 +4,7 @@
 
 [Demo Streamlit](https://dermalens-bricklab06.streamlit.app/) · [Kode versi ini](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/tree/main) · [Bobot FP32](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/releases/tag/bobot-v1) · [Demo tiga menit dan rubrik](docs/PEMETAAN_UAP.md)
 
-![Derma Lens · Brick Lab 06](docs/gambar/LabTerpadu.png)
+![Derma Lens · Brick Lab 06](docs/gambar/LabV4.png)
 
 Proyek UAP Praktikum Machine Learning, Informatika, Universitas Muhammadiyah Malang. Kemiripan tampilan antarkelas, distribusi data yang timpang dan watermark dapat memengaruhi klasifikasi citra kulit. Tujuannya membandingkan dua arsitektur pada pembagian yang sama, mengukur dampak pembatasan fitur dan menelaah alasan di balik skor model.
 
@@ -13,9 +13,15 @@ Proyek UAP Praktikum Machine Learning, Informatika, Universitas Muhammadiyah Mal
 ## Menjelajahi lab
 
 
-Versi satu lantai mengembangkan bunker asli dari `af093de` menjadi 21 zona. Demo Streamlit mengikuti branch `main`. Versi sebelumnya tersimpan di `backup/bricklab-v1-af093de`.
+Versi satu lantai mengembangkan bunker asli dari `af093de` menjadi 22 zona. Demo Streamlit mengikuti branch `main`. Versi sebelumnya tersimpan di `backup/bricklab-v1-af093de`.
 
 **Arsip riset → Proyek dan rubrik UAP** memuat tujuh bagian, dari syarat Image Data hingga dua tautan pengumpulan. Buka **Perbandingan** untuk melihat interval selisih, **Kinerja per kelas** untuk kesalahan per diagnosis, dan **Evaluasi XAI** untuk memahami batas pengukuran.
+
+### Mulai bermain
+
+Pilih **Main karakter**. Dari posisi awal, berjalan mundur ke sedan biru di tengah, tekan **E**, lalu **T** untuk membuka gerbang. Tekan **W** untuk melaju. Saat kembali, tunggu sampai mobil melewati ambang sebelum menutup gerbang. Jika jalur masih terhalang, mundurkan mobil sedikit. Dua kendaraan di samping tetap diparkir.
+
+Buka **Denah → 17 Brick Café** untuk melihat rute, kembali ke mode karakter dan dekati mesin kopi. Tekan **E**, lalu **X** di dekat kursi kosong. Kamar istirahat ada di **zona 22** di ujung koridor timur laut.
 
 ### Kontrol
 
@@ -23,6 +29,12 @@ Versi satu lantai mengembangkan bunker asli dari `af093de` menjadi 21 zona. Demo
 |---|---|
 | Main karakter atau WASD | Mainkan Leon. W maju, S mundur, A kiri, D kanan terhadap kamera |
 | Shift, Spasi, E | Berlari, melompat, memakai alat atau sakelar di dekat pemain |
+| Klik lantai, Q, F, R | Arahkan bidikan, tembak, serang dari dekat, isi ulang. Tahan Q untuk menembak berulang |
+| X, E, G | Duduk atau berdiri di kursi kosong. E untuk tidur atau bangun di sisi kasur, berinteraksi dengan petugas dan mengambil kopi. G untuk memulai atau menghentikan joget. Ulangi untuk variasi berikutnya |
+| V atau Audio | Musik aktif atau mati. Pilih trek manual, mode otomatis, acak, ulang, volume, efek dan suara lingkungan |
+| E dan T di gerbang | E untuk berinteraksi dari dekat atau naik turun mobil. T untuk mengoperasikan gerbang dari kedua sisi |
+| WASD di mobil | W gas, S rem lalu mundur, A dan D belok. Spasi rem tangan, E keluar saat berhenti |
+| H, L, B | Klakson, lampu dan sirene ketika mengemudi |
 | M atau Denah | Beralih ke denah atas atau isometrik. Pilih nomor zona, lalu gunakan WASD untuk mengikuti jalur kuning di minimap |
 | C atau Kamera | Ganti kamera. Tersedia potret Leon, sudut isometrik asli, kamera bebas, CCTV dan tur sinematik |
 | Seret, roda tetikus | Putar dan zoom kamera. Seret dengan tombol kanan untuk menggeser kamera bebas |
@@ -31,7 +43,9 @@ Versi satu lantai mengembangkan bunker asli dari `af093de` menjadi 21 zona. Demo
 | Jeda, Grafis | Jeda animasi atau atur resolusi, efek, batas FPS dan layar penuh |
 | Menu, Mode ringan | Akses kendali dari layar sempit atau jalankan empat stasiun dalam 2D |
 
-Di layar sentuh, pilih **Menu → Main karakter** untuk tombol arah, aksi dan lompat. Klik logo Derma Lens untuk halaman pembuka. Tur lab di bilah atas mengunjungi empat stasiun. Tur sinematik di menu Kamera berkeliling 21 zona. Adegan perimeter sepenuhnya fiksi dan terpisah dari keluaran penelitian.
+Zombi berada di luar pagar meski gerbang terbuka. Figur yang pecah akan muncul kembali setelah jeda ketika lokasinya kosong. Gerbang tertutup menahan pemain, kendaraan dan tembakan pemain. Jika kesehatan Leon habis, ia kembali ke lab. Permainan berlangsung di JavaScript tanpa mengirim langkah pemain ke server. Posisi permainan berlaku untuk sesi tab ini.
+
+Di layar sentuh, pilih **Menu → Main karakter** untuk tombol arah, aksi dan lompat. Klik logo Derma Lens untuk halaman pembuka. Tur lab di bilah atas mengunjungi empat stasiun. Tur sinematik di menu Kamera berkeliling 22 zona. Adegan perimeter sepenuhnya fiksi dan terpisah dari keluaran penelitian.
 
 | Stasiun | Fungsi |
 |---|---|
@@ -39,6 +53,8 @@ Di layar sentuh, pilih **Menu → Main karakter** untuk tombol arah, aksi dan lo
 | 02 Hasil model | Status cakupan, perbandingan, Top-3, distribusi kelas, durasi |
 | 03 Analisis XAI | Target tetap lintas model, Grad-CAM++, LIME dan SHAP, opasitas dan PNG |
 | 04 Laporan | PDF, CSV, JSON, hapus riwayat sesi, laporan penelitian dan presentasi UAP |
+
+[Catatan rilis](CHANGELOG.md) · [Pengujian V4](docs/UJI_V4.md) · [Aset dan audio](ASSET_LICENSES.md) · [Meja laporan](docs/gambar/LaporanV4.png) · [Mobil patroli](docs/gambar/PatroliV4.png)
 
 ## Instalasi
 

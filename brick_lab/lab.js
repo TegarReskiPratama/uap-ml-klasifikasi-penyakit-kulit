@@ -59,7 +59,7 @@ function startTour(){
 }
 function menu(open){$('controls').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open))}
 function go(i,auto=false,viewer=-1){
- labConsole.close();labConsole.stop();enterRoom();
+ labAudio.mute(i>=0);labConsole.close();labConsole.stop();enterRoom();
  if(failed&&viewer>=0)viewer=-1;
  const from=active;
  if(!auto)stopTour();
@@ -74,7 +74,7 @@ function go(i,auto=false,viewer=-1){
  if(auto){clearTimeout(tourTimer);tourTimer=setTimeout(()=>{if(tour) i<3?go(i+1,true):go(-1)},6800)}
 }
 function showArchive(page='home'){
- scene?.clearKeys();labConsole.close();menu(false);stopTour();prevFocus=document.activeElement;archive.hidden=false;room.hidden=true;
+ labAudio.mute(true);scene?.clearKeys();labConsole.close();menu(false);stopTour();prevFocus=document.activeElement;archive.hidden=false;room.hidden=true;
  scene?.visibility();entry.inert=true;entry.classList.add('below');
  function close(st){
     leaveReader();if(st===1)go(0)

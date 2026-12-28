@@ -52,7 +52,7 @@ const {openLab, cloud} = require('./lab-session.cjs');
    return {rooms:rooms.length,people:people.length,errors:problems,props:picks.length,
     obstacles:blockers.length,invalid:blockers.filter(o=>nav.free(o.x,o.z,.32,true)).length}
   });
-  console.log('Layout',JSON.stringify(result).slice(0,570));assert.equal(result.rooms,21);assert.equal(result.invalid,0);assert.deepEqual(result.errors,[]);
+  console.log('Layout',JSON.stringify(result).slice(0,570));assert.equal(result.rooms,22);assert.equal(result.invalid,0);assert.deepEqual(result.errors,[]);
   await q('#play').click();await wait(990);
   const first=await part();assert.equal(first[3],'follow');
   async function move(key,ms){
@@ -67,7 +67,7 @@ const {openLab, cloud} = require('./lab-session.cjs');
   const stop=await move('w',1350);assert(stop[2]>=1.7&&stop[2]<=1.86);
   console.log('Run, jump & collision',run[4].toFixed(2),stop[2].toFixed(2));
   await press('m');await q('#slant').click();await q('#above').click();
-  assert.equal(await cf.locator('[data-zone]').count(),21);
+  assert.equal(await cf.locator('[data-zone]').count(),22);
   await q('[data-zone="6"]').click();await wait(300);assert.equal((await part())[3],'zone');assert(await q('#radar').isVisible());
   await press('Escape');await wait(150);
   for(const mode of ['iso','follow','third','top','orbit','wide']){await press('c');await wait(75);assert.equal((await part())[3],mode)}

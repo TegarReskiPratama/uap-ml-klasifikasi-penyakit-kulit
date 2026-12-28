@@ -4,7 +4,7 @@ const labConsole=(()=>{
  const {settings:o,state}=visualOptions;
  const toolbar=document.createElement('div');
  toolbar.id='pilot';
- toolbar.innerHTML=`<button id="zones">Denah <b>21</b></button><button id="lens">Kamera</button><button id="tune">Grafis</button><button id="retry">Ulangi 3D</button>`;
+ toolbar.innerHTML=`<button id="zones">Denah <b>22</b></button><button id="lens">Kamera</button><button id="tune">Grafis</button><button id="audioDeck">Audio</button><button id="retry">Ulangi 3D</button>`;
  room.append(toolbar);
  const tip=document.createElement('div');tip.id='inspectLabel';tip.hidden=true;room.append(tip);
  const hud=document.createElement('div');hud.id='frameRate';hud.hidden=true;room.append(hud);
@@ -15,26 +15,24 @@ const labConsole=(()=>{
  const litebg=document.createElement('div');litebg.id='planArt';
  litebg.innerHTML='<img src="assets/professor.png" alt=""><span>DENAH 2D　 /　 LAB 06</span>';room.prepend(litebg);
  buttons.forEach((b,k)=>b.style.setProperty('--tile','url("assets/'+stops[k]+'.png")'));
- let previous,screen='',audio,autotour=0,index=0;
- function sound(){
-  if(!o.fx||!window.AudioContext)return;
-  audio??=new AudioContext();
-  if(audio.state==='suspended')audio.resume().catch(()=>{});
-  const n=audio.createOscillator(),v=audio.createGain(),now=audio.currentTime;
-  n.frequency.setValueAtTime(780,now);n.frequency.exponentialRampToValueAtTime(200,now+.064);
-  v.gain.setValueAtTime(.038,now);v.gain.exponentialRampToValueAtTime(.0001,now+.075);
-  n.connect(v).connect(audio.destination);n.start();n.stop(now+.08)
- }
+ let previous,screen='',autotour=0,index=0;
+ function sound(){if(o.fx)labAudio.effect('key')}
  const cameras={core:'Lab utama',wide:'Seluruh lab',portrait:'Potret Leon',iso:'Isometrik',follow:'Leon',third:'Orang ketiga',top:'Tampak atas',orbit:'Kamera bebas',cctv:'CCTV',prof:'Ikuti profesor',perimeter:'Perimeter',tour:'Tur sinematik',floor:'Denah interaktif'};
  const quick=document.createElement('div');quick.id='quick';
  quick.innerHTML=['Citra','Model','XAI','Laporan'].map((name,i)=>`<button data-st="${i}"><i>0${i+1}</i>${name}</button>`).join('');
  quick.onclick=e=>{const b=e.target.closest('[data-st]');if(b)go(+b.dataset.st)};room.append(quick);
  const touch=document.createElement('div');touch.id='playActions';touch.hidden=true;
  touch.innerHTML='<button data-step="e">Aksi</button><button data-step=" ">Lompat</button>';
+ touch.innerHTML+='<button data-step="q">Q</button><button data-step="f">F</button><button data-step="r">R</button><button data-step="g">G</button>';
  room.append(touch);
+ const field=document.createElement('div');field.id='field';field.hidden=true;
+ field.innerHTML='<div class="strip"><strong>R.P.D.</strong> <span id="life"></span><span id="rounds"></span><span id="access"></span><button id="showHUD" aria-label="Tampilkan atau sembunyikan HUD">−</button></div><div id="zoneStatus"></div><div id="playHint"></div>';
+ room.append(field);
+ $('showHUD').onclick=()=>{labAudio.prefs.hud=!labAudio.prefs.hud;labAudio.save()};
+ $('audioDeck').onclick=()=>open('audio');
  const atlas=floorGuide(room,choose);
  function close(){
-  screen='';drawer.hidden=true;
+  screen='';drawer.hidden=true;room.classList.remove('drawerOpen');
   drawer.replaceChildren();
   if(previous?.isConnected)previous.focus({preventScroll:true});
   previous=null
@@ -42,16 +40,16 @@ const labConsole=(()=>{
  function open(k){
   if(!drawer.hidden&&screen===k){close();return}
   if(drawer.hidden)previous=document.activeElement;
-  scene?.clearKeys();screen=k;menu(false);drawer.hidden=false;drawer.className=k;
-  const title={floor:'Denah fasilitas',people:'Aktivitas personel',gfx:'Pengaturan grafis',camera:'Mode kamera'}[k];
+  scene?.clearKeys();screen=k;menu(false);room.classList.add('drawerOpen');drawer.hidden=false;drawer.className=k;
+  const title={floor:'Denah fasilitas',people:'Aktivitas personel',audio:'Audio / 06',gfx:'Pengaturan grafis',camera:'Mode kamera'}[k];
   let body='';
-  if(k==='floor'){
+  if(k==='audio'){body=labAudio.html()}else if(k==='floor'){
 
    body=atlas.html(!lite)
   }else if(k==='people'){
    body='<div class="modes">'+scene.facility.people.map((w,i)=>`<button data-who="${i}">${w.role} <small>${w.job}</small></button>`).join('')+'</div>'
   }else if(k==='camera'){
-   body='<div class="modes">'+Object.entries(cameras).map(([id,title])=>`<button data-mode="${id}">${title}</button>`).join('')+'</div><p>Seret untuk melihat sekeliling. Gunakan WASD atau tombol arah untuk berjalan. Shift untuk lari kecil, E untuk berinteraksi dan Esc untuk kembali.</p>'
+   body='<div class="modes">'+Object.entries(cameras).map(([id,title])=>`<button data-mode="${id}">${title}</button>`).join('')+'</div><p>Klik lantai untuk membidik. Q menembak, R isi ulang, F pukul, G joget, X duduk dan V musik. Saat mengemudi gunakan T di dekat gerbang, Spasi untuk rem, B sirene, L lampu dan H klakson. Seret untuk melihat sekeliling. Gunakan WASD atau tombol arah untuk berjalan. Shift untuk lari kecil, E untuk berinteraksi dan Esc untuk kembali.</p>'
   }else{
    const range=(key,label,min,max,step=1)=>`<label>${label}<output>${o[key]}</output><input data-opt="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${o[key]}"></label>`;
    const list=(key,label,options)=>`<label>${label}<select data-opt="${key}">${Object.entries(options).map(([v,n])=>`<option value="${v}" ${String(o[key])===v?'selected':''}>${n}</option>`).join('')}</select></label>`;
@@ -67,15 +65,16 @@ const labConsole=(()=>{
     '<div class="modes"><button data-tool="full">Layar penuh</button><button data-tool="reset">Atur ulang</button><button data-tool="flat">'+(lite?'Gunakan 3D':'Gunakan 2D')+'</button></div><p id="displayMessage" role="status"></p>'
   }
   drawer.innerHTML=`<div class="drawerCap"><h2>${title}</h2><button data-tool="exit" aria-label="Tutup">×</button></div>${body}`;
+  if(k==='audio')labAudio.bind(drawer);
   if(k==='floor')atlas.bind(drawer,scene?.facility,lite);drawer.scrollTop=0;drawer.querySelector('[data-tool=exit]').focus({preventScroll:true})
  }
- function stop(){atlas.hide();clearTimeout(autotour);autotour=0;spot.hidden=pad.hidden=tip.hidden=touch.hidden=true}
+ function stop(){field.hidden=true;room.classList.remove('inField');atlas.hide();clearTimeout(autotour);autotour=0;spot.hidden=pad.hidden=tip.hidden=touch.hidden=true}
  function choose(i,auto=false){
   const z=rooms[i];
   if(!auto)stop();
   close();
   if(lite){
-   if(['gate','power','inner','perimeter','cleaning','seat','cctv','map'].includes(z[5]))return showArchive('flow');
+   if(['gate','power','inner','perimeter','cleaning','seat','rest','cctv','map'].includes(z[5]))return showArchive('flow');
    return interact(z[5])
   }
   if(!auto)go(-1);
@@ -95,7 +94,7 @@ const labConsole=(()=>{
   if(mode==='overview'||lite)return;
   if(paused&&['follow','third','top','orbit','tour'].includes(mode)){paused=false;syncMotion()}
   if(mode==='tour'){
-   let route=[1,4,5,7,0,10,2,3,8,9,6,11,12,13,14,15,20,19,18,17,16];index=0;
+   let route=[1,4,5,7,0,10,2,3,8,9,6,11,12,13,14,15,20,19,18,17,16,21];index=0;
    const next=()=>{if(index>=route.length||document.hidden)return go(-1);choose(route[index++],true);autotour=setTimeout(next,5600)};
    next();return
   }
@@ -113,7 +112,7 @@ const labConsole=(()=>{
   if(action==='people')return open('people');
   if(action==='watermark')return showArchive('guard');
   if(action==='compare')return showArchive('compare');
-  if(action==='seat'){scene.facility.action('seat');return camera('follow')}
+  if(action==='seat'||action==='rest'){camera('follow');atlas.target(action==='rest'?21:19,scene.facility);return}
   if(action==='research')return showArchive();
   if(action==='cctv')return camera('cctv');
   if(action.startsWith('shutter')||['gate','inner','lamp','power','next'].includes(action)){
@@ -184,31 +183,56 @@ const labConsole=(()=>{
   if(e.key==='Escape')room.classList.remove('wideView');
   if(e.ctrlKey||e.altKey||e.metaKey||active>=0)return;
   const key=e.key.toLowerCase();
+  if(key==='v'){if(!e.repeat)labAudio.toggle();e.preventDefault();return}
   if(key==='m'||key==='c'){
    e.preventDefault();if(e.repeat)return;
    if(key==='m')open('floor');
    else if(!lite){const modes=['wide','iso','follow','third','top','orbit'];camera(modes[(modes.indexOf(scene.deck.mode)+1)%modes.length])}
    return
   }
-  if(!lite&&['w','a','s','d'].includes(key)&&!scene?.deck.walking())camera('follow');
+  if(!lite&&['w','a','s','d','q','g','x','f','e'].includes(key)&&!scene?.deck.walking())camera('follow');
   if(!lite&&scene?.key(key,true))e.preventDefault()
  },true);
  window.addEventListener('keyup',e=>scene?.key(e.key.toLowerCase(),false));
  window.addEventListener('blur',()=>scene?.clearKeys());
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&autotour)go(-1)});
- window.addEventListener('pagehide',e=>{if(!e.persisted)audio?.close()});
+
  function tick(site,deck,t){
   const w=deck.mode==='person'?site.people[deck.index]:null;
   const task=$('onTask');
   if(task&&w){const label=w.role+'   /   '+w.job;if(task.textContent!==label)task.textContent=label}
   atlas.update(site,deck,t);
   const h=$('footnote');
-  if(deck.walking()){
-   const n=deck.near(),s=n?'E  /  '+n.userData.label:'WASD   ·   Shift   ·   Spasi   ·   E   ·   M   ·   C   ·   Esc';
-   if(h.textContent!==s)h.textContent=s
+  const playing=deck.walking()&&!lite&&active<0&&!room.hidden;
+  field.hidden=!playing||!drawer.hidden;
+  room.classList.toggle('inField',playing);
+  if(playing){
+   const game=site.game,c=game.car,drive=game.driving,place=game.approach();
+   const set=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value};
+   field.classList.toggle('fold',!labAudio.prefs.hud);
+   set('showHUD',labAudio.prefs.hud?'−':'+');
+   set('life',drive?Math.round(Math.abs(c.v)*3.6)+' km/j':'HP '+Math.ceil(game.hp));
+   set('rounds',drive?(c.siren?'Sirene':'Patroli'):game.reload?'Isi ulang':String(game.ammo).padStart(2,'0')+' / 12');
+   set('access',game.gate.open?'Terbuka':'Terkunci');
+   const {x,z}=site.player;
+   const current=rooms.find(r=>Math.abs(x-r[2])<3&&Math.abs(z-r[3])<3.02);
+   const area=current?current[0]+' '+current[1]:[3,4].includes(game.loc)||drive&&z>13?'Luar pagar':z>7?'Gerbang':Math.abs(x)<8&&z> -6?'Lab utama':'Koridor';
+   set('zoneStatus',area+'  /  '+(labAudio.prefs.music?'♫ ON':'♫ OFF')+'  /  FX '+(labAudio.prefs.fx?'ON':'OFF'));
+   set('playHint',paused?'Jeda':game.ttl>0?game.message:place?'E  ·  '+place.label:deck.near()?'E  ·  '+deck.near().userData.label:game.loc===5?'Dekati mesin kopi':game.loc===6?'Dekati ranjang':'');
+   const labels=drive?['Keluar','Rem','Klakson','Lampu','Sirene','Gerbang']:['Aksi','Lompat','Tembak','Pukul','Isi','Joget'];
+   const keys=drive?['e',' ','h','l','b','t']:['e',' ','q','f','r','g'];
+   if(touch.dataset.drive!==String(drive)){
+    touch.dataset.drive=String(drive);
+    Array.from(touch.children).forEach((b,i)=>{b.textContent=labels[i];b.dataset.step=keys[i]})
+   }
+   const line=drive?'WASD · Spasi rem · E keluar · T gerbang · H klakson · B sirene · L lampu':
+    'WASD · Shift · Spasi · Q tembak · F pukul · R isi · E aksi · G joget · X duduk · V musik';
+   if(h.textContent!==line)h.textContent=line;
+   return
   }
+
  }
- return {open,stop,close,choose,interact,camera,tip,hud,tick,refresh(){
+ return {blocked:()=>!drawer.hidden,open,stop,close,choose,interact,camera,tip,hud,tick,refresh(){
   quick.hidden=active>=0||watch>=0;hud.hidden=!o.show||lite;
   $('lens').disabled=lite;$('retry').hidden=!lite;toolbar.hidden=active>=0||watch>=0},
   mode(v){$('room').classList.toggle('exploring',v);if(!v)stop()}
