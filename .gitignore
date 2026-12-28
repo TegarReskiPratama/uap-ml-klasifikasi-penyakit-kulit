@@ -51,3 +51,6 @@ Thumbs.db
 *.ipynb
 *.pkl
 *.log
+
+# Hanya audit dari agregat publik, tanpa data individu
+!notebooks/01_Analisis_DermaLens.ipynb

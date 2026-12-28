@@ -1,0 +1,12 @@
+kelas,arsip,dikeluarkan,lolos,train,validation,test
+Atopic Dermatitis,1257,108,1149,805,172,172
+Basal Cell Carcinoma,3323,7,3316,2322,497,497
+Benign Keratosis-like Lesions,2079,14,2065,1445,310,310
+Eczema,1677,151,1526,1068,229,229
+Melanocytic Nevi,7970,3,7967,5577,1195,1195
+Melanoma,3140,4,3136,2196,470,470
+Psoriasis dan penyakit terkait,2055,107,1948,1364,292,292
+Seborrheic Keratoses dan tumor jinak lain,1847,23,1824,1276,274,274
+Tinea dan infeksi jamur lain,1702,71,1631,1141,245,245
+Warts dan infeksi virus lain,2103,253,1850,1295,278,277
+Total,27153,741,26412,18489,3962,3961
