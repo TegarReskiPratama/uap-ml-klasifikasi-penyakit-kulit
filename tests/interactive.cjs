@@ -8,13 +8,16 @@ const {openLab, cloud} = require('./lab-session.cjs');
   const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   // Catat respons dari halaman pembungkus Cloud secara terpisah.
-  // Hanya tiga pasangan URL/status yang teramati di halaman tamu ini.
+  // Tiga permintaan halaman tamu. Heap dapat berpindah host melalui HTTP 301.
   const shellFailures = new Set();
   p.on('response',r=>{
    if(r.status()<400)return;
    const u = new URL(r.url());
+   const heap='https://cdn.heapanalytics.com/js/heap-.js';
+   const guestHeap = u.href===heap || (u.href==='https://sdk.us.heap-api.com/js/heap-.js' &&
+     r.request().redirectedFrom()?.url()===heap);
    if(cloud && r.frame()===p.mainFrame() && (
-     (u.href==='https://cdn.heapanalytics.com/js/heap-.js' && r.status()===404) ||
+     (guestHeap && r.status()===404) ||
      (u.origin===new URL(p.url()).origin && (
       (u.pathname==='/api/v1/app/event/open' && r.status()===403) ||
       (u.pathname==='/api/v2/user/details' && r.status()===404))))) {
