@@ -120,6 +120,7 @@ function reports(i){
  ${accepts(i).length&&stored.length?'<label><input type="checkbox" id="includeMap"> Sertakan peta XAI yang tersimpan</label>':''}
  <div class="row">${btn('pdf','Unduh PDF ↓','primary')}${btn('json','Unduh JSON ↓')}</div>
  ${btn('csv','Unduh CSV semua foto aktif ↓','wide')}
+ ${reportURL&&reportID===i.id?`<a class="manualSave" style="color:#a1f6eb" href="${esc(reportURL)}" download="${esc(reportName)}">Simpan ulang ${esc(reportName)}</a>`:''}
  <p class="muted">Simpan laporan secara pribadi. Foto dan peta tidak masuk ke CSV.</p></section>`:i?noImage():''}
  ${rows.length?`<section><h2>Riwayat sesi</h2><p class="muted">Foto aktif dan hingga 10 ringkasan terdahulu. Unduhan hanya untuk foto aktif.</p>
  ${rows.map(x=>`<div class="between"><div><span class="code">${esc(x.id)} · ${new Date(x.time).toLocaleTimeString('id-ID')}</span><br>${items().includes(x)?btn('id-'+x.id,status(x.status),'link'):status(x.status)} ${esc(x.method||[...new Set(Object.values(x.maps||{}).flatMap(m=>Object.keys(m)))].join(', '))}</div>${btn('delete-'+x.id,'Hapus','delete')}</div>`).join('')}

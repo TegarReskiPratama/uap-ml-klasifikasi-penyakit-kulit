@@ -85,9 +85,17 @@ function showArchive(page='home'){
  window.mountArchive(archive,data.research,close,page,data.health,!entry.hidden);archive.scrollTop=0;
  archive.querySelector('button')?.focus({preventScroll:true})
 }
-function save(blob,name){
+let reportURL='',reportName='',reportID='';
+function forgetReport(){
+ if(reportURL)URL.revokeObjectURL(reportURL);
+ reportURL=reportName=reportID=''
+}
+function save(blob,name,report=false){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
- document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ if(report){
+  forgetReport();reportURL=a.href;reportName=name;reportID=current()?.id
+ }else setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ document.body.append(a);a.click();a.remove();
  fileReady=true;scene?.printReady();scene?.updateScreens()
 }
 function receive(args){
@@ -106,14 +114,14 @@ function receive(args){
   entry.inert=false;if(data.station)go(data.station-1);window.focus()
  }
  if(!changed&&!op)return;
- if(op!=='export')fileReady=false;
+ if(op!=='export'){fileReady=false;forgetReport()}
  if(!items().some(i=>i.id===currentId)||op==='analyze'||op==='reset_results'){
   currentId=current()?.id;resetSelection();filter='all';
  }
  if(data.download&&op==='export'&&ticket!==args.reply){
   const {name,mime,data:encoded}=data.download;
   const bytes=Uint8Array.from(atob(encoded),x=>x.charCodeAt(0));
-  save(new Blob([bytes],{type:mime}),name);ticket=args.reply;delete data.download
+  save(new Blob([bytes],{type:mime}),name,true);ticket=args.reply;delete data.download
  }
  if(op==='clear'){currentId=undefined;model='CN';mode='single';resetSelection()}
  if(op==='analyze'&&!data.error&&active===0)go(1);
@@ -145,4 +153,4 @@ window.addEventListener('keydown',e=>{
  if(/^[1-4]$/.test(e.key))go(+e.key-1)
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tour){stopTour();display()}});
-window.addEventListener('pagehide',e=>{if(!e.persisted){clearTimeout(tourTimer);scene?.dispose()}});
+window.addEventListener('pagehide',e=>{if(!e.persisted){forgetReport();clearTimeout(tourTimer);scene?.dispose()}});

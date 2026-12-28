@@ -132,6 +132,18 @@ if valid(event) and event["event_id"] not in ss.seen:
                 cmd["progress"] = update
                 progress.progress(0.0, text="Menyiapkan model di CPU…" if op == "analyze"
                                   else "Menyiapkan peta XAI di CPU…")
+            if op == "xai":
+                from core.explanations import BUDGETS
+
+                def on_step(arch, method, budget, done, total, count, seconds):
+                    opts = BUDGETS[budget]
+                    cap = opts["lime_samples"] if method == "LIME" else opts["shap_evals"]
+                    ratio = min(count / cap, .99) if method != "Grad-CAM++" else 0
+                    caption = f"{arch}-O2 · {method} {budget} · {seconds} dtk"
+                    if method != "Grad-CAM++":
+                        caption += f" · {count} evaluasi"
+                    progress.progress(float((done + ratio) / total), text=caption)
+                cmd["on_step"] = on_step
             out = handle(cmd, ss.media)
             ss.error = out.get("error","")
             download = out.get("download")

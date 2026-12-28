@@ -189,11 +189,35 @@ def _xai(cmd, state):
                     if accepted["version"] != bundle[1]["sha256"]:
                         raise InputError("Versi bobot berubah. Ulangi analisis.")
                     if method not in maps:
-                        entry = explanations.explain(bundle, image, accepted, target, method, budget)
+                        notify = cmd.get("on_step")
+                        if callable(notify):
+                            from .inference import _XAI_ACTIVITY
+                            count = -1  # Prediksi acuan mendahului perturbasi.
+                            started = time.monotonic()
+                            last = started - 2
+
+                            def activity(n):
+                                nonlocal count, last
+                                count += n
+                                now = time.monotonic()
+                                if now - last >= 1.5:
+                                    last = now
+                                    notify(arch, method, budget, done, len(selection) * len(methods),
+                                           count, int(now - started))
+
+                            token = _XAI_ACTIVITY.set(activity)
+                        try:
+                            entry = explanations.explain(bundle, image, accepted, target, method, budget)
+                        finally:
+                            if callable(notify):
+                                _XAI_ACTIVITY.reset(token)
                         if entry["status"] == "ok":
                             maps[method] = entry
                     else:
                         entry = maps[method]
+            except ImportError:
+                entry = dict(method=method, target=target, budget=budget, status="error",
+                             message=f"Dependensi {method} tidak lengkap. Periksa requirements.txt di server.")
             except Exception:
                 entry = dict(method=method, target=target, budget=budget, status="error",
                              message="Peta gagal dihitung. Periksa dependensi XAI atau coba mode cepat.")

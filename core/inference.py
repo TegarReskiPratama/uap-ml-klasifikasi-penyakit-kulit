@@ -146,6 +146,8 @@ import time
 import numpy as np
 
 XAI_METHODS = ("Grad-CAM++", "LIME", "SHAP")
+from contextvars import ContextVar
+_XAI_ACTIVITY = ContextVar("xai_activity", default=None)
 _EXPLAIN_LOCK = threading.RLock()
 
 
@@ -203,6 +205,9 @@ def _xai_predictor(bundle, batch_size):
                 continue
             chunks.append(p)
             pos += len(block)
+            activity = _XAI_ACTIVITY.get()
+            if activity is not None:
+                activity(len(block))
         probs = np.concatenate(chunks)
         if (probs.shape != (len(arr), len(cfg["classes"])) or not np.isfinite(probs).all()
                 or not np.allclose(probs.sum(1), 1., atol=1e-5)):
