@@ -9,7 +9,7 @@ Dasar penilaian di halaman 7. Kolom status menjelaskan bukti, tanpa menyatakan n
 | Program berjalan · 10 | 5, 7 | Pengujian Python, browser dan mode ringan | [Hasil uji](HASIL_UJI.md) | Uji gambar di luar cakupan di batch dan kembali ke peta | Lulus sesuai ruang lingkup uji. Kamera fisik belum diuji |
 | Implementasi dan analisis · 10 | 5, 7 | Dua backbone, delapan konfigurasi, empat garis pelatihan, transfer ImageNet dan partial fine-tuning | Arsitektur, Konfigurasi, Riwayat pelatihan, Perbandingan | Bandingkan O1, O2, G1 dan G2 pada test yang sama | Satu seed pelatihan |
 | Penjelasan hasil · 20 | 5, 7 | Macro-F1, interval bootstrap, recall, matriks, ROC, XAI | Perbandingan, Kinerja per kelas, Matriks konfusi, Evaluasi XAI | Tunjukkan Tinea dan kebingungan BCC dengan BKL | Hasil internal. Belum ada validasi eksternal berlabel |
-| Deployment, fungsi, kreativitas · 10 | 5, 7 | Stasiun 3D, B-07, mode ringan, batch, kamera, tiga XAI dan ekspor | [Demo](https://dermalens-bricklab06.streamlit.app/) | Tampilkan beranda, tur, stasiun, Validasi aplikasi dan hapus sesi | V1 terbit. Branch baru berjalan lokal. Sumber daya Cloud dapat membatasi metode Standar |
+| Deployment, fungsi, kreativitas · 10 | 5, 7 | Stasiun 3D, B-07, mode ringan, batch, kamera, tiga XAI dan ekspor | [Demo](https://dermalens-bricklab06.streamlit.app/) | Tampilkan beranda, tur, stasiun, Validasi aplikasi dan hapus sesi | Demo 21 zona mengikuti main. Sumber daya Cloud dapat membatasi metode Standar |
 | Dokumentasi dan GitHub · 10 | 5–7 | Kode, hasil, gambar dan panduan | [Repo](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit) dan [README](../README.md) | Buka dua tautan di sesi baru | Tautan tersedia. Pengumpulan spreadsheet belum dikonfirmasi |
 | Penguasaan materi · 20 | 7 | Demonstrasi langsung kepada asisten | Presentasi UAP, Temuan, Keterbatasan | Jelaskan alasan pemilihan model, bukti dan batas penelitian | Dinilai oleh asisten |
 
@@ -25,7 +25,7 @@ Dasar penilaian di halaman 7. Kolom status menjelaskan bukti, tanpa menyatakan n
 
 ## Pengumpulan
 
-- [Source versi satu lantai](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/tree/local/bricklab-original)
-- [Demo Streamlit V1](https://dermalens-bricklab06.streamlit.app/)
+- [Source versi satu lantai](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/tree/main)
+- [Demo Streamlit](https://dermalens-bricklab06.streamlit.app/)
 
 Sebelum menyerahkan tautan, cocokkan topik dan versi demo. Isian spreadsheet dan penilaian demonstrasi belum diverifikasi. Halaman 7 juga mensyaratkan orisinalitas kode. Lihat [riwayat adaptasi](ADAPTASI_BRICK_LAB.md).

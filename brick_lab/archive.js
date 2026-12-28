@@ -387,7 +387,7 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
   }
   function uap(){
     const repo='https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit';
-    const branch=repo+'/tree/local/bricklab-original';
+    const branch=repo+'/tree/main';
     const external=(url,label)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
     const count=sum(r.classes,'arsip'),base=by(r.metrics,'CN-O1'),resbase=by(r.metrics,'RN-O1');
     const gain=(m,b)=>signed(100*(m.accuracy-b.accuracy),2);
@@ -410,9 +410,9 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
     <p>Peningkatan model diuji melalui kurasi, pembobotan kelas dan fine-tuning parsial. Watermark Guard menguji ketergantungan fitur terhadap penanda. Kedua checkpoint Guard tahap kedua memperoleh macro-F1 lebih rendah dari pasangan asli. Aplikasi menggunakan CN-O2 dan RN-O2.</p>`+
     table('uap-xai',['Model','Metode','Gain','Detik per peta'],r.xai.map(x=>[x.tag,x.method,x.gain,x.seconds]),{digits:[null,null,5,4],heat:[2]})+
     `<p>Pada ${xn} citra, LIME memberi selisih penurunan skor terbesar terhadap penghapusan acak dengan luas sama. Grad-CAM++ paling cepat. SHAP menunjukkan arah kontribusi. Kesetiaan terhadap skor model tidak membuktikan ketepatan lokasi medis. Waktu di tabel berasal dari eksperimen notebook.</p>`+actions('guard','sensitivity','evaluation','xai','limits'),xnote)+
-    section('Deployment',`<p>Streamlit menjalankan Python dan PyTorch di server. Three.js menangani laboratorium di browser. ${external('https://dermalens-bricklab06.streamlit.app/','Demo publik V1')} menampilkan rilis stabil. Versi satu lantai yang diperluas tersedia untuk pengujian lokal di branch terpisah.</p>`+actions('readiness','privacy'))+
+    section('Deployment',`<p>Streamlit menjalankan Python dan PyTorch di server. Three.js menangani laboratorium di browser. ${external('https://dermalens-bricklab06.streamlit.app/','Demo publik')} menampilkan laboratorium satu lantai dengan 21 zona dan empat stasiun riset. Aplikasi mengikuti branch <code>main</code> di GitHub.</p>`+actions('readiness','privacy'))+
     section('Dokumentasi dan repositori',`<p>${external(branch+'#readme','README proyek')} merangkum tujuan, instalasi, kontrol, arsitektur, tabel metrik, batas interpretasi dan tautan demo. Salinan Git memuat kode dan agregat. Bobot tersedia di GitHub Releases. Foto privat tetap di luar repositori.</p>`+actions('assets','repro','references'))+
-    section('Berkas pengumpulan',`<p>${external(repo,'Repositori GitHub')}　·　${external(branch,'Source versi ini')}　·　${external('https://dermalens-bricklab06.streamlit.app/','Demo V1')}</p><p>Modul meminta kedua tautan dicantumkan di lembar pengumpulan, kemudian aplikasi didemonstrasikan kepada asisten. Periksa kecocokan versi demo dengan versi yang akan dinilai.</p>`+
+    section('Berkas pengumpulan',`<p>${external(repo,'Repositori GitHub')}　·　${external(branch,'Source versi ini')}　·　${external('https://dermalens-bricklab06.streamlit.app/','Demo Streamlit')}</p><p>Modul meminta kedua tautan dicantumkan di lembar pengumpulan, kemudian aplikasi didemonstrasikan kepada asisten. Periksa kecocokan versi demo dengan versi yang akan dinilai.</p>`+
     table('rubrik',['Komponen penilaian','Bobot','Bukti atau pemeriksaan'],[
       ['Dataset dan masalah',10,'Topik, sampel dan kelas'],
       ['Kesesuaian proyek',10,'Sumber, augmentasi, dua CNN'],

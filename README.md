@@ -2,7 +2,7 @@
 
 **Klasifikasi Penyakit Kulit Menggunakan Arsitektur ConvNeXt-Tiny dan ResNet50 dengan Explainable Artificial Intelligence**
 
-[Demo Streamlit V1](https://dermalens-bricklab06.streamlit.app/) · [Kode versi ini](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/tree/local/bricklab-original) · [Bobot FP32](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/releases/tag/bobot-v1) · [Demo tiga menit dan rubrik](docs/PEMETAAN_UAP.md)
+[Demo Streamlit](https://dermalens-bricklab06.streamlit.app/) · [Kode versi ini](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/tree/main) · [Bobot FP32](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/releases/tag/bobot-v1) · [Demo tiga menit dan rubrik](docs/PEMETAAN_UAP.md)
 
 ![Derma Lens · Brick Lab 06](docs/gambar/LabTerpadu.png)
 
@@ -13,7 +13,7 @@ Proyek UAP Praktikum Machine Learning, Informatika, Universitas Muhammadiyah Mal
 ## Menjelajahi lab
 
 
-Branch `local/bricklab-original` mengembangkan bunker asli dari `af093de` menjadi satu lantai dengan 21 zona. Tautan demo publik di atas masih memakai V1 dari `main`. Untuk mencoba versi ini, gunakan ZIP atau branch di atas.
+Versi satu lantai mengembangkan bunker asli dari `af093de` menjadi 21 zona. Demo Streamlit mengikuti branch `main`. Versi sebelumnya tersimpan di `backup/bricklab-v1-af093de`.
 
 **Arsip riset → Proyek dan rubrik UAP** memuat tujuh bagian, dari syarat Image Data hingga dua tautan pengumpulan. Buka **Perbandingan** untuk melihat interval selisih, **Kinerja per kelas** untuk kesalahan per diagnosis, dan **Evaluasi XAI** untuk memahami batas pengukuran.
 
@@ -42,7 +42,7 @@ Di layar sentuh, pilih **Menu → Main karakter** untuk tombol arah, aksi dan lo
 
 ## Instalasi
 
-Ekstrak ZIP sepenuhnya, buka folder yang berisi `app.py` di VS Code. Untuk salinan Git, gunakan `git clone --branch local/bricklab-original --single-branch https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit.git` lalu masuk ke folder repo. Gunakan Python 3.12 64-bit. Unduhan diperlukan saat instalasi. Tidak diperlukan Node.js atau GPU.
+Ekstrak ZIP sepenuhnya, buka folder yang berisi `app.py` di VS Code. Untuk salinan Git, gunakan `git clone --branch main --single-branch https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit.git` lalu masuk ke folder repo. Gunakan Python 3.12 64-bit. Unduhan diperlukan saat instalasi. Tidak diperlukan Node.js atau GPU.
 
 ### Windows dan VS Code
 
@@ -127,7 +127,7 @@ Modul meminta tautan repositori dan demo di spreadsheet serta demonstrasi langsu
 
 ## Deployment dan pemeliharaan
 
-Panduan berikut berlaku untuk rilis stabil. Branch pengembangan tidak mengganti demo. Di [Streamlit Community Cloud](https://share.streamlit.io/) pilih **Create app → Deploy from repo**. Gunakan repo di atas, branch `main`, berkas `app.py`, **Advanced settings → Python 3.12**. Secrets boleh kosong. Simpan, deploy, periksa log lalu buka URL dari sesi privat. Uji Arsip riset dan kesiapan model. Rincian ada di [panduan deployment](docs/DEPLOY.md).
+Untuk instalasi Cloud baru, di [Streamlit Community Cloud](https://share.streamlit.io/) pilih **Create app → Deploy from repo**. Gunakan repo di atas, branch `main`, berkas `app.py`, **Advanced settings → Python 3.12**. Secrets boleh kosong. Simpan, deploy, periksa log lalu buka URL dari sesi privat. Uji Arsip riset dan kesiapan model. Rincian ada di [panduan deployment](docs/DEPLOY.md).
 
 | Kendala | Tindakan |
 |---|---|

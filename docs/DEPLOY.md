@@ -1,6 +1,6 @@
 # Menjalankan di Streamlit Community Cloud
 
-Dokumen ini membahas rilis stabil dari main. Versi satu lantai di branch local/bricklab-original diuji lokal.
+Aplikasi publik memakai branch `main` dan titik masuk `app.py`. Versi sebelum perluasan tersimpan di `backup/bricklab-v1-af093de`.
 
 [Demo](https://dermalens-bricklab06.streamlit.app/) · [Sumber](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit) · [Rilis](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/releases/tag/bobot-v1)
 
