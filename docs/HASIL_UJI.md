@@ -52,3 +52,24 @@ Pengukuran lengkap untuk seluruh rangkaian XAI sekitar 217,27 detik dan 568,52 d
 - Keputusan OOD CPU cocok dengan CUDA pada 80/80 pemeriksaan subset. [Laporan kalibrasi](OOD.md) menjabarkan hasil lengkap objek umum dan penolakan salah citra validasi. Hasil ini tidak membuktikan deteksi semua kondisi di luar domain.
 
 Uji antarmuka opsional membutuhkan Node dan Playwright di lingkungan pengembangan. Setelah memasang Playwright dan Chromium, jalankan `node tests/browser.cjs` dengan server lokal di port 8501. Variabel `LAB_URL` mengganti alamat lokal. Pengujian ini tidak mengunggah foto. Pengujian kesetaraan XAI Standar di Cloud dan pengujian lintas perangkat fisik belum dilakukan.
+
+## Beranda DERMA LENS dan uji publik setelah optimasi
+
+- **LULUS** — Enam PNG tambahan, emblem, tiga font lokal, empat pintasan, beranda, kamera profesor, potret pemburu, Penjaga R-07, tiga varian zombi dan tampilan arena. Uji Playwright lokal dengan dan tanpa WebGL pada 1440, 768, 390 dan 360 piksel. Buka [beranda](gambar/beranda.png), [potret B-07](gambar/pemburu.png) dan [ponsel](gambar/ponsel.png).
+- **LULUS** — Di [aplikasi publik](https://dermalens-bricklab06.streamlit.app/) tanpa login, pembaca 390 piksel menampilkan 33 halaman tanpa luapan horizontal halaman dan 26 dari 26 grafik asli berhasil didekode. Dalam sesi desktop, potret pemburu dan peralihan ke R-07 memakai satu kanvas. Kamera fisik dan sentuhan pada ponsel fisik belum diuji.
+- **LULUS TERBATAS** — Unggah dan penolakan tangkapan layar lab untuk kedua model serta penghapusan sesi di Cloud. Satu percobaan awal sebelum beranda baru melewati waktu tunggu 75 detik. Percobaan ulang dan uji versi akhir berhasil. Penyebab waktu tunggu tidak terisolasi. Saat memulai analisis, aplikasi menampilkan persiapan CPU hingga pemrosesan berjalan. Uji foto riset serta pembuatan peta XAI dilakukan lokal.
+- **CATATAN HOSTING** — Sesi pengunjung tanpa login menerima HTTP 403 atau 404 pada permintaan metadata akun, event pembukaan dan analitik milik platform. Halaman, komponen, gambar, font dan analisis yang diuji tetap tersedia. Kode proyek tidak memanggil layanan tersebut.
+
+### Pengukuran peramban
+
+Uji URL publik menggunakan Chromium, ANGLE D3D11, GPU laptop RTX 4060, viewport 1366 × 768. Setelah kamera stabil, amati interval antargambar selama 4,4 detik per adegan. Tabel menggunakan laju panggilan WebGL, persentil ke-95 interval dalam milidetik dan jumlah panggilan gambar pada frame sampel terakhir. Angka bervariasi terhadap kamera, jumlah pecahan balok, perangkat dan beban sistem.
+
+| Adegan | FPS awal → akhir | P95 ms awal → akhir | Panggilan gambar awal → akhir |
+|---|---|---|---|
+| Peta | 19,7 → 60,0 | 147 → 18 | 274 → 114 |
+| Pemindai | 20,5 → 60,0 | 189 → 18 | 198 → 72 |
+| B-07 | 19,1 → 60,0 | 196 → 18 | 503 → 165 |
+
+Dua uji akhir menghasilkan angka yang sama untuk FPS dan P95. Saat pengembangan, pengukuran antara juga mencatat 35,1–35,7 FPS. Beban sistem berubah antarpercobaan. Hasil akhir tidak menjamin 60 FPS di perangkat lain. Ketika membuka pemindai dan arsip, lalu lintas WebSocket masuk pada pengamatan ini turun dari sekitar 680 kB per navigasi menjadi 0 byte. Pengukuran mengecualikan pemuatan awal dan tindakan yang memerlukan server. Selama 1,6 detik membuka arsip, penggambaran lab terhenti sepenuhnya.
+
+Untuk mengulang, siapkan Node.js, Playwright dan Chromium. Jalankan `node tests/performance.cjs` saat aplikasi aktif. Gunakan variabel lingkungan `LAB_URL` untuk URL publik. Uji ini tidak mengunggah data.
