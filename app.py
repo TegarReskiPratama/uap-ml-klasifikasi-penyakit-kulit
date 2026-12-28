@@ -130,6 +130,8 @@ if valid(event) and event["event_id"] not in ss.seen:
                     progress.progress(float(done/total), text=f"Pemrosesan  ·  {done} dari {total}")
             if op in ("analyze","xai"):
                 cmd["progress"] = update
+                progress.progress(0.0, text="Menyiapkan model di CPU…" if op == "analyze"
+                                  else "Menyiapkan peta XAI di CPU…")
             out = handle(cmd, ss.media)
             ss.error = out.get("error","")
             download = out.get("download")

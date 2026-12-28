@@ -1,23 +1,71 @@
 <!doctype html>
 <html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Laboratorium</title>
+<title>Derma Lens / Brick Lab 06</title>
+<link rel="preload" href="assets/hero-lab06.png" as="image">
+<link rel="preload" href="fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="archive.css">
+<link rel="stylesheet" href="cinema.css">
 </head><body>
-<div id="room">
+<main id="entry" inert>
+ <div id="keyArt" aria-hidden="true">
+  <img id="cinematic" src="assets/hero-lab06.png" alt="" fetchpriority="high">
+  <div class="warningLamp"></div><div id="dust"></div>
+  <img id="portrait" src="assets/professor.png" alt="" loading="lazy" fetchpriority="low">
+ </div>
+ <div id="lobby">
+  <header id="deck">
+   <button data-dest="start" class="insignia" aria-label="Beranda Derma Lens"><img src="logo.svg" width="44" height="44" alt="">
+    <span>BRICK LAB <b>06</b></span></button>
+   <nav aria-label="Navigasi utama">
+    <button data-dest="start" aria-current="page">Beranda</button>
+    <button data-dest="research">Arsip riset</button>
+    <button data-dest="team">Profesor</button>
+   </nav>
+   <div class="tools">
+    <button id="quarantine" data-dest="guard"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2 22 7.5V17L12 22 2 17V7.5Z"/><path d="M12 7V14M12 16v2" stroke-width="2.5"/></svg><span>Karantina </span>B-07</button>
+    <button id="motion" aria-label="Jeda animasi" title="Jeda animasi"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+   </div>
+  </header>
+  <section id="arrival" aria-label="Beranda penelitian">
+   <div class="take mainTake">
+    <div class="eyebrow"><i></i> Laboratorium riset kulit</div>
+    <h1>DERMA LENS</h1>
+    <p>Klasifikasi penyakit kulit dengan <span style="white-space:nowrap">ConvNeXt-Tiny</span> dan ResNet50 menggunakan Explainable AI.</p>
+    <div class="decisions">
+     <button class="primary" data-dest="lab">Masuk lab 3D <svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 8H22M15 1l7 7-7 7"/></svg></button>
+     <button class="outlined" data-dest="tour"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M2 2l12 7-12 7Z"/></svg>Tur lab</button>
+    </div>
+   </div>
+   <div class="take teamTake" hidden>
+    <div class="eyebrow"><i></i> Personel &nbsp;/&nbsp; Lab 06</div>
+    <h2>PROFESOR</h2>
+    <p>Ikuti profesor dari pemindai citra hingga meja laporan. Empat stasiun memperlihatkan cara kerja kedua model.</p>
+    <div class="decisions"><button class="primary" data-dest="professor">Ikuti profesor <span>→</span></button><button class="outlined" data-dest="start">Kembali</button></div>
+   </div>
+   <p id="noGpu" role="status" hidden>WebGL tidak tersedia. Stasiun riset bisa dibuka melalui denah 2D.</p>
+  </section>
+  <section id="dock" aria-label="Akses langsung ke stasiun">
+   <div class="strip"><span>Pilih stasiun</span><i></i><small>01 — 04</small></div>
+   <div id="shortcuts"></div>
+  </section>
+ </div>
+</main>
+<div id="room" hidden>
 <div id="shade"></div>
 <header class="bar">
-  <div class="brand"><img src="logo.svg" width="32" height="32" alt=""><b id="brand"></b><small id="labname"></small></div>
+  <button class="brand" id="backToDeck" title="Beranda" aria-label="Kembali ke beranda"><img src="logo.svg" width="32" height="32" alt=""><b id="brand"></b><small id="labname"></small></button>
   <button id="archiveTop">Arsip riset</button>
   <button id="menu" aria-expanded="false" aria-controls="controls">Menu</button>
   <nav id="controls" aria-label="Kendali lab">
-    <button id="tour">Tur lab</button><button id="follow0">Profesor</button><button id="guard">Penjaga</button>
+    <button id="tour">Tur lab</button><button id="follow0">Profesor</button><button id="guard">Pemburu</button>
     <button id="follow1">Zombi</button><button id="pause">Ⅱ　Jeda</button><button id="light">Mode ringan</button>
   </nav><button id="home">Peta lab</button>
 </header>
 <div id="mobileLegend"><small>BRICK LAB　 /　 06</small><strong>Pilih stasiun</strong></div><div id="mobileHint">Ketuk alat untuk membuka panel</div>
 <div id="spots" aria-label="Stasiun"></div>
 <button id="terminal" title="Buka arsip riset">▤　ARSIP RISET</button>
+<div id="actorTools" hidden><button id="changeGuard">Penjaga R-07</button><button id="inspectHunter">Potret 3D</button></div>
 <div id="cam" hidden></div>
 <aside id="panel" inert aria-label="Kendali stasiun"></aside>
 <div id="hud" hidden><div><b id="unit"></b><div id="state"></div></div><button id="switch">Ganti zombi</button>
@@ -30,6 +78,8 @@
 <script src="archive.js"></script>
 <script src="stations.js"></script>
 <script src="rendering.js"></script>
+<script src="figures.js"></script>
 <script src="scene.js"></script>
 <script src="lab.js"></script>
+<script src="cinema.js"></script>
 </body></html>

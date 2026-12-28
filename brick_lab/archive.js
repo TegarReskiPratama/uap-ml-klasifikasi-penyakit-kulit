@@ -1,5 +1,5 @@
 /* Arsip ilmiah lokal. Semua tindakan di dalam pembaca berlangsung di browser. */
-window.mountArchive = function mountArchive(container, research, onClose, startPage, health) {
+window.mountArchive = function mountArchive(container, research, onClose, startPage, health, fromDeck) {
   "use strict";
   const $ = q=>container.querySelector(q);
   const esc = x=>String(x??'NA').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -402,7 +402,7 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
     const previous=container.scrollTop;
     tables.length=0;
     const nav=groups.map(([title,items],i)=>`<div><button type="button" class="ar-group" data-page="${Object.keys(items)[0]}" aria-expanded="${group[1]===items}"><span>0${i+1}</span>${title}</button>${group[1]===items?Object.entries(items).map(([k,t])=>`<button type="button" data-page="${k}"${k===s.page?' aria-current="page"':''}>${t}</button>`).join(''):''}</div>`).join('');
-    container.innerHTML=`<div class="ar"><div class="ar-toolbar"><button type="button" data-close>← Kembali ke lab</button><strong>▤　Arsip riset</strong><span>${group[0]}　/　${pages[s.page]}</span><button type="button" data-page="presentation">Presentasi UAP</button></div>
+    container.innerHTML=`<div class="ar"><div class="ar-toolbar"><button type="button" data-close>← Kembali ke ${fromDeck?'beranda':'lab'}</button><strong>▤　Arsip riset</strong><span>${group[0]}　/　${pages[s.page]}</span><button type="button" data-page="presentation">Presentasi UAP</button></div>
       <div class="ar-shell"><nav class="ar-nav" aria-label="Bagian arsip">${nav}</nav>
       <div class="ar-body"><div class="ar-mobile"><label>Bagian arsip<select data-select="page">${groups.map(([title,items])=>`<optgroup label="${title}">${Object.entries(items).map(([k,t])=>`<option value="${k}" ${k===s.page?'selected':''}>${t}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
       <div class="ar-kicker">ARSIP RISET　/　${group[0]}</div><h1 tabindex="-1">${pages[s.page]}</h1>

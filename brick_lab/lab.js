@@ -15,7 +15,7 @@ const buttons=names.map((name,i)=>{
  b.onclick=()=>go(i);$('spots').append(b);return b
 });
 const api={$,buttons,go,current,status,pct,pts:[[-4.55,-3],[4.55,-3],[-4.55,3],[4.55,3]],
- frozen:()=>!archive.hidden||lite,onLoss:()=>{failed=true;lightMode(true)},
+ frozen:()=>room.hidden||!archive.hidden||lite,onLoss:()=>{failed=true;lightMode(true)},
  get method(){return method},get pending(){return pending},get fileReady(){return fileReady},
  mapFor(m=method){const a=xModel==='both'?'CN':xModel;
  const x=current()?.maps?.[a]?.[m];return x&&x.target===target&&x.budget===budget?x:null}};
@@ -57,7 +57,10 @@ function startTour(){
 }
 function menu(open){$('controls').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open))}
 function go(i,auto=false,viewer=-1){
+ enterRoom();
+ if(failed&&viewer>=0)viewer=-1;
  const from=active;
+ $('actorTools').hidden=viewer!==2||lite;$('inspectHunter').setAttribute("aria-pressed","false");$('inspectHunter').textContent="Potret 3D";
  if(!auto)stopTour();
  menu(false);archive.hidden=true;room.hidden=false;
  active=i;watch=viewer;scene?.select(i,watch);panel.classList.toggle('show',i>=0);
@@ -71,16 +74,15 @@ function go(i,auto=false,viewer=-1){
 }
 function showArchive(page='home'){
  menu(false);stopTour();prevFocus=document.activeElement;archive.hidden=false;room.hidden=true;
- scene?.visibility();
+ scene?.visibility();entry.inert=true;entry.classList.add('below');
  function close(st){
-    archive.hidden=true;room.hidden=false;archive.replaceChildren();scene?.visibility();
-    if(st===1)go(0);else{prevFocus?.focus();scene?.updateScreens()}
+    leaveReader();if(st===1)go(0)
  }
  if(!data?.research?.metrics||!window.mountArchive){
     archive.innerHTML='<div class="error"><h2>Arsip belum tersedia</h2>Periksa data/public/research.json dan jalankan tools/prepare_assets.py. <button>Kembali ke lab</button></div>';
     archive.querySelector('button').onclick=()=>close();return
  }
- window.mountArchive(archive,data.research,close,page,data.health);archive.scrollTop=0;
+ window.mountArchive(archive,data.research,close,page,data.health,!entry.hidden);archive.scrollTop=0;
  archive.querySelector('button')?.focus({preventScroll:true})
 }
 function save(blob,name){
@@ -90,13 +92,18 @@ function save(blob,name){
 }
 function receive(args){
  const first=!data;const changed=version!==args.version;
+ // Jika sesi Streamlit terputus, hapus hasil klien yang tidak lagi berlaku.
+ if(!first && version>0 && args.version===0 && !args.reply){
+   pending='';currentId=undefined;ticket='';filter='all';
+   args.error='Sesi server dimulai ulang. Unggah kembali foto untuk melanjutkan.';
+ }
  if(pending&&args.reply!==request)return;
  const op=pending;pending='';data=args;version=args.version;
  if(first){
-  const [brand,sub]=data.brand.split(' / ');document.title=data.brand;
-  $('brand').textContent=brand.slice(0,5).toUpperCase();const em=document.createElement('em');em.textContent=brand.slice(5).toUpperCase();$('brand').append(em);
+  const [,sub]=data.brand.split(' / ');document.title=data.brand;
+  $('brand').textContent='DERMA LENS';
   $('labname').textContent='/　'+sub.toUpperCase().replace(' 06',' / 06');
-  boot();go(Math.max(0,data.station||0)-1);window.focus()
+  entry.inert=false;if(data.station)go(data.station-1);window.focus()
  }
  if(!changed&&!op)return;
  if(op!=='export')fileReady=false;
@@ -120,7 +127,7 @@ window.addEventListener('message',e=>{
 $('menu').onclick=()=>menu(!$('controls').classList.contains('open'));
 $('home').onclick=()=>go(-1);$('tour').onclick=()=>{menu(false);startTour()};
 $('archiveTop').onclick=$('terminal').onclick=()=>showArchive();
-$('pause').onclick=()=>{paused=!paused;scene?.pause(paused);menu(false);updateBar()};
+$('pause').onclick=()=>{paused=!paused;syncMotion();menu(false)};
 $('light').onclick=()=>{menu(false);lightMode(!lite)};
 $('follow0').onclick=()=>go(-1,false,0);
 $('guard').onclick=()=>go(-1,false,2);
@@ -129,7 +136,8 @@ $('switch').onclick=()=>{scene?.changeVariant();go(-1,false,1)};
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
  if(e.key==='Escape'){
-   if(!archive.hidden){archive.hidden=true;room.hidden=false;archive.replaceChildren();scene?.visibility();prevFocus?.focus();return}
+   if(!archive.hidden){leaveReader();return}
+   if(!entry.hidden){setTeam(false);return}
    if($('controls').classList.contains('open')){menu(false);$('menu').focus();return}
    go(-1);return
  }
@@ -138,6 +146,3 @@ window.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tour){stopTour();display()}});
 window.addEventListener('pagehide',e=>{if(!e.persisted){clearTimeout(tourTimer);scene?.dispose()}});
-post('componentReady',{apiVersion:1});
-post('setFrameHeight',{height:window.screen.availHeight||800});
-

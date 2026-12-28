@@ -19,7 +19,7 @@ function lamp(x,y,z,c,p,d){let o=new T.PointLight(c,p,d,1.5);o.position.set(x,y,
 function tex(fn){let c=document.createElement('canvas');c.width=512;c.height=256;fn(c.getContext('2d'));let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 let glow=tex(a=>{a.scale(2,1);let g=a.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'#fff');g.addColorStop(.28,'#ffffff55');g.addColorStop(1,'#fff0');a.fillStyle=g;a.fillRect(0,0,256,256)});
 function halo(x,y,z,c,w,h,flat=false){let options={map:glow,color:c,transparent:true,opacity:.56,blending:T.AdditiveBlending,depthWrite:false};if(flat){let q=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial(options),x,y,z);q.rotation.x=-Math.PI/2;return q}let q=new T.Sprite(new T.SpriteMaterial(options));q.position.set(x,y,z);q.scale.set(w,h,1);S.add(q);return q}
-S.add(new T.HemisphereLight(0xd6efff,0x596478,1.22));let sun=new T.DirectionalLight(0xd6edff,1.62);sun.position.set(4,9,4);S.add(sun);
+S.add(new T.HemisphereLight(0xd6efff,0x596478,1.07));let sun=new T.DirectionalLight(0xd6edff,1.62);sun.position.set(4,9,4);S.add(sun);
 obj(0,-.25,0,34,.35,32,ink);
 for(let i=-10;i<=10;i++)for(let j=-7;j<=7;j++)obj(i*1.5,-.055,j*1.5,1.475,.11,1.475,(i+j)%2?0x263340:0x2b3944);
 for(let s of [-1,1]){
@@ -127,8 +127,8 @@ function suit(a){
  a.fillStyle='#0e191f';for(let i=0;i<4;i++)a.fillRect(33+i*117,177,94,61)
 }
 function actor(zombie,type=0){
- const hunter=type===3;
- let b=zombie,root=group(S),hip=group(root),chest=group(hip),head=group(chest,0,.765,0),legs=[],arms=[],c=hunter?0x192739:b?tones[type]:0xffca1c,j=hunter?0x183246:b?[0x456649,0x554786,0x9a3626][type]:0xf4f8ff,tr=b?0x342b34:0x203651;
+ const hunter=type===3, scout=type===4, isDoc=!zombie&&type===0;
+ let b=zombie,root=group(S),hip=group(root),chest=group(hip),head=group(chest,0,.765,0),legs=[],arms=[],c=scout?0xf6ca9f:hunter?0x192739:b?tones[type]:0xffca1c,j=scout?0x673827:hunter?0x183246:b?[0x456649,0x554786,0x9a3626][type]:0xf4f8ff,tr=scout?0x222128:b?0x342b34:0x203651;
  function toy(p,col,x,y,z,g,map){let m=new T.MeshPhongMaterial({color:col,shininess:60,specular:0x515151,map:map||null}),q=new T.Mesh(g,m);q.position.set(x,y,z);p.add(q);return q}
  function brick(p,col,x,y,z,w,h,d,r){return toy(p,col,x,y,z,rounded(w,h,d,r))}
  function tube(p,col,x,y,z,r,h){return toy(p,col,x,y,z,new T.CylinderGeometry(r,r,h,32))}
@@ -136,15 +136,15 @@ function actor(zombie,type=0){
  brick(hip,tr,0,.007,0,.756,.145,.411);
  let torso=rounded(.79,.68,.421,.037),posi=torso.attributes.position;
  for(let i=0;i<posi.count;i++)posi.setX(i,posi.getX(i)*(1-(posi.getY(i)+.34)*.29));
- let body=toy(chest,j,0,.421,0,torso);body.material=Array(6).fill(body.material);body.material[4]=new T.MeshPhongMaterial({map:tex(a=>hunter?suit(a):labelTexture(a,b)),shininess:50});
+ let body=toy(chest,j,0,.421,0,torso);body.material=Array(6).fill(body.material);body.material[4]=new T.MeshPhongMaterial({map:tex(a=>scout||isDoc?printUniform(a,scout):hunter?suit(a):labelTexture(a,b)),shininess:50});
  tube(chest,c,0,.78,0,.206,.11);
  let shape=[[0,.042],[.25,.042],[.31,.067],[.337,.11],[.337,.552],[.325,.585],[.29,.616],[.23,.62],[0,.62]];
  let skull=new T.LatheGeometry(shape.map(([x,y])=>new T.Vector2(x,y)),48);skull.rotateY(Math.PI);
  let uv=skull.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,Math.max(0,Math.min(1,(skull.attributes.position.getY(i)-.106)/.45)));
- toy(head,0xffffff,0,0,0,skull,tex(a=>hunter?(a.fillStyle="#142536",a.fillRect(0,0,512,256)):b?mutant(a,type):faceArt(a,b)));
- tube(head,c,0,.669,0,.165,.11);
- tube(head,b?0x4d712b:0xc98d09,0,.725,0,.118,.004);
- let hc=b?0x30232a:0xd2d9dc;
+ toy(head,0xffffff,0,0,0,skull,tex(a=>scout||isDoc?printFace(a,scout):hunter?(a.fillStyle="#142536",a.fillRect(0,0,512,256)):b?mutant(a,type):faceArt(a,b)));
+ if(!isDoc&&!scout)tube(head,c,0,.669,0,.165,.11);
+ if(!isDoc&&!scout)tube(head,b?0x4d712b:0xc98d09,0,.725,0,.118,.004);
+ let hc=scout?0x583b2a:b?0x30232a:0xd2d9dc;
  for(let s of [-1,1]){
   brick(head,hc,s*.32,.46,-.057,.112,.27,.34,.052);
   let h=brick(head,hc,s*.192,.6,-.03,.338,.157,.49,.068);h.rotation.z=-.19*s;
@@ -167,7 +167,8 @@ function actor(zombie,type=0){
  }
  brick(head,hc,0,.508,-.235,.558,.271,.245,.08);
  let muzzle;
- if(hunter){
+ if(scout||isDoc){muzzle=dressFigure(T,{head,arms,legs,chest,brick,tube,toy,group},scout)}
+ else if(hunter){
  brick(head,0x172839,0,.53,0,.833,.47,.795,.135);
  brick(head,0x0a1119,0,.342,.31,.744,.27,.276,.085);
  brick(head,0x45e3fa,0,.364,.449,.584,.118,.03);
@@ -185,12 +186,6 @@ function actor(zombie,type=0){
  brick(gun,0x243847,0,-.196,.195,.163,.255,.222);
  brick(gun,0x50e6ff,0,0,.586,.22,.198,.127);
  muzzle=group(gun,0,0,.68)
- }else if(!b){
-  brick(head,0xdce2e4,0,.675,-.014,.647,.165,.484,.081);
-  for(let k=-2;k<=2;k++)brick(head,0xe8edee,k*.117,.65-.012*k*k,.173,.158,.147,.289,.058).rotation.x=.42;
-  brick(arms[0].elbow,0x122839,0,-.389,.137,.287,.366,.062);
-  brick(arms[0].elbow,0x30bccd,0,-.385,.17,.235,.291,.01);
-  for(let k=0;k<4;k++)brick(arms[0].elbow,0xc5ffff,-.02,-.46+.048*k,.18,.151,.014,.008)
  }else for(let k=-1;k<3;k++)brick(head,hc,k*.119,.62,.19,.128,.091,.25,.042).rotation.z=.38;
  if(b){
   for(let r=0;r<7;r++){
@@ -282,6 +277,45 @@ for(let k=0;k<8;k++)for(let l=0;l<4;l++){
 }
 for(let k=0;k<8;k++)stud(Math.cos(k*Math.PI/4)*.51,4.02,Math.sin(k*Math.PI/4)*.51,0x9e1420);
 
+// Detail alat mengikuti fungsi setiap meja, tanpa menampilkan hasil sintetis.
+for (let side of [-1,1]){
+ const x=-4.55+side*1.207;
+ for(let y of [.62,.8,.98])obj(x,y,-2.08,.332,.037,.042,ink);
+ for(let y of [1.32,2.49])obj(x,y,-2.25,.13,.097,.036,ice,true);
+ for(let k=0;k<6;k++)obj(x,1.51+.136*k,-2.24,.134,.063,.045,0x25333a);
+ obj(x,2.652,-2.183,.252,.126,.044,ink);
+ for(let k=-1;k<2;k++)obj(x+.064*k,2.655,-2.155,.029,.089,.018,0xffca5b,false,box,0,0,-.39)
+}
+// Lampu baca dan rak tabung di samping pemindai.
+const lampBase=-6.34;
+disk(lampBase,.56,-3.04,.432,.27,steel);
+for(const y of [.78,2.17,2.89])disk(lampBase,y,-3.04,.212,.16,light);
+obj(lampBase,1.73,-3.04,.112,2.32,.12,ink);
+obj(lampBase+.31,3,-3.04,.797,.112,.146,steel,false,box,0,0,.31);
+for(let i=0;i<3;i++)disk(-5.68,3.02-i*.089,-3.04,.34+.16*i,.096,i===2?ice:ink,i===2);
+halo(-5.68,2.81,-3.03,ice,1.15,.58);
+for(let [x,z] of [[-2.86,-3.27],[-5.68,3.55]]){
+ const h=z>0?1.31:.51;
+ obj(x,h,z,.39,.14,.78,0x292f33);
+ for(let i=-1;i<=1;i++){
+  const v=z+i*.238;
+  disk(x,h+.29,v,.154,.506,0xc26b19);
+  disk(x,h+.495,v,.158,.097,0x526470);
+  disk(x,h+.568,v,.18,.084,ink);
+  disk(x,h+.22,v,.16,.094,0xf3f4e6);
+ }
+}
+for (let side of [-1,1]){
+ for(let k=0;k<6;k++){
+  obj(4.55+.84*side,1.12+.27*k,-2.106,.145,.043,.012,side>0?0xffaa2a:0x7dffdc,true)
+ }
+ for(let k=0;k<4;k++)obj(4.55+side*1.13,.61+.45*k,3.96,.241,.072,.021,0xecc994)
+}
+for(let k=-4;k<=4;k++)for(let j=0;j<3;j++)obj(-4.55+k*.145,1.341,3.35+j*.132,.128,.072,.103,(k+j)%4?0x263445:0x576571);
+for(let j=0;j<3;j++){
+ obj(5.59,2.345+j*.128,3,.957,.12,.576,[0xae361d,0x6e4020,ink][j],false,box,(1-j)*.14);
+ obj(5.59,2.345+j*.128,3.018,.89,.066,.582,0xebdbc8,false,box,(1-j)*.14)
+}
 // Satu geometri per bentuk dan jenis material. Setiap balok memiliki warna sendiri.
 for(const {g,lit,transforms,colors} of Object.values(batch)){
  const m=lit?new T.MeshBasicMaterial():new T.MeshPhongMaterial({shininess:48,specular:0x545464});
@@ -290,8 +324,16 @@ for(const {g,lit,transforms,colors} of Object.values(batch)){
  instanced.matrixAutoUpdate=false;S.add(instanced)
 }
 batchFixedParts(dna,T);
-const wanderer=actor(true,0);const zone=group(S),guard=actor(false,3),foes=[staff[1],actor(true,1),actor(true,2)];
-for(let unit of [guard,...foes])zone.add(unit.root);
+const wanderer=actor(true,0);const zone=group(S),sentinel=actor(false,3),scout=actor(false,4),foes=[staff[1],actor(true,1),actor(true,2)];
+let guard=scout,inPortrait=false;
+sentinel.root.visible=false;
+for(let unit of [sentinel,scout,...foes])zone.add(unit.root);
+function alternateGuard(){
+ const old=guard;old.root.visible=false;
+ guard=old===scout?sentinel:scout;
+ guard.root.position.copy(old.root.position);guard.root.visible=true;
+ invalidate()
+}
 let fixedArena=group(zone), props=fixedArena;
 function unitBox(x,y,z,w,h,d,c,lit=false){
  let q=new T.Mesh(box,lit?new T.MeshBasicMaterial({color:c}):new T.MeshPhongMaterial({color:c,shininess:36}));q.position.set(x,y,z);q.scale.set(w,h,d);props.add(q);return q
@@ -311,7 +353,43 @@ for(let s of [-1,1]){
  for(let i=0;i<3;i++){unitBox(s*6.34,1.52,7.27+i*3,.35,3,.38,ink);unitBox(s*6.33,1.66,7.51+i*3,.13,2.13,.04,red,true)}
 }
 let sign=new T.Mesh(new T.PlaneGeometry(3.3,1.55),new T.MeshBasicMaterial({map:tex(a=>{a.fillStyle='#121c25';a.fillRect(0,0,512,256);a.fillStyle='#ff9242';a.font='bold 44px monospace';a.fillText('KARANTINA',132,82);a.fillStyle='white';a.font='bold 92px monospace';a.fillText('B - 07',88,191)})}));zone.add(sign);sign.position.set(0,1.42,6.86);
-for(let [x,z,col] of [[-4,11,0xffb964],[3,10,0x9edcff],[0,7,red],[0,14,0xb5dbff]]){let q=lamp(x,3.5,z,col,21,7);zone.add(q)}
+for(let [x,z,col] of [[-4.9,11,0xff9458],[1,10,0x9edcff],[0,7,red],[0,14,0xb5dbff]]){let q=lamp(x,3.5,z,col,21,7);zone.add(q)}
+// Dinding sisi B-07 terlihat dari kamera potret. Semua panel masuk ke batch statis.
+for(let k=0;k<7;k++){
+ const z=6.92+k*1.28;
+ unitBox(-6.83,1.92,z,.38,3.91,1.265,0x202c36);
+ unitBox(-6.58,1.96,z,.167,3.18,1.088,0x10181f);
+ for(let j=0;j<12;j++)unitBox(-6.462,.57+j*.254,z,.089,.074,.995,0x313d44);
+ unitBox(-6.38,3.55,z,.215,.197,1.18,ink);
+ unitBox(-6.253,3.54,z,.034,.076,.993,k%3?ice:red,true);
+ for(let y of [.31,3.22]){
+  unitBox(-6.39,y,z,.255,.214,1.18,0x39444c);
+  for(let n=-2;n<=2;n++)unitBox(-6.258,y,z+n*.206,.026,.157,.088,k%2?ink:0xffad39).rotation.x=-.51
+ }
+}
+for(let i=0;i<4;i++){
+ const z=7.26+i*1.98;
+ unitBox(-6.24,1.73,z,.34,3.47,.237,ink);
+ for(const s of [-1,1])unitBox(-6.02,1.67,z+s*.105,.122,2.84,.115,0x704839);
+ for(const y of [.57,1.6,2.71])unitBox(-5.99,y,z,.222,.09,.466,steel);
+ unitBox(-5.9,2.26,z,.21,.454,.403,0x14191f);
+ unitBox(-5.76,2.26,z,.096,.28,.282,red,true);
+ let light=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xff2315,transparent:true,opacity:.68,blending:T.AdditiveBlending,depthWrite:false}));
+ light.position.set(-5.66,2.26,z);light.scale.set(1.95,1.95,1);zone.add(light);
+}
+for(let k=0;k<6;k++){
+ const z=7.46+k*1.22;
+ const h=k%3===2?.92:.59;
+ unitBox(-5.72,h/2,z,.9,h,1.09,0x33404a);
+ unitBox(-5.72,h,z,.93,.119,1.14,0x1e272e);
+ for(let s of [-1,1]){
+  unitBox(-5.251,h*.6,z+s*.328,.035,h*.62,.127,0xac8758);
+  for(let j=-1;j<=1;j++){
+   const stud=unitBox(-5.72+j*.251,h+.082,z+s*.25,.164,.064,.164,steel);
+   stud.geometry=peg
+  }
+ }
+}
 batchFixedParts(fixedArena,T);props=zone;
 const debris=foes.map((o,i)=>Array.from({length:13},(_,k)=>{
  let d=k===0?.42:.16+(k%3)*.046;
@@ -342,7 +420,7 @@ function arena(dt){
  for(let i=0;i<3;i++){
   let f=foes[i],state=f.state??={x:[1.9,3.55,.86][i],wait:0},z=8.25+i*2.2;
   if(state.wait>0){state.wait=Math.max(0,state.wait-dt);if(!state.wait)state.x=5.05}
-  const up=!state.wait;f.root.visible=up;
+  const up=!state.wait;f.root.visible=up&&!inPortrait;
   if(up){
    let v=[.67,.84,.57][i];state.x=Math.max(-1.52,state.x-dt*v);
    walk(f,arenaTime*v*1.36+i);
@@ -350,7 +428,7 @@ function arena(dt){
    if(state.x<choice){choice=state.x;nearest=i}
   }
   for(let j=0;j<13;j++){
-   let q=debris[i][j],age=3.55-state.wait;q.visible=!up&&age<2.4;
+   let q=debris[i][j],age=3.55-state.wait;q.visible=!inPortrait&&!up&&age<2.4;
    if(q.visible){
     let r=Math.min(1,age*1.6),a=j*2.4;
     q.position.copy(impacts[i]);q.position.x+=r*(.37+Math.sin(a)*.82);q.position.z+=r*Math.cos(a)*.85;
@@ -389,7 +467,7 @@ function arena(dt){
  }
  flash.position.copy(barrels);flash.intensity=shotTime<.19?4:0;
  setText('count',String(hits).padStart(2,'0'));
- setText('unit',watch===2?'PENJAGA R-07':'ZOMBI • '+variants[tracked].toUpperCase());
+ setText('unit',watch===2?(guard===scout?'PEMBURU':'PENJAGA R-07'):'ZOMBI • '+variants[tracked].toUpperCase());
  setText('state',watch===2?({aim:'Membidik',fire:'Menembak',patrol:'Patroli'})[mode]+' / '+variants[victim]:foes[tracked].state.wait?'Muncul kembali…':'Varian fiktif');
 }
 
@@ -577,7 +655,7 @@ let now=u;
  for(let i=1;i<4;i++)deviceState(i,active===i?tap:0);
 }
 function select(i,viewer=-1){
- watch=viewer;active=i;
+ inPortrait=false;watch=viewer;active=i;
  if(i>=0||route)navigate(i);
  invalidate()
 }
@@ -597,7 +675,7 @@ function positionLabels(){
    labels[i].style.transform='translate3d('+left.toFixed(2)+'px,'+top.toFixed(2)+'px,0) translate(-50%,-50%)'
  }
 }
-function draw(dt,init=false){if(!stop)t+=dt;arena(stop?0:dt);work(stop?0:dt);motes.position.y=Math.sin(t*.43)*.27;motes.position.x=.2*Math.cos(t*.34);dna.rotation.y=t*.88;beacon.intensity=15+10*Math.sin(t*2);
+function draw(dt,init=false){if(!stop)t+=dt;arena(stop?0:inPortrait?dt*.44:dt);work(stop?0:dt);motes.position.y=Math.sin(t*.43)*.27;motes.position.x=.2*Math.cos(t*.34);dna.rotation.y=t*.88;beacon.intensity=15+10*Math.sin(t*2);
 let f=active<0,k=stop||init?1:1-Math.exp(-dt*5),[x,z]=f?[0,0]:pts[active],d=Math.max(1,(compact?1.05:1.49)/C.aspect),a=f?subject.set(0,.4,0):subject.set(x+(compact?0:1.7),compact?-1.6:1.25,z),p=f?eye.set(Math.sin(t*.33)*1.1+(stop?0:px*1.6),(compact?14.7:12.9)*d+(stop?0:py*.8),(compact?11.3:13.5)*d):eye.set(x+(x>0?-1:1),compact?7:4.9,z+(compact?9:5.8));
 focus+=((active>=0?1:0)-focus)*k;
 if(focus>.001){C.setViewOffset(innerWidth,innerHeight,compact?0:panelWidth*focus/2,compact?innerHeight*.255*focus:0,innerWidth,innerHeight)}else if(C.view?.enabled)C.clearViewOffset();
@@ -608,7 +686,11 @@ if(active>=0){
  a.set(pos.x,.94,pos.z).lerp(goal.set(4.21*sign,1.38,end-1.72),mix);
  p.copy(a).add(offset.set((.45+2.54*mix)*sign*scale,(8.3-6.18*mix)*scale,(4.55+.56*mix)*scale))
 }
-if(watch===2){
+if(watch===2&&inPortrait){
+ const g=guard.root.position,zoom=Math.max(1,.59/C.aspect),angle=.49+Math.sin(t*.44)*.17+(stop?0:px*.48);
+ a.set(g.x,1.49,g.z);
+ p.set(g.x+Math.cos(angle)*5.1*zoom,1.71+zoom*.26,g.z+Math.sin(angle)*5.1*zoom);
+}else if(watch===2){
  a.set(.16,1.06,10.68);let zoom=Math.max(1,1.52/C.aspect);
  p.set(-.86,1.06+5.71*zoom,10.44+9.94*zoom)
 }else if(watch===1){
@@ -643,6 +725,7 @@ function dispose(){
 }
 R.domElement.addEventListener('webglcontextlost',()=>{if(!disposed)lab.onLoss()});
 updateScreens();draw(0,true);schedule();
-return {select,updateScreens,changeVariant,printReady,dispose,visibility,
+return {select,updateScreens,changeVariant,printReady,dispose,visibility,alternateGuard,
+ portrait(v){inPortrait=v;invalidate()},
  pause(v){stop=v;last=0;surface.reset();invalidate()}}
 }

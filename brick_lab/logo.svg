@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path fill="#ff483e" d="M0 0H23L40 17V23L23 40H0L10 30H19L29 20L19 10H10ZM0 15H15L20 20L15 25H0Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+ <defs>
+  <linearGradient id="r" x1="0" x2="0.8" y2="1"><stop stop-color="#a50b0e"/><stop offset=".47" stop-color="#ff2925"/><stop offset="1" stop-color="#9d070a"/></linearGradient>
+  <linearGradient id="w" x1="0" x2=".95" y2="1"><stop stop-color="#a7aeb1"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#979b9f"/></linearGradient>
+  <g id="s" stroke="#0c0909" stroke-width="1.6" stroke-linejoin="round">
+   <path d="M30.1 1.8Q50 10 69.9 1.8L50 50Z" fill="url(#r)"/>
+   <path d="M69.9 1.8Q77 22 98.2 30.1L50 50Z" fill="url(#w)"/>
+   <path d="M32 4Q50 11.4 68 4M71 6Q78 23 94 30" fill="none" stroke="#fff" opacity=".28" stroke-width="1"/>
+  </g>
+ </defs>
+ <use href="#s"/><use href="#s" transform="rotate(90 50 50)"/><use href="#s" transform="rotate(180 50 50)"/><use href="#s" transform="rotate(270 50 50)"/>
+ <circle cx="50" cy="50" r="4.8" fill="#130e0e" stroke="#e1e5e7" stroke-width=".9"/><circle cx="49" cy="49" r="1.25" fill="#fbfafa"/>
+</svg>

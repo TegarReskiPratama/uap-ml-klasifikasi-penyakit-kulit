@@ -4,7 +4,7 @@
 
 [Demo Streamlit](https://dermalens-bricklab06.streamlit.app/) · [Repositori](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit) · [Bobot FP32](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/releases/tag/bobot-v1) · [Demo tiga menit dan rubrik](docs/PEMETAAN_UAP.md)
 
-![Laboratorium Brick Lab 06](docs/gambar/lab.png)
+![Derma Lens · Brick Lab 06](docs/gambar/beranda.png)
 
 Proyek UAP Praktikum Machine Learning, Informatika, Universitas Muhammadiyah Malang. Kemiripan tampilan antarkelas, distribusi data yang timpang dan watermark dapat memengaruhi klasifikasi citra kulit. Tujuannya membandingkan dua arsitektur pada pembagian yang sama, mengukur dampak pembatasan fitur dan menelaah alasan di balik skor model.
 
@@ -12,7 +12,9 @@ Proyek UAP Praktikum Machine Learning, Informatika, Universitas Muhammadiyah Mal
 
 ## Menjelajahi lab
 
-Pilih alat, ketuk layar atau tekan **1–4**. **Esc** kembali ke peta. Tur tidak mengirim berkas. **Arsip riset** dan **Mode ringan** dapat dipakai tanpa bobot. Di ponsel gunakan **Menu**. Profesor, penjaga R-07 dan tiga zombi adalah tokoh fiksi. Karantina B-07 terpisah dari analisis.
+Di beranda, pilih **Masuk lab 3D** atau langsung buka salah satu dari empat stasiun. **Profesor** memperlihatkan personel dan **Karantina B-07** membuka potret pemburu. Pilih **Lihat arena** untuk mengikuti simulasi atau **Penjaga R-07** untuk berganti karakter. Logo DERMA LENS di kiri atas mengembalikan pengguna ke beranda.
+
+Di dalam lab, pilih alat, ketuk layar atau tekan **1–4**. **Esc** kembali ke peta. Tur tidak mengirim berkas. **Arsip riset** dan **Mode ringan** dapat dipakai tanpa bobot. Di ponsel gunakan **Menu**. Profesor, pemburu, penjaga R-07 dan tiga zombi adalah tokoh fiksi. Karantina B-07 terpisah dari analisis.
 
 | Stasiun | Fungsi |
 |---|---|
