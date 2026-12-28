@@ -61,6 +61,24 @@ def accepted(arch, image, demo):
                              ms=12.1, version=models.CONFIG[arch]["sha256"]), False
 
 
+def test_switch_model_resets_only_current_predictions(monkeypatch):
+    session = {}
+    monkeypatch.setattr(analysis, "_predict", accepted)
+    first, broken = preview(session, image_file(), Upload(b"invalid"))
+    result = call(session, "analyze", consent=True, models=["CN"])
+    assert result["items"][0]["status"] == "accepted"
+    stale = call(session, "reset_results", ids=[first["id"]])
+    assert stale["error"] and stale["items"] == result["items"]
+    clean = call(session, "reset_results", ids=[first["id"], broken["id"]])
+    row, error = clean["items"]
+    assert not clean["error"] and error == result["items"][1]
+    assert error["status"] == "error" and error["message"] == broken["message"]
+    assert row["input"] == first["input"] and row["status"] == "preview"
+    assert not (row["results"] or row["maps"] or row["xai"])
+    other = call(session, "analyze", consent=True, models=["RN"])
+    assert set(other["items"][0]["results"]) == {"RN"}
+
+
 def exported(session, uid, fmt, **kw):
     resp = call(session, "export", id=uid, format=fmt, **kw)
     assert not resp["error"]

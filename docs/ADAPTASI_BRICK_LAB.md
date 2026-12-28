@@ -17,7 +17,9 @@ Sumber visual merupakan ZIP BrickLab-Guard yang diberikan pemilik proyek. Nama, 
 
 Setiap aksi server memiliki event_id, request_id, type dan station. Streamlit menyaring tipe, rentang stasiun dan ID permintaan, serta mengingat 64 peristiwa terbaru. Pilihan kamera dan animasi tidak dikirim setiap frame. Kunci komponen tetap sama. Foto hanya dikirim lewat widget unggah dan kamera Streamlit setelah persetujuan, di luar kanal navigasi. Panel menolak jawaban yang tidak sesuai permintaan aktif. Permintaan prediksi memeriksa ID batch. Hasil dipisahkan per sesi. Opasitas berubah langsung di perangkat tanpa inferensi ulang.
 
-Satu loop menggambar adegan dengan rasio piksel dibatasi. Mode ringan, tab tersembunyi dan pembaca arsip menghentikan penggambaran. Pengurangan gerak mengikuti preferensi perangkat dan tombol Jeda. Saat keluar, tekstur, material, geometri, renderer dan pendengar dilepas. Pemilihan ulang foto membatalkan pengaitan peta lama. Lihat [hasil uji](HASIL_UJI.md).
+Perpindahan stasiun dan pembukaan arsip berlangsung di peramban. Navigasi tidak membuat server mengirim ulang data penelitian atau foto. Perubahan pilihan model setelah analisis memicu penghapusan hasil aktif di server. Peta XAI yang sama dikirim sekali untuk tiap kombinasi foto, arsitektur dan metode.
+
+`rendering.js` menyatukan geometri kaku per sendi dan memakai warna per titik atau per instans. Tekstur, sendi karakter, kamera dan animasi tetap terpisah. Satu loop menggambar adegan sesuai irama layar. Saat banyak frame terlambat, resolusi kanvas 3D turun bertahap dan pulih setelah beberapa interval stabil. Resolusi masukan model, peta XAI dan laporan tetap sama. Mode ringan, tab tersembunyi dan pembaca arsip menghentikan penggambaran. Pengurangan gerak mengikuti preferensi perangkat dan tombol Jeda. Saat keluar, tekstur, material, geometri, renderer dan pendengar dilepas. Pemilihan ulang foto membatalkan pengaitan peta lama. Lihat [hasil uji](HASIL_UJI.md).
 
 ![Peta lab](gambar/lab.png)
 

@@ -57,7 +57,7 @@ function result(r){
  ${r.scores.slice(0,3).map(bar).join('')}<details><summary>Seluruh 10 kelas</summary>${r.scores.map(bar).join('')}</details></section>`
 }
 const noImage=()=>`<div class="msg">Belum ada hasil foto aktif. Mulai dari pemindai di stasiun 01.</div>${btn('go0','Unggah citra','primary wide')}`;
-const refusal=i=>`<div class="msg warning"><h2>${esc(i.message)}</h2>${i.status==='rejected'?'Cakupan model terbatas. Coba foto lain dengan fokus dan cahaya yang baik. Penolakan tidak berarti kulit sehat.':''}</div>${btn('go0','Kembali ke pemindai','wide')}`;
+const refusal=i=>`<div class="msg warning" role="status"><h2>${esc(i.message)}</h2>${i.status==='rejected'?'Cakupan model terbatas. Coba foto lain dengan fokus dan cahaya yang baik. Penolakan tidak berarti kulit sehat.':''}</div>${btn('go0','Kembali ke pemindai','wide')}`;
 function results(i){
  if(!i)return noImage()+summary()+btn('compare','Bandingkan hasil riset','wide');
  const a=accepts(i);
@@ -111,10 +111,13 @@ function explain(i){
 }
 function reports(i){
  const rows=[...items(),...data.state.history];
+ const stored=i?Object.entries(i.maps).flatMap(([a,m])=>Object.values(m).map(entry=>
+    a+'-O2 · '+entry.method+' · '+entry.budget+' · target '+entry.target+' ('+data.health.labels[entry.target]+')')):[];
  return `${i?selection():''}
  ${i&&i.status!=='preview'?`<section><h2>Laporan foto</h2><p>${esc(i.message)}</p>
  ${i.input?'<label><input type="checkbox" id="includeImage"> Sertakan pratinjau foto</label>':''}
- ${accepts(i).length&&Object.values(i.maps).some(x=>Object.keys(x).length)?'<label><input type="checkbox" id="includeMap"> Sertakan peta XAI yang tersimpan</label>':''}
+ ${stored.length?'<details><summary>Target dan peta tersimpan ('+stored.length+')</summary><p class="muted">'+stored.map(esc).join('<br>')+'</p></details>':''}
+ ${accepts(i).length&&stored.length?'<label><input type="checkbox" id="includeMap"> Sertakan peta XAI yang tersimpan</label>':''}
  <div class="row">${btn('pdf','Unduh PDF ↓','primary')}${btn('json','Unduh JSON ↓')}</div>
  ${btn('csv','Unduh CSV semua foto aktif ↓','wide')}
  <p class="muted">Simpan laporan secara pribadi. Foto dan peta tidak masuk ke CSV.</p></section>`:i?noImage():''}
@@ -127,7 +130,7 @@ function reports(i){
 function display(reset=false){
  updateBar();if(active<0||!data)return;
  const top=panel.scrollTop;
- const busy={prepare:'Mengunduh dan memeriksa bobot',analyze:'Memeriksa cakupan dan menghitung prediksi',xai:'Menghitung '+method+' di CPU',export:'Membuat laporan',acquire:'Membuka dialog foto',clear:'Menghapus sesi',delete:'Menghapus hasil'}[pending];
+ const busy={reset_results:'Menyiapkan pilihan model baru',prepare:'Mengunduh dan memeriksa bobot',analyze:'Memeriksa cakupan dan menghitung prediksi',xai:'Menghitung '+method+' di CPU',export:'Membuat laporan',acquire:'Membuka dialog foto',clear:'Menghapus sesi',delete:'Menghapus hasil'}[pending];
  const text=['Pilih sumber citra dan model. Tur tidak mengirim foto.','Bandingkan dua arsitektur pada foto yang sama atau tinjau hasil test di arsip.','Pilih target yang sama untuk menilai kontribusi visual.','Unduh laporan per foto atau ringkasan riset.'][active];
  panel.innerHTML=`<div class="panelTop"><small>LAB 06　/　STASIUN 0${active+1}</small>${btn('bigger',panel.classList.contains('big')?'Perkecil':'Perbesar','expand')}${btn('home','Tutup ×','close')}</div>
  <h1 tabindex="-1" id="stationTitle">${names[active]}</h1>
@@ -156,7 +159,13 @@ panel.addEventListener('change',e=>{
  stopTour();
  if(id==='filter'){filter=value;return viewID(items().find(i=>value==='all'||i.status===value)?.id)}
  if(id==='photo')return viewID(value);
- if(id==='model')model=value;
+ if(id==='model'){
+   model=value;
+   if(items().some(i=>Object.keys(i.results).length)){
+    resetSelection();filter='all';
+    return send('reset_results',{ids:items().map(i=>i.id)})
+   }
+ }
  if(id==='xModel')xModel=value;
  if(id==='target')target=Number(value);
  if(id==='budget')budget=value;
@@ -168,7 +177,7 @@ panel.addEventListener('click',e=>{
  stopTour();
  if(id==='home')return go(-1);
  if(id.startsWith('go'))return go(+id.slice(-1));
- if(id==='bigger'){panel.classList.toggle('big');scene?.updateScreens();display();return}
+ if(id==='bigger'){panel.classList.toggle('big');display();panel.querySelector('.expand')?.focus({preventScroll:true});return}
  if(id.startsWith('mode-'))mode=id.slice(5);
  if(id.startsWith('prepare-'))return send('prepare',{models:list(id.slice(8))});
  if(id==='acquire')return send('acquire',{mode});

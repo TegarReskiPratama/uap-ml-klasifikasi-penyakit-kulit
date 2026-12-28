@@ -28,16 +28,14 @@ function lightMode(v){
  $('light').textContent=failed?'2D aktif':lite?'Mode 3D':'Mode ringan';$('light').disabled=failed;
  for(const id of ['follow0','guard','follow1','pause'])$(id).disabled=lite;
  if(lite&&watch>=0)go(-1);
- scene?.select(active,watch);scene?.updateScreens();updateBar()
+ scene?.select(active,watch);scene?.visibility();scene?.updateScreens();updateBar()
 }
 function post(type,extra={}){parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...extra},'*')}
 function send(type,params={}){
  if(pending||!data)return;
  const id=crypto.randomUUID?.()||String(Date.now())+'-'+Math.floor(Math.random()*100000);
  const value={...params,event_id:id,request_id:id,type,station:active+1};
- if(!['select_station','open_research'].includes(type)){
-  pending=type;request=id;data.error='';scene?.updateScreens();display()
- }
+ pending=type;request=id;data.error='';scene?.updateScreens();display()
  post('setComponentValue',{value,dataType:'json'})
 }
 function updateBar(){
@@ -58,7 +56,7 @@ function startTour(){
  tour=true;go(0,true)
 }
 function menu(open){$('controls').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open))}
-function go(i,auto=false,viewer=-1,notify=true){
+function go(i,auto=false,viewer=-1){
  const from=active;
  if(!auto)stopTour();
  menu(false);archive.hidden=true;room.hidden=false;
@@ -68,21 +66,21 @@ function go(i,auto=false,viewer=-1,notify=true){
    if(active>=0)$('stationTitle')?.focus({preventScroll:true});
    else if(from>=0)buttons[from].focus();else if(watch>=0)$('home').focus()
  }
- if(notify&&!auto&&watch<0&&from!==i)send('select_station');
+ // Navigasi lokal. Stasiun saat ini dikirim bersama tindakan yang perlu server.
  if(auto){clearTimeout(tourTimer);tourTimer=setTimeout(()=>{if(tour) i<3?go(i+1,true):go(-1)},6800)}
 }
 function showArchive(page='home'){
  menu(false);stopTour();prevFocus=document.activeElement;archive.hidden=false;room.hidden=true;
- send('open_research');
+ scene?.visibility();
  function close(st){
-    archive.hidden=true;room.hidden=false;archive.replaceChildren();
+    archive.hidden=true;room.hidden=false;archive.replaceChildren();scene?.visibility();
     if(st===1)go(0);else{prevFocus?.focus();scene?.updateScreens()}
  }
  if(!data?.research?.metrics||!window.mountArchive){
     archive.innerHTML='<div class="error"><h2>Arsip belum tersedia</h2>Periksa data/public/research.json dan jalankan tools/prepare_assets.py. <button>Kembali ke lab</button></div>';
     archive.querySelector('button').onclick=()=>close();return
  }
- window.mountArchive(archive,data.research,close,page);archive.scrollTop=0;
+ window.mountArchive(archive,data.research,close,page,data.health);archive.scrollTop=0;
  archive.querySelector('button')?.focus({preventScroll:true})
 }
 function save(blob,name){
@@ -98,11 +96,11 @@ function receive(args){
   const [brand,sub]=data.brand.split(' / ');document.title=data.brand;
   $('brand').textContent=brand.slice(0,5).toUpperCase();const em=document.createElement('em');em.textContent=brand.slice(5).toUpperCase();$('brand').append(em);
   $('labname').textContent='/　'+sub.toUpperCase().replace(' 06',' / 06');
-  boot();go(Math.max(0,data.station||0)-1,false,-1,false);window.focus()
+  boot();go(Math.max(0,data.station||0)-1);window.focus()
  }
  if(!changed&&!op)return;
  if(op!=='export')fileReady=false;
- if(!items().some(i=>i.id===currentId)||op==='analyze'){
+ if(!items().some(i=>i.id===currentId)||op==='analyze'||op==='reset_results'){
   currentId=current()?.id;resetSelection();filter='all';
  }
  if(data.download&&op==='export'&&ticket!==args.reply){
@@ -111,7 +109,7 @@ function receive(args){
   save(new Blob([bytes],{type:mime}),name);ticket=args.reply;delete data.download
  }
  if(op==='clear'){currentId=undefined;model='CN';mode='single';resetSelection()}
- if(op==='analyze'&&!data.error&&active===0)go(1,false,-1,false);
+ if(op==='analyze'&&!data.error&&active===0)go(1);
  else display(op==='xai'||op==='clear'||op==='delete');
  scene?.updateScreens();updateBar()
 }
@@ -131,13 +129,14 @@ $('switch').onclick=()=>{scene?.changeVariant();go(-1,false,1)};
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
  if(e.key==='Escape'){
-   if(!archive.hidden){archive.hidden=true;room.hidden=false;archive.replaceChildren();prevFocus?.focus();return}
+   if(!archive.hidden){archive.hidden=true;room.hidden=false;archive.replaceChildren();scene?.visibility();prevFocus?.focus();return}
    if($('controls').classList.contains('open')){menu(false);$('menu').focus();return}
    go(-1);return
  }
  if(!archive.hidden||e.target.matches('input,select,textarea,[contenteditable=true]'))return;
  if(/^[1-4]$/.test(e.key))go(+e.key-1)
 });
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&tour){stopTour();display()}});
 window.addEventListener('pagehide',e=>{if(!e.persisted){clearTimeout(tourTimer);scene?.dispose()}});
 post('componentReady',{apiVersion:1});
 post('setFrameHeight',{height:window.screen.availHeight||800});

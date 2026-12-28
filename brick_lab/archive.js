@@ -1,5 +1,5 @@
 /* Arsip ilmiah lokal. Semua tindakan di dalam pembaca berlangsung di browser. */
-window.mountArchive = function mountArchive(container, research, onClose, startPage) {
+window.mountArchive = function mountArchive(container, research, onClose, startPage, health) {
   "use strict";
   const $ = q=>container.querySelector(q);
   const esc = x=>String(x??'NA').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -16,7 +16,7 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
     ["Pengembangan model",{architecture:"Arsitektur",guard:"Watermark Guard",config:"Konfigurasi",training:"Riwayat pelatihan",validation:"Validasi dan checkpoint"}],
     ["Evaluasi model",{compare:"Perbandingan",class:"Kinerja per kelas",cm:"Matriks konfusi",roc:"ROC dan kalibrasi",errors:"Analisis kesalahan",sensitivity:"Sensitivitas watermark",external:"Uji eksternal"}],
     ["Explainable AI",{explore:"Eksplorasi XAI",evaluation:"Evaluasi XAI",xai:"Perbandingan XAI",time:"Stabilitas dan waktu",mass:"Atribusi watermark",gallery:"Galeri keputusan"}],
-    ["Dokumentasi",{docs:"Temuan",limits:"Keterbatasan",references:"Metode dan referensi",assets:"Artefak riset",about:"Tentang penelitian",repro:"Reproduksibilitas",privacy:"Privasi dan panduan",qa:"Tanya jawab UAP",presentation:"Presentasi UAP"}]
+    ["Dokumentasi",{docs:"Temuan",limits:"Keterbatasan",references:"Metode dan referensi",assets:"Artefak riset",about:"Tentang penelitian",repro:"Reproduksibilitas",privacy:"Privasi dan panduan",readiness:"Validasi aplikasi",qa:"Tanya jawab UAP",presentation:"Presentasi UAP"}]
   ];
   const pages=Object.assign({},...groups.map(g=>g[1]));
   const s={page:pages[startPage]?startPage:'home', tag:'CN-O2',mode:'Pilihan validasi',metric:'macro_f1',cls:'8',split:'lolos',measure:'f1',norm:'Jumlah',curve:'macro_f1',arch:'CN-O2',method:'Semua',priority:'Fidelity',frac:'Semua',stage:'0',step:'0',kind:'geser',contrast:'Arsitektur',cond:'Semua',trueClass:'Semua'};
@@ -356,8 +356,36 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
   const about=()=>section(title,`<p>${campus}</p><p>Tujuan penelitian ini adalah membandingkan dua arsitektur transfer learning pada citra kulit, menilai ketergantungan pada watermark, dan menguji keandalan tiga teknik penjelasan. Laboratorium balok dan tokoh karantina merupakan latar fiksi.</p><p>${caution}</p>`+actions('references','limits','privacy'));
   const repro=()=>section('Protokol dan jejak sumber',`<p>Run penuh <code>${r.run}</code> · Protokol ${r.version} · Seed ${r.seed} · Sidik split ${r.split}…</p><p>Periksa manifest SHA-256 dan kontrak urutan kelas. Bangun ulang ringkasan dengan tools/prepare_assets.py dari sumber lokal. Gunakan --verify-only untuk pemeriksaan tanpa menulis. Uraian sumber dan pembulatan ada di docs/SUMBER_DATA.md.</p>
     <p>Angka model dan XAI berasal dari eksperimen asli. ROC per kelas, reliabilitas, ECE, log loss dan Brier dihitung terpisah dari probabilitas yang sudah terkunci. Hasil foto sesi tidak ikut dalam arsip.</p>`+actions('assets','validation','roc'));
-  const privacy=()=>section('Analisis foto berizin',`<ol><li>Periksa kesiapan model dan pemeriksaan cakupan sebelum mengunggah. Gunakan foto tanpa identitas dan setujui pengiriman ke server.</li><li>Pilih satu foto, beberapa foto atau kamera. Bandingkan skor relatif kedua model hanya jika diterima. Skor tinggi belum menjamin foto termasuk domain penelitian.</li><li>Gunakan kelas target yang sama ketika membuka penjelasan. Unduh hanya data yang perlu disimpan, lalu hapus riwayat sesi. Salinan yang sudah diunduh berada dalam kendali pengguna.</li></ol><p>${caution}</p><button type="button" data-upload>Buka stasiun 01 →</button>`);
-  const qa=()=>`<p>Latihan berdasarkan sel 202. Buka satu pertanyaan untuk melihat jawaban dari run penuh.</p>`+r.qa.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a.replace(/(\d)\.(?=\d)/g,'$1,'))}</p></details>`).join('')+actions('presentation','docs');
+  const privacy=()=>actions('readiness')+section('Analisis foto berizin',`<ol><li>Periksa kesiapan model dan pemeriksaan cakupan sebelum mengunggah. Gunakan foto tanpa identitas dan setujui pengiriman ke server.</li><li>Pilih satu foto, beberapa foto atau kamera. Bandingkan skor relatif kedua model hanya jika diterima. Skor tinggi belum menjamin foto termasuk domain penelitian.</li><li>Gunakan kelas target yang sama ketika membuka penjelasan. Unduh hanya data yang perlu disimpan, lalu hapus riwayat sesi. Salinan yang sudah diunduh berada dalam kendali pengguna.</li></ol><p>${caution}</p><button type="button" data-upload>Buka stasiun 01 →</button>`);
+  function readiness() {
+    const keys=['CN','RN'];
+    const labels=keys.map(a=>{
+      const m=health?.models?.[a];
+      return [a+'-O2',m?.ready?'Terverifikasi':m?.downloadable?'Siapkan di stasiun 01':'Belum siap',
+        m?.calibrated?'Tersedia':'Belum siap'];
+    });
+    const status=section('Kesiapan analisis',table('kesiapan-model',['Model','Bobot','Filter cakupan'],labels),
+      'Status saat arsip dibuka. Setelah menyiapkan bobot, buka kembali halaman ini.');
+    const d=r.domain, counts=d?.samples?.laporan;
+    if(!counts||!keys.every(a=>d.models?.[a]?.combined)) {
+      return status+'<p>Laporan cakupan belum tersedia untuk konfigurasi ini.</p>'+actions('privacy','assets');
+    }
+    const outside=Object.entries(counts).reduce((n,[k,v])=>k==='validasi'?n:n+v,0);
+    const rows=keys.map(a=>{
+      const m=d.models[a].combined;
+      return [a+'-O2',m.auroc_ood,m.false_accept_ood,m.false_reject_id,m.accepted_id,m.coverage,m.accuracy_accepted_id];
+    });
+    return status+section('Seberapa ketat filter foto?',stats(
+        [f(counts.validasi),'Foto dari validasi internal'],[f(outside),'Objek umum dari Open Images'])+
+      table('cakupan-aplikasi',['Model','AUROC deteksi','Objek lolos','Foto internal ditolak','Foto internal diterima','Cakupan internal','Akurasi pada yang diterima'],rows,{digits:[0,5,0,0,0,'%','%']})+
+      note('Objek lolos menghitung foto umum yang masih diterima. Filter juga menolak sebagian foto dari validasi.',
+        'Cakupan menunjukkan bagian foto internal yang memperoleh prediksi. Penyebut akurasi di sini hanya foto internal yang diterima.',
+        'Uji ini belum mengukur penolakan kulit sehat atau penyakit lain. Penilaian klinis eksternal masih diperlukan.'),
+      'Analisis tambahan untuk aplikasi · Bagian pelaporan terpisah dari kalibrasi filter · data/ood/ood_metrics.json')+
+      actions('external','compare','privacy','qa');
+  }
+  const evidence=['architecture','compare','quality','training','guard','sensitivity','explore','evaluation','xai','assets'];
+  const qa=()=>`<p>Latihan berdasarkan sel 202. Buka satu pertanyaan untuk melihat jawaban dari run penuh.</p>`+r.qa.map(([q,a],i)=>`<details><summary>${esc(q)}</summary><p>${esc(a.replace(/(\d)\.(?=\d)/g,'$1,'))}</p>${actions(evidence[i]||'docs')}</details>`).join('')+actions('presentation','readiness','docs');
   function presentation(){
     const stages=[['Masalah',home],['Dataset',distribution],['Metode',architecture],['Evaluasi',docs],['Demonstrasi',privacy],['Kesimpulan dan batas',()=>conclusion()+limits()]];
     const i=+s.stage;
@@ -366,7 +394,7 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
       ${stages[i][1]()}${i===3?original('perbandingan_model','Perbandingan model')+original('xai_berpasangan','Perbandingan XAI'):''}
       <div class="ar-actions">${i>0?`<button data-set="stage" data-value="${i-1}">← Sebelumnya</button>`:''}${i<5?`<button data-set="stage" data-value="${i+1}">Lanjut →</button>`:link('qa')}</div>`;
   }
-  const views={home,flow,data:distribution,quality,dictionary,architecture,guard,config,training,validation,compare,class:perClass,cm:confusion,roc,errors,sensitivity,external,explore,evaluation,xai,time,mass,gallery,docs,limits,references,assets,about,repro,privacy,qa,presentation};
+  const views={home,flow,data:distribution,quality,dictionary,architecture,guard,config,training,validation,compare,class:perClass,cm:confusion,roc,errors,sensitivity,external,explore,evaluation,xai,time,mass,gallery,docs,limits,references,assets,about,repro,privacy,readiness,qa,presentation};
   function render(key,focus){
     const stage=s.page;
     if(key&&Object.hasOwn(views,key))s.page=key;

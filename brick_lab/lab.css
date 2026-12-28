@@ -81,3 +81,10 @@ footer.bar{bottom:0;height:var(--bot);border-top:1px solid #384f5c;gap:20px}
 @media(max-width:1010px){#hint{padding-right:96px}}
 @media(max-width:640px){#hint{display:none}}
 @media(max-width:719px){#panel{padding-bottom:70px}}
+
+/* Posisi di layar diperbarui lewat transform GPU tanpa menghitung ulang tata letak. */
+#room:not(.lite) #spots button,#room:not(.lite) #terminal{
+  left:0;top:0;will-change:transform;transition:background-color .14s,border-color .14s
+}
+#room.lite #terminal{transform:translate(-50%,-50%)!important}
+#room.lite #spots button{transform:none!important}

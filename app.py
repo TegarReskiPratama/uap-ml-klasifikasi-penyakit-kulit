@@ -1,4 +1,5 @@
 """Titik masuk untuk satu komponen dua arah dan dialog media Streamlit."""
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -23,25 +24,44 @@ header[data-testid=stHeader], [data-testid=stAppDeployButton] {display:none}
 
 @st.cache_data(max_entries=2, show_spinner=False)
 def research(version):
-    record = json.loads((ROOT/"data/public/research.json").read_text(encoding="utf8"))
+    # Hanya agregat terpercaya. Perubahan sumber membatalkan cache.
+    base = ROOT / "data/public"
+    body = (base / "research.json").read_bytes()
+    manifest = json.loads((base / "manifest.json").read_bytes())
+    if hashlib.sha256(body).hexdigest() != manifest["outputs"]["research.json"]:
+        return {}
+    record = json.loads(body)
+    if not (record["run"] == manifest["run"] == "01_da4ec591c01c" and
+            len(record["classes"]) == 10 and len(record["metrics"]) == 8):
+        return {}
     try:
-        record["domain"] = json.loads((ROOT/"data/ood/ood_metrics.json").read_text(encoding="utf8"))
-    except (ValueError, OSError):
+        from core.domain_check import CONFIG_DIGEST
+        report = json.loads((ROOT/"data/ood/ood_metrics.json").read_bytes())
+        if report["config_sha256"] == CONFIG_DIGEST:
+            for tag in ("CN", "RN"):
+                if not isinstance(report["models"][tag]["combined"], dict):
+                    raise ValueError("Metrik pemeriksaan cakupan tidak lengkap.")
+            record["domain"] = report
+    except (ImportError, KeyError, TypeError, ValueError, OSError):
         pass
     return record
 
+
 def read_research():
     try:
-        return research((ROOT/"data/public/research.json").stat().st_mtime_ns)
-    except (OSError, ValueError):
+        files = (ROOT/"data/public/research.json", ROOT/"data/public/manifest.json",
+                 ROOT/"data/ood/ood_metrics.json")
+        return research(tuple(f.stat().st_mtime_ns if f.is_file() else None for f in files))
+    except (OSError, ValueError, TypeError, KeyError):
         return {}
+
 
 def valid(event):
     return (isinstance(event, dict) and
             all(isinstance(event.get(k), str) and re.fullmatch(r"[a-zA-Z0-9-]{1,64}", event[k])
                 for k in ("event_id", "request_id")) and
             type(event.get("station")) is int and 0 <= event["station"] <= 4 and
-            event.get("type") in ("select_station","open_research","acquire","prepare",
+            event.get("type") in ("reset_results","acquire","prepare",
                                   "analyze","xai","export","clear","delete"))
 
 @st.dialog("Penerimaan citra  /  01")
@@ -67,7 +87,7 @@ def acquire(mode, uid, status):
             sum(i.size for i in files) > status['total_mb'] * 2**20:
         st.warning("Periksa jumlah berkas dan batas ukuran total " + str(status["total_mb"]) + " MiB.")
         return
-    if st.button("Tinjau di lab", type="primary", use_container_width=True):
+    if st.button("Tinjau di lab", type="primary", width="stretch"):
         try:
             out = handle(dict(type="preview", consent=True, mode=mode, files=files), ss.media)
             ss.error = out.get("error","")
@@ -95,32 +115,34 @@ if valid(event) and event["event_id"] not in ss.seen:
     ss.reply = event["request_id"]
     ss.station = event["station"]
     op = event["type"]
-    if op not in ("select_station","open_research"):
-        ss.error = ""
-        try:
-            if not handle:
-                ss.error = "Modul analisis belum tersedia. Periksa dependensi dan konfigurasi."
-            elif op=="acquire":
-                if event.get("mode") in ("camera","single","batch"):
-                    dialog = event["mode"]
-            else:
-                cmd = {key:event[key] for key in ("type","id","ids","models","method","target","budget",
-                      "format","include_image","include_map","consent") if key in event}
-                def update(done,total):
-                    if total:
-                        progress.progress(float(done/total), text=f"Pemrosesan  ·  {done} dari {total}")
-                if op in ("analyze","xai"):
-                    cmd["progress"] = update
-                out = handle(cmd, ss.media)
-                ss.error = out.get("error","")
-                download = out.get("download")
-                health = status()
-        except Exception:
-            ss.error = "Proses tidak selesai. Periksa kesiapan model, dependensi, dan berkas."
-        finally:
-            progress.empty()
-            ss.version += 1
+    ss.error = ""
+    try:
+        if not handle:
+            ss.error = "Modul analisis belum tersedia. Periksa dependensi dan konfigurasi."
+        elif op=="acquire":
+            if event.get("mode") in ("camera","single","batch"):
+                dialog = event["mode"]
+        else:
+            cmd = {key:event[key] for key in ("type","id","ids","models","method","target","budget",
+                  "format","include_image","include_map","consent") if key in event}
+            def update(done,total):
+                if total:
+                    progress.progress(float(done/total), text=f"Pemrosesan  ·  {done} dari {total}")
+            if op in ("analyze","xai"):
+                cmd["progress"] = update
+            out = handle(cmd, ss.media)
+            ss.error = out.get("error","")
+            download = out.get("download")
+            health = status()
+    except Exception:
+        ss.error = "Proses tidak selesai. Periksa kesiapan model, dependensi, dan berkas."
+    finally:
+        progress.empty()
+        ss.version += 1
 state = handle(dict(type="state"), ss.media) if handle else {"items":[], "history":[]}
+# Peta yang berhasil sudah berada di maps. Hindari mengirimnya dua kali.
+for item in state["items"]:
+    item["xai"] = {a: entry for a, entry in item["xai"].items() if entry["status"] != "ok"}
 lab = declare_component("brick_lab", path=str(ROOT/"brick_lab"))
 with st.container(key="lab"):
     lab(brand=BRAND, title=TITLE, notice=NOTICE, research=read_research(), health=health,

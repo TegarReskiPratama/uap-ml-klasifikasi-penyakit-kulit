@@ -25,6 +25,31 @@ const url = process.env.LAB_URL || 'http://127.0.0.1:8501';
       await q('[data-page="compare"]').click();
       const table = await q('#archive').innerText();
       assert(table.includes('82,68') && table.includes('80,33'));
+      const inspect = await q('#archive').evaluate(async root=>{
+        function choose(key, value) {
+          const select=root.querySelector('[data-select="'+key+'"]');
+          select.value=value;
+          select.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        const keys=[...root.querySelectorAll('[data-select="page"] option')].map(o=>o.value);
+        const problems=[];
+        for (const key of keys) {
+          choose('page',key);
+          const body=root.querySelector('.ar-body');
+          if (!body?.querySelector('h1')?.textContent || /NaN|undefined|Infinity/.test(body.innerText)
+              || root.querySelector('[aria-current=page]')?.dataset.page!==key) problems.push(key);
+        }
+        choose('page','readiness');
+        const report=root.querySelector('.ar-body').innerText;
+        choose('page','qa');
+        const questions=root.querySelectorAll('details button[data-page]').length;
+        return {pages:keys.length,problems,report,questions};
+      });
+      assert.equal(inspect.pages,33);
+      assert.equal(inspect.questions,10);
+      assert.deepEqual(inspect.problems,[]);
+      assert(inspect.report.includes('1.964') && inspect.report.includes('400'));
+      console.log('Arsip dan latihan lulus',inspect.pages,inspect.questions);
       await q('[data-close]').click();
       await q('#tour').click();
       await q('[data-act="stoptour"]').click();

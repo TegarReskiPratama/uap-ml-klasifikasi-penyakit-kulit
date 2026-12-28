@@ -232,6 +232,12 @@ def handle(cmd: dict, session: dict) -> dict:
             error = " ".join(errors)
         elif action == "preview":
             _preview(cmd, state)
+        elif action == "reset_results":
+            if cmd.get("ids") != [item["id"] for item in state["items"]]:
+                raise InputError("Pilihan foto berubah. Tinjau kembali unggahan.")
+            for item in state["items"]:
+                if item.get("input"):
+                    item.update(status="preview", message="Pratinjau", results={}, xai={}, maps={})
         elif action == "analyze":
             _analyze(cmd, state)
         elif action == "xai":
