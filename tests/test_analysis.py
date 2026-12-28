@@ -168,6 +168,39 @@ def test_mixed_batch_and_partial(monkeypatch):
                 method="SHAP", budget="Cepat")["error"]
 
 
+def test_xai_switch_keeps_matching_maps_and_export(monkeypatch):
+    session, calls = {}, []
+    monkeypatch.setattr(analysis, "_predict", accepted)
+    monkeypatch.setattr(models, "bundle", lambda arch: (arch, models.CONFIG[arch]))
+
+    def record(bundle, image, result, target, method, budget):
+        calls.append((bundle[0], target, method, budget))
+        return dict(method=method, budget=budget, status="ok", target=target, seconds=0)
+
+    monkeypatch.setattr(explanations, "explain", record)
+    uid = preview(session, image_file())[0]["id"]
+    call(session, "analyze", consent=True, models=["CN", "RN"])
+
+    def run(selected, target=0, budget="Standar"):
+        result = call(session, "xai", id=uid, models=selected, target=target,
+                      methods=list(explanations.METHODS), budget=budget)
+        assert not result["error"]
+        return result["items"][0]["maps"]
+
+    run(["CN"])
+    both = run(["RN"])
+    assert set(both) == {"CN", "RN"}
+    for selected in (["CN"], ["RN"], ["CN", "RN"]):
+        assert run(selected) == both
+    assert len(calls) == 6
+    report = json.loads(exported(session, uid, "json"))
+    assert [len(row["xai"]) for row in report["model"]] == [3, 3]
+    assert set(run(["RN"], target=2)) == {"RN"}
+    assert set(run(["CN"], target=2, budget="Cepat")) == {"CN"}
+    assert len(calls) == 12
+    assert not call(session, "clear")["items"] and not session
+
+
 def test_rejection_after_acceptance(monkeypatch):
     PdfReader = pytest.importorskip("pypdf").PdfReader
     s = {}

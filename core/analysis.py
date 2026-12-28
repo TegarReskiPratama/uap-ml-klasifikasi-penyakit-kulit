@@ -174,10 +174,18 @@ def _xai(cmd, state):
         raise InputError("XAI hanya tersedia untuk prediksi yang diterima.")
     image = photos.decode_png(item["input"])
     item["xai"] = {}
-    cache = item["maps"] = {
-        arch: {name: data for name, data in maps.items() if data["target"] == target and data["budget"] == budget}
-        for arch, maps in item["maps"].items() if arch in selection
-    }
+    # Memilih satu arsitektur di stasiun XAI tidak membatalkan hasil model
+    # lain pada foto, target, dan anggaran yang sama. Batasi ke enam peta.
+    cache = {}
+    for arch, maps in item["maps"].items():
+        result = item["results"].get(arch, {})
+        if result.get("status") != "accepted" or result["version"] != models.CONFIG[arch]["sha256"]:
+            continue
+        matching = {name: entry for name, entry in maps.items()
+                    if entry["target"] == target and entry["budget"] == budget}
+        if matching:
+            cache[arch] = matching
+    item["maps"] = cache
     done = 0
     for arch in selection:
         accepted = item["results"][arch]
