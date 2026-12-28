@@ -33,7 +33,7 @@ function setTeam(show){
  }
 }
 function returnToDeck(){
- stopTour();menu(false);
+ labConsole.stop();labConsole.close();stopTour();menu(false);
  room.hidden=true;scene?.visibility();
  entry.hidden=false;entry.inert=false;entry.classList.remove('below');
  setTeam(false);syncMotion();entry.scrollTop=0;
@@ -80,6 +80,3 @@ $('inspectHunter').onclick=()=>{
  scene?.portrait(on)
 };
 reduced.addEventListener('change',()=>{paused=reduced.matches;syncMotion()});
-syncMotion();
-post('componentReady',{apiVersion:1});
-post('setFrameHeight',{height:window.screen.availHeight||800});

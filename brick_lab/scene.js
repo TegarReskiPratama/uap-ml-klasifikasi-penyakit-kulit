@@ -21,18 +21,17 @@ let glow=tex(a=>{a.scale(2,1);let g=a.createRadialGradient(128,128,0,128,128,128
 function halo(x,y,z,c,w,h,flat=false){let options={map:glow,color:c,transparent:true,opacity:.56,blending:T.AdditiveBlending,depthWrite:false};if(flat){let q=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial(options),x,y,z);q.rotation.x=-Math.PI/2;return q}let q=new T.Sprite(new T.SpriteMaterial(options));q.position.set(x,y,z);q.scale.set(w,h,1);S.add(q);return q}
 S.add(new T.HemisphereLight(0xd6efff,0x596478,1.07));let sun=new T.DirectionalLight(0xd6edff,1.62);sun.position.set(4,9,4);S.add(sun);
 obj(0,-.25,0,34,.35,32,ink);
-for(let i=-10;i<=10;i++)for(let j=-7;j<=7;j++)obj(i*1.5,-.055,j*1.5,1.475,.11,1.475,(i+j)%2?0x263340:0x2b3944);
+for(let i=-10;i<=10;i++)for(let j=-4;j<=7;j++)obj(i*1.5,-.055,j*1.5,1.475,.11,1.475,(i+j)%2?0x263340:0x2b3944);
 for(let s of [-1,1]){
 for(let i=-13;i<14;i++){obj(s*1.85,.01,i*.7,.055,.02,.52,light);obj(i*.7,.01,s*1.43,.51,.02,.055,steel)}
 for(let j=-5;j<=5;j++){obj(s*9,1.65,j*1.65,.4,3.3,1.6,steel);obj(s*8.7,1.5,j*1.65,.45,3.4,.15,ink);obj(s*8.45,1.6,j*1.65,.04,2,.075,j%3?ice:red,true)}
 for(let i=0;i<4;i++)obj(s*(7.6+i*.22),.18,0,.18,19,.18,i==1?0x992422:steel,false,cyl,0,Math.PI/2)
 for(let j=-4;j<=4;j++)obj(s*7.95,.29,j*2,.99,.15,.13,ink);
 lamp(7*s,2,-5,red,22,6);lamp(6*s,2,4,0x68cfff,11,5)}
-for(let j=-6;j<=6;j++){let x=j*1.5;obj(x,1.7,-6.4,1.47,3.4,.38,steel);obj(x,1.8,-6.16,1.3,2.75,.15,ink);for(let k=0;k<8;k++)obj(x,.6+k*.29,-6.05,1.2,.05,.13,steel);obj(x,3.22,-6,1.17,.07,.12,j%3?ice:red,true);halo(x,3.2,-5.9,j%3?ice:red,2,.5)}
-obj(0,1.5,-5.86,3.5,3,.4,ink);
-for(let s of [-1,1]){obj(.75*s,1.33,-5.6,1.45,2.66,.16,steel);obj(s*1.55,1.4,-5.42,.06,2.8,.08,red,true);obj(s*.77,1.7,-5.5,1.25,.47,.05,ink)}
+for(let j=-6;j<=6;j++){if(Math.abs(j)<2)continue;let x=j*1.5;obj(x,1.7,-6.4,1.47,3.4,.38,steel);obj(x,1.8,-6.16,1.3,2.75,.15,ink);for(let k=0;k<8;k++)obj(x,.6+k*.29,-6.05,1.2,.05,.13,steel);obj(x,3.22,-6,1.17,.07,.12,j%3?ice:red,true);halo(x,3.2,-5.9,j%3?ice:red,2,.5)}
+for(let s of [-1,1])obj(s*1.957,1.69,-6.4,.622,3.39,.41,steel);
 function screen(x,y,z,w,title,c,ry=0){let t=tex(a=>{a.fillStyle='#07141c';a.fillRect(0,0,512,256);a.fillStyle=c;a.font='bold 37px monospace';a.fillText(title,24,53);a.fillRect(24,80,464,3);a.font='31px monospace';a.fillText(['SHAP','Grad-CAM++','LIME'].includes(title)?'Belum dihitung':'BRICK LAB   /   06',24,170)});obj(x,y,z,w+.13,w*.5+.14,.15,ink,false,box,ry);let q=mesh(new T.PlaneGeometry(w,w/2),new T.MeshBasicMaterial({map:t}),x+.083*Math.sin(ry),y,z+.083*Math.cos(ry));q.rotation.y=ry;screens[title]=t}
-screen(0,2.4,-5.36,1.36,'LAB  /  06','#ff584b');
+
 for(let [x,z] of [[-4.55,-3],[4.55,-3],[-4.55,3],[4.55,3]]){
 obj(x,.13,z,4.5,.26,3.3,ink);obj(x,.28,z,4.3,.08,3.1,steel);obj(x,.33,z,4.04,.05,2.9,ink);
 for(let s of [-1,1]){obj(x+2.14*s,.34,z,.055,.025,2.68,ice,true);for(let j=-4;j<5;j++)obj(x+1.81*s,.37,z+j*.29,.26,.03,.1,steel,false,box,.47)}
@@ -473,10 +472,10 @@ function arena(dt){
 
 let active=-1,t=0,stop=false,px=0,py=0,compact=false,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 stop=reduce;
-const surface=adaptiveSurface(R,C);
-let dirty=true,disposed=false,raf=0,last=0,panelWidth=0;
+const surface=studioPipeline(T,R,C,S);
+let warming=false,dirty=true,disposed=false,raf=0,last=0,panelWidth=0;
 function schedule(){
- if(!disposed&&!raf&&!document.hidden&&!lab.frozen()&&(dirty||!stop))raf=requestAnimationFrame(frame)
+ if(!warming&&!disposed&&!raf&&!document.hidden&&!lab.frozen()&&(dirty||!stop))raf=requestAnimationFrame(frame)
 }
 function invalidate(){dirty=true;schedule()}
 function visibility(){
@@ -587,6 +586,7 @@ function deviceState(i,tap){
  light.intensity=run?2.6:.25;line.visible=run;line.position.y=2.04+.55*Math.cos(4*t);
  if(i===3){paper.visible=lab.fileReady;let h=stop?1:Math.min(1,Math.max(.001,(t-printedAt)*1.6));paper.scale.y=h;paper.position.y=1.38-.525*h}
 }
+const tangent=new T.Vector3(),travelPos=new T.Vector3();
 const point=(x,z)=>new T.Vector3(x,.01,z);
 function navigate(i){
  if(goalIndex===i&&route)return;
@@ -616,11 +616,11 @@ function work(dt){
  if(!route){patrol+=dt;walk(o,patrol)}
  else{
  const len=route.getLength();
- const pace=Math.min(4.9,2.28+len*.195);
+ const pace=Math.min(3.42,1.96+len*.13)*Math.min(1,.29+travel*2,.24+(len-travel)*2);
  const inc=Math.min(len-travel,pace*dt);
  travel+=inc;step+=inc;
  if(stop)travel=len;
- const along=travel/len,v=route.getTangentAt(along),pos=route.getPointAt(along);
+ const along=travel/len,v=route.getTangentAt(along,tangent),pos=route.getPointAt(along,travelPos);
  let angle=Math.atan2(v.x,v.z),prior=o.root.rotation.y;
  const face=visiting?Math.PI:0;
  angle+=Math.atan2(Math.sin(face-angle),Math.cos(face-angle))*T.MathUtils.smoothstep(along,.86,1);
@@ -655,7 +655,7 @@ let now=u;
  for(let i=1;i<4;i++)deviceState(i,active===i?tap:0);
 }
 function select(i,viewer=-1){
- inPortrait=false;watch=viewer;active=i;
+ deck.view('');inPortrait=false;watch=viewer;active=i;
  if(i>=0||route)navigate(i);
  invalidate()
 }
@@ -663,6 +663,15 @@ function changeVariant(){tracked=(tracked+1)%3;invalidate()}
 function pointer(e){px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5}
 window.addEventListener('pointermove',pointer);
 const aim=new T.Vector3(),V=T.Vector3;
+const facility=buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,lab});
+const deck=flightDeck(T,R,C,facility,invalidate);
+S.add(deck.outline);deck.outline.visible=false;
+surface.collect();surface.resize();
+const motionMatrix=new T.Matrix4(),motionQuaternion=new T.Quaternion();
+const cfg=visualOptions.settings;
+let viewTime=0,frames=0,stamp=0,tickStart=0,frameDue=0;
+function refresh(){surface.resize();surface.reset();frameDue=0;invalidate()}
+
 const projection=new V(),subject=new V(),offset=new V(),goal=new V(),eye=new V();
 const markers=pts.map(([x,z])=>new V(x,.2,z+1.7)).concat(new V(0,2.48,-5.36));
 function positionLabels(){
@@ -700,13 +709,40 @@ if(watch===2&&inPortrait){
  let target=staff[watch].root.position;
  a.set(target.x,1.22,target.z);p.set(target.x+(watch?1:-1)*.44,2.35,target.z+(compact?6.05:5.65));k=stop?1:1-Math.exp(-dt*3.7);
 }
-S.fog.density=(compact?.014:.024)*Math.min(1,19/C.position.length());aim.lerp(a,k);C.position.lerp(p,k);C.lookAt(aim);C.updateMatrixWorld();if(f&&watch<0)positionLabels();
-R.render(S,C)
+facility.tick(t,stop?0:dt,a,C,deck.mode,doc.root,watch);
+deck.update(a,p,t,stop?0:dt,stop||init);
+const extraAngle=deck.mode==='zone'?19:deck.mode==='iso'?10:
+ (deck.mode==='first'||deck.mode==='third'||deck.mode==='guard'||deck.mode==='infected'||deck.mode==='tech'||deck.mode==='cctv')?25:0;
+const fovTarget=Math.min(89,cfg.fov+extraAngle);
+if(Math.abs(C.fov-fovTarget)>.01){
+ C.fov+=(fovTarget-C.fov)*(stop||init?1:1-Math.exp(-dt*6));
+ C.updateProjectionMatrix()
+}
+if(deck.mode)k=stop||init?1:1-Math.exp(-dt*(deck.mode==='first'?16:6));
+if(watch<0&&deck.mode!=='first'&&deck.mode!=='third'&&a.z< -6){
+ facility.north.visible=true
+}
+S.fog.density=(compact?.014:.023)*Math.min(1,19/C.position.length());
+aim.lerp(a,k);C.position.lerp(p,k);
+motionMatrix.lookAt(C.position,aim,C.up);motionQuaternion.setFromRotationMatrix(motionMatrix);
+C.quaternion.slerp(motionQuaternion,stop||init?1:1-Math.exp(-dt*(deck.mode==='first'?22:14)));
+C.updateMatrixWorld();
+if(f&&watch<0&&!deck.mode)positionLabels();
+motes.geometry.setDrawRange(0,Math.round(4.6*cfg.density));
+surface.light(aim,watch>=1);surface.draw(aim)
 }
 // Satu gambar per refresh. Hindari membuang setiap refresh kedua pada layar 60 Hz.
 function frame(now){
  raf=0;
  if(disposed||document.hidden||lab.frozen())return;
+ const interval=cfg.limit?1000/cfg.limit:0;
+ if(!dirty&&interval&&now<frameDue-2){schedule();return}
+ frameDue=interval?(frameDue&&Math.abs(now-frameDue)<interval?frameDue+interval:now+interval):0;
+ if(cfg.show){
+  if(!stamp)stamp=now;
+  frames++;
+  if(now-stamp>700){labConsole.hud.textContent=Math.round(1000*frames/(now-stamp))+' FPS · '+R.domElement.width+' px';frames=0;stamp=now}
+ }
  const gap=last?Math.max(0,now-last):0;
  if(!stop&&gap>0)surface.sample(now,gap);
  last=stop?0:now;
@@ -715,7 +751,7 @@ function frame(now){
  schedule()
 }
 function dispose(){
- disposed=true;cancelAnimationFrame(raf);observe.disconnect();
+ disposed=true;deck.dispose();facility.dispose();surface.dispose();cancelAnimationFrame(raf);observe.disconnect();
  document.removeEventListener('visibilitychange',visibility);
  window.removeEventListener('resize',resize);window.removeEventListener('pointermove',pointer);
  const resources=new Set();
@@ -724,8 +760,19 @@ function dispose(){
  resources.forEach(r=>r.dispose());R.dispose();R.domElement.remove()
 }
 R.domElement.addEventListener('webglcontextlost',()=>{if(!disposed)lab.onLoss()});
-updateScreens();draw(0,true);schedule();
-return {select,updateScreens,changeVariant,printReady,dispose,visibility,alternateGuard,
+updateScreens();
+function ready(){
+ if(disposed)return;
+ $('busy3D').hidden=true;
+ draw(0,true);invalidate()
+}
+const warm=R.compileAsync?.(S,C);
+if(warm){
+ $('busy3D').hidden=false;
+ cancelAnimationFrame(raf);raf=0;warming=true;
+ warm.catch(()=>{}).finally(()=>{warming=false;ready()})
+}else ready();
+return {select,refresh,view:deck.view,key:deck.key,use:deck.use,clearKeys:deck.clearKeys,updateScreens,changeVariant,printReady,dispose,visibility,alternateGuard,
  portrait(v){inPortrait=v;invalidate()},
  pause(v){stop=v;last=0;surface.reset();invalidate()}}
 }

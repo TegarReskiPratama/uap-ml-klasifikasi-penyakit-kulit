@@ -1,0 +1,65 @@
+#pilot,#sector,#stride,#drawer,#inspectLabel,#frameRate{position:absolute;z-index:3}
+#pilot,#sector,#stride,#drawer{background:#070f14ed;box-shadow:0 10px 40px #0006;border:1px solid #62717a94}
+#pilot,#sector{display:flex;align-items:center;gap:5px;left:50%;transform:translateX(-50%);padding:5px;white-space:nowrap;bottom:calc(var(--bot) + 9px)}
+#room :is(#pilot,#drawer,#sector,#stride) button{box-shadow:none;border-radius:1px;border-width:1px;background:#121e26;padding:9px 15px;font:var(--display);letter-spacing:.044em;text-transform:uppercase}
+#room :is(#pilot,#drawer,#sector,#stride) button:is(:hover,.on){color:#fff;background:#9b211b;border-color:#ec5446}
+#room #pilot b{font:12px Consolas,monospace;color:#ffb77d;margin-left:4px}
+#sector{bottom:auto;top:calc(var(--top) + 12px);padding-left:14px;border-left:3px solid #ff4b37}
+#sector b{padding-right:12px;font:var(--display);text-transform:uppercase;letter-spacing:.07em}
+#room.exploring :is(#terminal,#spots,#mobileLegend,#mobileHint){display:none!important}
+#drawer{right:14px;top:calc(var(--top) + 8px);width:min(408px,95vw);max-height:calc(100% - var(--bot) - var(--top) - 24px);padding:18px;overflow:auto;overscroll-behavior:contain;z-index:9;scrollbar-width:thin;scrollbar-color:#627b8a #162029}
+#drawer .drawerCap{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #54616a;margin-bottom:14px}
+#drawer h2{font:600 26px/1 Condensed,sans-serif;text-transform:uppercase;letter-spacing:.035em;margin:0}
+#drawer p{font-size:14px;color:#c1d3da}
+#drawer .presets,#drawer .modes,#drawer .floorGrid{display:grid;gap:6px;grid-template-columns:repeat(2,1fr)}
+#drawer .presets{grid-template-columns:repeat(5,1fr)}
+#room #drawer .presets button{padding:10px 0;font-size:15px}
+#drawer label{display:flex;align-items:center;justify-content:space-between;min-height:42px;border-bottom:1px solid #28404b;padding:6px 0}
+#drawer output{margin-left:auto;color:#94e7f7;margin-right:9px;font:14px Consolas,monospace}
+#drawer input{accent-color:#f14232;width:19px;height:19px;cursor:pointer}
+#drawer input[type=range]{width:33%;accent-color:#8acbd4}
+#drawer select{padding:6px;max-width:50%}
+#room #drawer .floorGrid button{display:flex;align-items:center;text-align:left;gap:9px;padding:14px 10px;min-height:67px;font-size:15px;border-left:2px solid var(--tone);background:linear-gradient(125deg,#28333d,#0b121a)}
+#room #drawer .floorGrid button:hover{background:#34414d;border-color:var(--tone)}
+.floorGrid b{color:var(--tone);font:24px Anton,sans-serif}
+#drawer .floorGrid button:last-child{grid-column:1/-1;min-height:42px}
+#drawer .modes{margin-top:17px}
+#frameRate{left:12px;top:calc(var(--top) + 12px);background:#060c11db;color:#a6ffe0;font:12px Consolas,monospace;padding:7px;pointer-events:none}
+#inspectLabel{pointer-events:none;top:0;left:0;background:#060a10ef;border-left:3px solid #ff5034;padding:7px 12px;font:var(--display);font-size:16px}
+#stride{touch-action:none;bottom:calc(var(--bot) + 15px);left:3%;display:grid;grid-template-columns:repeat(3,42px);gap:3px;padding:3px}
+#stride button:first-child{grid-column:2}
+#stride button:nth-child(2){grid-column:1}
+#room #stride button{padding:12px;touch-action:none}
+#room.exploring canvas{touch-action:none;cursor:grab}
+#room.exploring canvas:active{cursor:grabbing}
+#room .manualSave{display:block;padding:.66rem;overflow-wrap:anywhere}
+#planArt{display:none}
+#room.lite.atMap{background:linear-gradient(0deg,#02070af5,#07131cac),url(assets/hero-lab06.png) center/cover}
+#room.lite.atMap #planArt{display:block;position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(27deg,#66879725 0 1px,transparent 1px 36px),repeating-linear-gradient(-27deg,#66879725 0 1px,transparent 1px 36px)}
+#planArt img{position:absolute;width:17vw;bottom:14%;left:2%;filter:drop-shadow(0 15px 11px #000c)}
+#planArt span{position:absolute;left:4vw;top:17%;font:var(--display);letter-spacing:.13em}
+#room.lite #spots{inset:27% 19% 23%;padding:0;background:none;border:0;gap:28px;grid-template-rows:repeat(2,minmax(0,1fr));transform:perspective(1250px) rotateX(19deg) rotateZ(-5deg) skewX(9deg)}
+#room.lite #spots button{background:linear-gradient(0deg,#000d 2%,#0003 88%),var(--tile) center/cover;box-shadow:-1px 5px #435866,-3px 10px #132334,-3px 20px 15px #000a;font-size:clamp(17px,1.7vw,28px);align-items:start;justify-content:end;gap:4px;text-shadow:0 1px 5px black}
+#room.lite #spots button:hover{border-color:#ff645a}
+#room.lite #spots i{font-size:17px}
+#room.lite :is(#mobileHint,#mobileLegend),#room.atMap:not(.lite) #mobileHint{display:none}
+#room.wideView .bar{visibility:hidden}
+#room #busy3D{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(0deg,#03070cee,#071016c4),url(assets/hero-lab06.png) center/cover;pointer-events:none;font:var(--display);letter-spacing:.16em;font-size:20px;text-transform:uppercase;z-index:1}
+#room .barline div{animation:meterIn .4s ease-out;transform-origin:left}
+@keyframes meterIn{from{transform:scaleX(0)}}
+@media(max-width:780px){
+ #room :is(#pilot,#sector) button{font-size:14px;padding:9px}
+ #room #drawer .floorGrid button{font-size:14px;padding:8px}
+ #sector{width:max-content;max-width:97%;padding-left:7px;white-space:normal}
+ #sector b{font-size:14px;padding-right:2px}
+ #drawer{right:2.5%}
+ #planArt span{display:none}
+ #planArt img{width:21vw;bottom:14%}
+ #room.lite #spots{inset:26% 7% 32%;gap:17px}
+ #room.lite #spots button{padding:10px}
+ #pilot{bottom:calc(var(--bot) + 21px)}
+ #stride{bottom:calc(var(--bot) + 86px)}
+ #frameRate{top:calc(var(--top) + 72px)}
+}
+@media(prefers-reduced-motion:reduce){#room .barline div{animation:none}}
+.ar-legend .chartSave{margin-left:auto;color:#a6ebde}.ar-legend output{color:#f6e5bb;font:12px monospace}.ar-chart circle:focus,.ar-chart circle:hover{stroke:white;stroke-width:2.1;outline:none}

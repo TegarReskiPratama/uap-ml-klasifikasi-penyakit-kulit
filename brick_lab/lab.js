@@ -20,14 +20,15 @@ const api={$,buttons,go,current,status,pct,pts:[[-4.55,-3],[4.55,-3],[-4.55,3],[
  mapFor(m=method){const a=xModel==='both'?'CN':xModel;
  const x=current()?.maps?.[a]?.[m];return x&&x.target===target&&x.budget===budget?x:null}};
 function boot(){
- if(!scene&&!failed){try{scene=buildRoom(api)}catch(e){failed=true;room.querySelector('canvas')?.remove()}}
+ if(!scene&&!failed){try{scene=buildRoom(api)}catch(e){console.error('WebGL',e.message);$('busy3D').hidden=true;failed=true;room.querySelector('canvas')?.remove()}}
  lightMode(failed||lite)
 }
 function lightMode(v){
- lite=v||failed;room.classList.toggle('lite',lite);
+ labConsole.close();labConsole.stop();lite=v||failed;room.classList.toggle('lite',lite);
  $('light').textContent=failed?'2D aktif':lite?'Mode 3D':'Mode ringan';$('light').disabled=failed;
  for(const id of ['follow0','guard','follow1','pause'])$(id).disabled=lite;
  if(lite&&watch>=0)go(-1);
+ if(lite)$('busy3D').hidden=true;
  scene?.select(active,watch);scene?.visibility();scene?.updateScreens();updateBar()
 }
 function post(type,extra={}){parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...extra},'*')}
@@ -39,6 +40,7 @@ function send(type,params={}){
  post('setComponentValue',{value,dataType:'json'})
 }
 function updateBar(){
+ labConsole.refresh();
  const h=Object.values(data?.health?.models||{});
  const msg=watch>=1?'Simulasi fiksi B-07':pending?'Memproses':h.some(m=>m.ready&&m.calibrated)?'Model siap':h.some(m=>m.ready)?'Kalibrasi belum tersedia':'Mode riset';
  $('status').textContent=msg;
@@ -57,7 +59,7 @@ function startTour(){
 }
 function menu(open){$('controls').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open))}
 function go(i,auto=false,viewer=-1){
- enterRoom();
+ labConsole.close();labConsole.stop();enterRoom();
  if(failed&&viewer>=0)viewer=-1;
  const from=active;
  $('actorTools').hidden=viewer!==2||lite;$('inspectHunter').setAttribute("aria-pressed","false");$('inspectHunter').textContent="Potret 3D";
@@ -73,7 +75,7 @@ function go(i,auto=false,viewer=-1){
  if(auto){clearTimeout(tourTimer);tourTimer=setTimeout(()=>{if(tour) i<3?go(i+1,true):go(-1)},6800)}
 }
 function showArchive(page='home'){
- menu(false);stopTour();prevFocus=document.activeElement;archive.hidden=false;room.hidden=true;
+ labConsole.close();menu(false);stopTour();prevFocus=document.activeElement;archive.hidden=false;room.hidden=true;
  scene?.visibility();entry.inert=true;entry.classList.add('below');
  function close(st){
     leaveReader();if(st===1)go(0)

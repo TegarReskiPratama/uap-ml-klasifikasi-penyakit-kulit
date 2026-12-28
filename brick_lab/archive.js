@@ -407,6 +407,36 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
       <div class="ar-body"><div class="ar-mobile"><label>Bagian arsip<select data-select="page">${groups.map(([title,items])=>`<optgroup label="${title}">${Object.entries(items).map(([k,t])=>`<option value="${k}" ${k===s.page?'selected':''}>${t}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
       <div class="ar-kicker">ARSIP RISET　/　${group[0]}</div><h1 tabindex="-1">${pages[s.page]}</h1>
       ${views[s.page]()}<div class="ar-end">${caution}</div></div></div></div>`;
+    // Export the plotted points as vectors, with the same axes and series legend.
+    container.querySelectorAll('svg.ar-chart').forEach((svg,i)=>{
+      const legend=svg.parentNode.previousElementSibling;
+      const labels=Array.from(legend.querySelectorAll('span'));
+      const readout=document.createElement('output');
+      const button=document.createElement('button');
+      button.type='button';button.textContent='Unduh SVG';button.className='chartSave';
+      button.onclick=()=>{
+        const copy=svg.cloneNode(true),ns='http://www.w3.org/2000/svg';
+        const height=298+labels.length*19;
+        copy.setAttribute('viewBox','0 0 632 '+height);
+        copy.setAttribute('width',1896);copy.setAttribute('height',height*3);
+        copy.style.cssText='background:#081218;font:12px sans-serif;fill:#dfeff4';
+        labels.forEach((label,row)=>{
+          const line=document.createElementNS(ns,'text');
+          line.textContent=label.textContent;line.setAttribute('x','58');
+          line.setAttribute('y',300+19*row);line.setAttribute('fill',label.style.color);
+          copy.append(line)
+        });
+        const blob=new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'});
+        const a=document.createElement('a');a.download='DermaLens-'+s.page+'-'+(i+1)+'.svg';
+        a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+      };
+      legend.append(readout,button);
+      for(const point of svg.querySelectorAll('circle')){
+        point.setAttribute('tabindex','0');
+        point.setAttribute('aria-label',point.textContent);
+        point.onfocus=point.onpointerenter=()=>{readout.textContent=point.textContent}
+      }
+    });
     const move=key||stage!==s.page;
     const target=focus&&!move?$(focus):$('h1');
     target?.focus({preventScroll:true});
@@ -446,4 +476,3 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
   };
   render(s.page);
 };
-

@@ -6,6 +6,7 @@
 <link rel="preload" href="fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="archive.css">
 <link rel="stylesheet" href="cinema.css">
+<link rel="stylesheet" href="explore.css">
 </head><body>
 <main id="entry" inert>
  <div id="keyArt" aria-hidden="true">
@@ -52,7 +53,7 @@
  </div>
 </main>
 <div id="room" hidden>
-<div id="shade"></div>
+<div id="shade"></div><div id="busy3D" hidden role="status">Menyiapkan Lab 06…</div>
 <header class="bar">
   <button class="brand" id="backToDeck" title="Beranda" aria-label="Kembali ke beranda"><img src="logo.svg" width="32" height="32" alt=""><b id="brand"></b><small id="labname"></small></button>
   <button id="archiveTop">Arsip riset</button>
@@ -79,7 +80,11 @@
 <script src="stations.js"></script>
 <script src="rendering.js"></script>
 <script src="figures.js"></script>
+<script src="graphics.js"></script>
+<script src="facility.js"></script>
+<script src="camera.js"></script>
 <script src="scene.js"></script>
 <script src="lab.js"></script>
 <script src="cinema.js"></script>
+<script src="explore.js"></script>
 </body></html>
