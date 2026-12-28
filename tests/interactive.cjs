@@ -1,18 +1,35 @@
-// Uji navigasi di aplikasi lokal tanpa mengirimkan berkas ke server.
+// Uji navigasi di aplikasi tanpa mengirimkan berkas ke server.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const url=new URL(process.env.LAB_URL||'http://127.0.0.1:8590');
-assert(['127.0.0.1','localhost'].includes(url.hostname));
+const {openLab, cloud} = require('./lab-session.cjs');
 (async()=>{
  const browser=await chromium.launch({args:['--use-angle=d3d11','--enable-unsafe-swiftshader']});
  try{
   const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,100))});
-  await p.goto(url.href);
-  const el=p.locator('iframe[title*="brick_lab"]').first(),frame=el.contentFrame(),q=s=>frame.locator(s).first();
+  // Catat respons dari halaman pembungkus Cloud secara terpisah.
+  // Hanya tiga pasangan URL/status yang teramati di halaman tamu ini.
+  const shellFailures = new Set();
+  p.on('response',r=>{
+   if(r.status()<400)return;
+   const u = new URL(r.url());
+   if(cloud && r.frame()===p.mainFrame() && (
+     (u.href==='https://cdn.heapanalytics.com/js/heap-.js' && r.status()===404) ||
+     (u.origin===new URL(p.url()).origin && (
+      (u.pathname==='/api/v1/app/event/open' && r.status()===403) ||
+      (u.pathname==='/api/v2/user/details' && r.status()===404))))) {
+    shellFailures.add(r.url());
+    console.warn('Streamlit shell',r.status(),u.pathname);
+   } else errors.push('HTTP '+r.status()+' '+u.pathname);
+  });
+  p.on('console',m=>{
+   if(m.type()!=='error')return;
+   if(shellFailures.has(m.location().url)&&m.text().startsWith('Failed to load resource:'))return;
+   errors.push(m.text().slice(0,100))
+  });
+  const cf=await openLab(p),q=s=>cf.locator(s).first();
   await q('#bunker').waitFor({timeout:60000});
-  const cf=await (await el.elementHandle()).contentFrame();
+
   const ev=fn=>cf.evaluate(fn),wait=ms=>p.waitForTimeout(ms),press=k=>p.keyboard.press(k);
   const part=()=>ev(()=>{const f=scene.facility,v=f.player;return [v.x,v.y,v.z,scene.deck.mode,v.speed,data.version]});
   const result=await ev(()=>{
@@ -50,7 +67,7 @@ assert(['127.0.0.1','localhost'].includes(url.hostname));
   const stop=await move('w',1350);assert(stop[2]>=1.7&&stop[2]<=1.86);
   console.log('Run, jump & collision',run[4].toFixed(2),stop[2].toFixed(2));
   await press('m');await q('#slant').click();await q('#above').click();
-  assert.equal(await frame.locator('[data-zone]').count(),21);
+  assert.equal(await cf.locator('[data-zone]').count(),21);
   await q('[data-zone="6"]').click();await wait(300);assert.equal((await part())[3],'zone');assert(await q('#radar').isVisible());
   await press('Escape');await wait(150);
   for(const mode of ['iso','follow','third','top','orbit','wide']){await press('c');await wait(75);assert.equal((await part())[3],mode)}

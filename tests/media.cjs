@@ -1,25 +1,24 @@
-// Local-only test. Chromium supplies a synthetic camera stream. No patient data.
+// Browser media test. Chromium supplies a synthetic camera stream. No patient data.
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
-const url=new URL(process.env.LAB_URL||'http://127.0.0.1:8590');
-assert(['127.0.0.1','localhost'].includes(url.hostname));
+const {openLab, verifyOrigin} = require('./lab-session.cjs');
 (async()=>{
 const b=await chromium.launch({args:['--disable-webgl','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
 try{
 const p=await b.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});p.setDefaultTimeout(35000);
-await p.goto(url.href);
-const el=p.locator('iframe[title*="brick_lab"]').first(),frame=el.contentFrame(),q=s=>frame.locator(s).first();
+const cf=await openLab(p),q=s=>cf.locator(s).first();
 const click=k=>q('[data-act="'+k+'"]').click();
 await q('[data-st="0"]').click();
-const cf=await (await el.elementHandle()).contentFrame();
+
 assert(await cf.evaluate(()=>allowed().length===2));
 for(const k of ['batch','camera']){
  await q('#model').selectOption('both');
  await click('mode-'+k);await click('acquire');
- const modal=p.locator('[role=dialog]');await modal.waitFor();await modal.locator('[data-testid=stCheckbox] label').click();
+ verifyOrigin(p, cf);
+ const modal=cf.parentFrame().locator('[role=dialog]');await modal.waitFor();await modal.locator('[data-testid=stCheckbox] label').click();
  if(k==='batch'){
   await modal.locator('input[type=file]').setInputFiles(['docs/gambar/lab.png','docs/gambar/perbandingan.png']);
  }else{
-  await modal.locator('video').waitFor();await p.waitForFunction(()=>document.querySelector('video')?.videoWidth>0);
+  await modal.locator('video').waitFor();await cf.parentFrame().waitForFunction(()=>document.querySelector('video')?.videoWidth>0);
   await modal.getByRole('button',{name:/Take Photo|Take a photo|Ambil (foto|gambar)/i}).first().click();
  }
  await modal.getByText('Tinjau di lab',{exact:true}).click();await modal.waitFor({state:'hidden'});

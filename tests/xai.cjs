@@ -1,77 +1,165 @@
-// Test lokal. Berikan hanya satu JPEG anonim yang boleh diproses.
-const {chromium}=require('playwright');
-const fs=require('fs'),assert=require('node:assert/strict');
-function strip(raw){
- const out=[raw.subarray(0,2)];let i=2;
- while(i<raw.length){assert.equal(raw[i],255);const kind=raw[i+1];if(kind===218){out.push(raw.subarray(i));break}
- const end=i+2+raw.readUInt16BE(i+2);if((kind<224||kind>239)&&kind!==254)out.push(raw.subarray(i,end));i=end
- }
- const b=Buffer.concat(out);for(const k of ['Exif','ISIC','ICC_PROFILE','Photoshop','http://'])assert(b.indexOf(k)<0);return b
-}
-(async()=>{
-const lab=process.env.LAB_URL||'http://127.0.0.1:8590';
-assert(new URL(lab).hostname==='127.0.0.1');
-const image=process.env.BRICKLAB_TEST_JPEG;
-assert(image && fs.statSync(image).isFile(),'Tentukan BRICKLAB_TEST_JPEG ke satu JPEG anonim yang diizinkan untuk pengujian lokal.');
+// Satu JPEG anonim berizin. Jangan rekam gambar atau label medis di log.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { openLab, verifyOrigin, cloud } = require('./lab-session.cjs');
 
-const b=await chromium.launch({args:['--use-angle=d3d11']});
-const p=await b.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});let cf,click;
-const stamp=Date.now(),log=(...args)=>console.log(Math.round((Date.now()-stamp)/1000),...args);
-const checks=[];
-try{
-p.on('pageerror',e=>log('pageError',e.message.slice(0,135)));
-p.on('websocket',w=>w.on('close',()=>log('WS closed')));
-await p.goto(lab,{waitUntil:'domcontentloaded',timeout:55000});
-for(let i=0;i<172;i++){await p.waitForTimeout(1200);cf=p.frames().find(x=>x.url().includes('/component/')&&x.url().includes('brick_lab'));if(cf&&await cf.locator('#room:not([hidden])').isVisible())break}
-assert(cf && new URL(cf.url()).hostname==='127.0.0.1');
-const q=s=>cf.locator(s).first(),ev=fn=>cf.evaluate(fn);click=id=>q('[data-act="'+id+'"]').click();
-assert(await ev(()=>typeof forgetReport==='function'));await q('[data-st="0"]').click();log('ready',await ev(()=>[allowed(),data.error,!!scene]));
-if(await q('[data-act="prepare-both"]').isVisible()) {await click('prepare-both');await cf.waitForFunction(()=>!pending,null,{timeout:212000})}
-assert.equal(await ev(()=>allowed().length),2);
-await q('#model').selectOption('both');
-await click('acquire');const modal=cf.parentFrame().locator('[role=dialog]');
-await modal.waitFor();assert(new URL(cf.parentFrame().url()).hostname==='127.0.0.1');
-await modal.locator('[data-testid=stCheckbox] label').click();
-const sample=strip(fs.readFileSync(image));
-await modal.locator('input[type=file]').setInputFiles({name:'sampel.jpg',mimeType:'image/jpeg',buffer:sample});
-await modal.getByText('Tinjau di lab',{exact:true}).click();await modal.waitFor({state:'hidden'});
-await q('[data-act=analyze]').waitFor();await p.waitForTimeout(2400);
-await click('analyze');
-for(let i=0;i<88;i++){
-await p.waitForTimeout(1500); const state=await ev(()=>[pending,active,current()?.status,version,data.error,model]);
-if(i%4===0)log('prediction status',state,await cf.parentFrame().locator('body').innerText().then(t=>t.slice(-98)).catch(()=>'-'));
-if(!state[0]&&state[2]!=='preview')break;
-if(i===5&&!state[0]&&state[2]==='preview')await click('analyze');
+// Buang segmen APP dan COM sebelum pemindaian JPEG pertama. Pengguna tetap
+// perlu memeriksa gambar secara visual dan memastikan tidak ada identitas.
+function strip(raw) {
+  assert(raw.length > 4 && raw.readUInt16BE(0) === 0xffd8);
+  const out = [raw.subarray(0, 2)];
+  let i = 2;
+  while (i < raw.length) {
+    assert.equal(raw[i], 255);
+    const kind = raw[i + 1];
+    if (kind === 218) break;
+    const end = i + 2 + raw.readUInt16BE(i + 2);
+    assert(end >= i + 4 && end < raw.length);
+    if ((kind < 224 || kind > 239) && kind !== 254) out.push(raw.subarray(i, end));
+    i = end;
+  }
+  assert(i < raw.length && raw.readUInt16BE(raw.length - 2) === 0xffd9);
+  out.push(raw.subarray(i));
+  const bytes = Buffer.concat(out);
+  for (const marker of ['Exif', 'ISIC', 'ICC_PROFILE', 'Photoshop', 'http://', 'https://'])
+    assert(!bytes.includes(marker), 'Periksa kembali metadata sampel.');
+  return bytes;
 }
-log('prediction',await ev(()=>[current()?.status,data.error,Object.values(current().results).map(x=>[x.tag,x.status,x.scores?.length])]));
-assert(await ev(()=>current()?.status==='accepted'));await click('go2');await q('#xModel').selectOption('both');await q('#budget').selectOption('Standar');
-const start=await ev(()=>{window.canvasRef=document.querySelector('#bunker');if(!window.canvasRef)throw Error('3D unavailable');return [target,version]});log('budget Standar',start[1]);
-for(const [key,name] of [[1,'Grad-CAM++'],[0,'SHAP'],[2,'LIME']]){
 
- await click('method-'+key);
- await p.waitForTimeout(1200);const t=Date.now();await click('xai');log('start',name);
- for(let n=0;n<400;n++){
-  await p.waitForTimeout(2300);
-  if(!await ev(()=>pending))break;
-  if(n%14===13)log('processing',name,await cf.parentFrame().locator('body').innerText({timeout:2500}).then(t=>t.slice(-118)).catch(()=>'-'));
- }
- const result=await ev(()=>[pending,data.error,window.canvasRef===document.querySelector('#bunker'),...['CN','RN'].map(a=>{const x=current()?.maps?.[a]?.[method]||current()?.xai?.[a];return [a,x?.status,x?.budget,x?.seconds,x?.map?.length,x?.target===target,x?.details?.samples||x?.details?.max_evals||x?.details?.layer,x?.message]})]);
- log('result',name,Math.round((Date.now()-t)/100)/10,JSON.stringify(result));checks.push([name,(Date.now()-t)/1000,result]);
-
- if(result[0])throw Error('Timeout');
- if(result[1]||!result[3][1])throw Error('State lost');
- for(let [arch,status] of result.slice(3)){if(status!=='ok')continue;const d=p.waitForEvent('download',{timeout:15000});await click('map-'+arch);const file=await d;assert((await file.suggestedFilename()).endsWith('.png'));await file.delete()}
+async function main() {
+  const image = process.env[cloud ? 'BRICKLAB_CLOUD_JPEG' : 'BRICKLAB_TEST_JPEG'];
+  assert(image && fs.existsSync(image), 'Tentukan satu JPEG anonim berizin untuk lingkungan ini.');
+  const sample = strip(fs.readFileSync(image));
+  const browser = await chromium.launch({args: process.platform === 'win32' ? ['--use-angle=d3d11'] : []});
+  const p = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'});
+  const errors = [];
+  p.on('pageerror', e => errors.push(e.name));
+  let lab;
+  const q = selector => lab.locator(selector).first();
+  const click = id => q('[data-act="' + id + '"]').click();
+  const read = fn => lab.evaluate(fn);
+  async function submit(id, timeout) {
+    const before = await read(() => version);
+    const start = Date.now();
+    await click(id);
+    await lab.waitForFunction(v => version > v && !pending, before, {timeout, polling: 500});
+    assert(await read(() => !data.error), 'Server melaporkan kegagalan pada ' + id);
+    return ((Date.now() - start) / 1000).toFixed(1);
+  }
+  async function download(id, ext) {
+    const saving = p.waitForEvent('download', {timeout: 60000});
+    // Tangani penolakan lebih awal bila klik atau permintaan ekspor gagal.
+    saving.catch(() => {});
+    if (ext === 'png') await click(id);
+    else await submit(id, 50000);
+    const manual = setTimeout(() => q('.manualSave').click({timeout: 1500}).catch(() => {}), 2800);
+    try {
+      const file = await saving;
+      try {
+        assert(file.suggestedFilename().endsWith('.' + ext));
+        assert.equal(await file.failure(), null);
+        return fs.readFileSync(await file.path());
+      } finally { await file.delete(); }
+    } finally { clearTimeout(manual); }
+  }
+  try {
+    lab = await openLab(p);
+    await q('[data-st="0"]').click();
+    for (const arch of ['both', 'CN', 'RN']) {
+      const key = 'prepare-' + arch;
+      if (await q('[data-act="' + key + '"]').isVisible()) await submit(key, 220000);
+    }
+    assert(await read(() => allowed().length === 2 && !!scene));
+    await q('#model').selectOption('both');
+    await click('acquire');
+    const modal = lab.parentFrame().locator('[role=dialog]');
+    await modal.waitFor();
+    verifyOrigin(p, lab);
+    await modal.locator('[data-testid=stCheckbox] label').click();
+    const input = modal.locator('input[type=file]');
+    await input.waitFor({state: 'attached'});
+    verifyOrigin(p, lab);
+    await input.setInputFiles({name: 'sampel.jpg', mimeType: 'image/jpeg', buffer: sample});
+    await modal.getByText('Tinjau di lab', {exact: true}).click();
+    await modal.waitFor({state: 'hidden'});
+    await q('[data-act=analyze]').waitFor();
+    await p.waitForTimeout(1200);
+    console.log('Prediksi dua model (detik)', await submit('analyze', 130000));
+    assert(await read(() => current()?.status === 'accepted' && ['CN', 'RN'].every(a => {
+      const r = current().results[a];
+      return r.status === 'accepted' && r.tag === a + '-O2' && r.scores.length === 10
+        && new Set(r.scores.map(s => s.class_id)).size === 10
+        && r.scores.every(s => Number.isFinite(s.probability) && s.probability >= 0 && s.probability <= 1)
+        && Math.abs(r.scores.reduce((t, s) => t + s.probability, 0) - 1) < 1e-4;
+    })));
+    await click('go2');
+    await q('#xModel').selectOption('both');
+    await q('#budget').selectOption('Standar');
+    await read(() => {
+      window.canvasRef = document.querySelector('#bunker');
+      window.targetRef = target;
+    });
+    for (const [key, name] of [[1, 'Grad-CAM++'], [0, 'SHAP'], [2, 'LIME']]) {
+      await click('method-' + key);
+      console.log('Mulai', name, 'Standar');
+      const elapsed = await submit('xai', 900000);
+      const rows = await read(() => ['CN', 'RN'].map(a => {
+        const entry = current()?.maps?.[a]?.[method];
+        return [a, entry?.status, entry?.budget, entry?.method, entry?.seconds,
+          entry?.target === window.targetRef, entry?.details?.samples ?? entry?.details?.max_evals ?? entry?.details?.layer];
+      }));
+      console.log('Detik antarmuka', elapsed, 'hasil', JSON.stringify(rows));
+      for (const [arch, status, budget, method, seconds, matched, detail] of rows) {
+        assert(status === 'ok' && budget === 'Standar' && method === name && matched && seconds > 0);
+        if (name === 'LIME') assert.equal(detail, 1000);
+        if (name === 'SHAP') assert.equal(detail, 500);
+        const png = await download('map-' + arch, 'png');
+        assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+        assert(png.readUInt32BE(16) === 224 && png.readUInt32BE(20) === 224);
+      }
+      await q('#opacity').fill('42');
+      assert(await read(() => {
+        const images = Array.from(document.querySelectorAll('#panel .overlay'));
+        return images.length >= 2 && images.every(i => i.naturalWidth === 224 && i.style.opacity === '0.42');
+      }));
+      // Uji pilihan satu model setelah perbandingan tanpa mengulang komputasi.
+      await read(() => { window.previousMaps = JSON.stringify(current().maps); });
+      for (const arch of ['CN', 'RN']) {
+        await q('#xModel').selectOption(arch);
+        const seconds = await submit('xai', 150000);
+        assert(await read(() => JSON.stringify(current().maps) === window.previousMaps),
+          'Peta berubah atau hilang saat berpindah ke ' + arch);
+        console.log('Peta tersimpan', arch, seconds);
+      }
+      await read(() => { delete window.previousMaps; });
+      await q('#xModel').selectOption('both');
+      assert(await read(() => window.canvasRef && window.canvasRef === document.querySelector('#bunker')));
+    }
+    await click('go3');
+    const pdf = await download('pdf', 'pdf');
+    assert(pdf.subarray(0, 5).equals(Buffer.from('%PDF-')) && pdf.includes('%%EOF'));
+    const doc = JSON.parse(await download('json', 'json'));
+    assert(!doc.masukan && doc.model.length === 2);
+    assert(doc.model.every(r => r.xai.length === 3 && r.peringkat.length === 10
+      && r.xai.every(x => x.budget === 'Standar' && !x.map)));
+    const csv = await download('csv', 'csv');
+    const lines = csv.toString().trim().split(/\r?\n/);
+    assert(lines.length === 3 && lines.slice(1).every(row => ['Grad-CAM++', 'SHAP', 'LIME'].every(m => row.includes(m))));
+    assert.deepEqual(errors, []);
+    console.log('Lulus 6 XAI, 6 PNG, opasitas, pergantian model, PDF, JSON, CSV');
+  } finally {
+    try {
+      if (lab && !lab.isDetached() && await read(() => !pending && items().length > 0)) {
+        await read(() => { delete window.previousMaps; go(3); });
+        await submit('clear', 30000);
+        assert(await read(() => !items().length && !data.state.history.length && !reportURL));
+        console.log('Sesi kosong');
+      }
+    } finally { await browser.close(); }
+  }
 }
-await click('go3');
-for(const fmt of ['pdf','json','csv']){await p.waitForTimeout(1600);const d=p.waitForEvent('download',{timeout:55000});await click(fmt);
-await cf.waitForFunction(()=>!pending,null,{timeout:40000});log("report",await ev(()=>[data.error,!!reportURL,version]));
-const fallback=setTimeout(async()=>{if(await q('.manualSave').isVisible())await q('.manualSave').click().catch(()=>{})},3300);
-const file=await d;clearTimeout(fallback);log('download',fmt,(await file.failure())||'OK');await file.delete()}
-assert.equal(checks.length,3);
-assert(checks.every(r=>r[2][2]&&r[2].slice(3).every(x=>x[1]==='ok'&&x[2]==='Standar'&&x[4]>200&&x[5])));
-} catch(e){log('error',e.message.slice(0,170));process.exitCode=1}
-finally{
-try{if(cf&&!cf.isDetached()&&await cf.evaluate(()=>!pending&&items().length>0)){
-await cf.evaluate(()=>go(3));await click('clear');await cf.waitForFunction(()=>!pending&&!items().length,null,{timeout:28000});log('session clear')}}catch(e){log('clear',e.message.slice(0,90))}
-await b.close()}
-})()
+main().catch(e => {
+  console.error(e.name, e.message.split('\n')[0].slice(0, 160));
+  process.exitCode = 1;
+});

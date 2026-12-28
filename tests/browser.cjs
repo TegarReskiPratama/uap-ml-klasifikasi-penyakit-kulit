@@ -1,16 +1,17 @@
 // Uji antarmuka tanpa unggahan. Jalankan setelah Streamlit aktif.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const url = process.env.LAB_URL || 'http://127.0.0.1:8590';
+const {openLab} = require('./lab-session.cjs');
 (async () => {
   for (const lite of [false,true]) {
-    const browser = await chromium.launch({args:[lite?'--disable-webgl':'--enable-unsafe-swiftshader']});
+    const args = lite ? ['--disable-webgl'] : ['--enable-unsafe-swiftshader'];
+    if (!lite && process.platform === 'win32') args.push('--use-angle=d3d11');
+    const browser = await chromium.launch({args});
     try {
       const p = await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce',hasTouch:true});
       const errors = [];
       p.on('pageerror',e=>errors.push(e.message));
-      await p.goto(url);
-      const frame = p.frameLocator('iframe[title*="brick_lab"]').first();
+      const frame = await openLab(p);
       const q = x=>frame.locator(x).first();
       await q('#room:not([hidden])').waitFor({timeout:60000});
       assert.equal(await q('#entry h1').textContent(),'DERMA LENS');
