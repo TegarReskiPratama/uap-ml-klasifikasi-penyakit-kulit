@@ -96,10 +96,22 @@ const {openLab}=require('./lab-session.cjs');
    const tree=g.zone.solids.find(s=>s.z>24&&s.w===.3);
    return tree&&!g.free(tree.x,tree.z)&&!g.fits({x:tree.x,z:tree.z,yaw:0})&&scene.perimeter.outside.every(w=>w.pos.z>g.gate.z)
   }));
+  // Pelataran gym masuk zona hijau di V5. Uji imunitas, lalu pindah ke jalan.
+  // Tunda tembakan sekutu untuk mengisolasi serangan zombi yang sedang diuji.
   await ev(()=>{
-   const z=zTest;z.dead=0;z.hp=2;z.o.root.visible=true;z.pos.set(v.x,0,v.z+.95);scene.perimeter.posts.forEach(w=>w.clock=10);
+   scene.perimeter.posts.concat(g.npcs.guards).forEach(w=>w.clock=10);
+   const z=zTest;z.dead=0;z.hp=2;z.o.root.visible=true;z.pos.set(v.x,0,v.z+.95);
+   g.hp=100
+  });
+  await wait(520);
+  assert(await ev(()=>g.life.zone()==='Hijau'&&g.hp===100));
+  await pos(4,20.2);
+  await ev(()=>{
+   const z=zTest;z.dead=0;z.hp=2;z.o.root.visible=true;z.pos.set(v.x,0,v.z+.95);
+   scene.perimeter.posts.concat(g.npcs.guards).forEach(w=>w.clock=10);
    g.hp=100;g.aim(z.pos.x,z.pos.z)
   });
+  assert(await ev(()=>g.life.zone()==='Merah'));
   await until(()=>g.hp<100,3600);
   await ev(()=>g.aim(zTest.pos.x,zTest.pos.z));await press('f');await until(()=>zTest.dead>0);
   await until(()=>!zTest.dead,10000);

@@ -30,8 +30,13 @@ const url=process.env.LAB_URL||'http://127.0.0.1:8590';
  if(await f.evaluate(()=>typeof visualOptions!=='undefined')) await f.evaluate(()=>visualOptions.preset('High'));
  await p.waitForTimeout(2100);
  report.env=await f.evaluate(()=>{const gl=rr.getContext(),d=gl.getExtension('WEBGL_debug_renderer_info');return [d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):'n/a',innerWidth,innerHeight,Math.round(first-initTime),loads.length,Math.round(Math.max(0,...loads))]});
- for(const [name,selector] of [['peta',''],['pemindai','[data-st="0"]'],['B07','vault'],['arsip','#archiveTop']]){
-  await f.evaluate(s=>{window.loads=[];if(s){if(s==='vault'){labConsole.choose(6)}else document.querySelector(s).click()}},selector);
+ for(const [name,selector] of [['peta',''],['pemindai','[data-st="0"]'],['B07','vault'],['studio',[14,34.9]],['menara',[-21.37,10.49]],['ekstrem',[4,20]],['arsip','#archiveTop']]){
+  await f.evaluate(s=>{window.loads=[];if(s){if(Array.isArray(s)){
+    labConsole.camera('follow');
+    const {life}=scene.game;
+    if(s[1]===20){life.state.density='Extreme';life.changed=true}
+    life.go({x:s[0],z:s[1]})
+   }else if(s==='vault'){labConsole.choose(6)}else document.querySelector(s).click()}},selector);
   await p.waitForTimeout(1600);await f.evaluate(()=>window.rows=[]);await p.waitForTimeout(name==='arsip'?1500:5000);
   report[name]=await f.evaluate(()=>{
    const d=rows.slice(1).map((v,k)=>v-rows[k]).sort((a,b)=>a-b),p=x=>+(d[Math.floor(d.length*x)]||0).toFixed(2);

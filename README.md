@@ -5,6 +5,8 @@
 [![Dataset](https://img.shields.io/badge/Dataset-Kaggle-195883?style=for-the-badge&logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/ismailpromus/skin-diseases-image-dataset)
 [![Bobot](https://img.shields.io/badge/Bobot_model-FP32-333F50?style=for-the-badge&logo=pytorch&logoColor=white)](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/releases/tag/bobot-v1)
 
+[Mulai demo V5](docs/DEMO_V5.md) · [Hasil uji V5](docs/UJI_V5.md) · [Daftar perubahan](CHANGELOG.md)
+
 **Klasifikasi Penyakit Kulit Menggunakan Arsitektur ConvNeXt-Tiny dan ResNet50 dengan Explainable Artificial Intelligence**
 
 [Tegar Reski Pratama](https://github.com/TegarReskiPratama) · UAP Praktikum Machine Learning · Informatika, Universitas Muhammadiyah Malang
@@ -79,12 +81,12 @@ Buka **Denah → 17 Brick Café** untuk melihat rute, kembali ke mode karakter d
 |---|---|
 | Main karakter atau WASD | Mainkan Leon. W maju, S mundur, A kiri, D kanan terhadap kamera |
 | Shift, Spasi, E | Berlari, melompat, memakai alat atau sakelar di dekat pemain |
-| Klik lantai, Q, F, R | Arahkan bidikan, tembak, serang dari dekat, isi ulang. Tahan Q untuk menembak berulang |
+| Klik lantai, Q, F, R | Arahkan bidikan, tembak, serang dari dekat, isi ulang. Tahan Q untuk menembak berulang. F di dekat kendaraan untuk naik atau turun |
 | X, E, G | Duduk atau berdiri di kursi kosong. E untuk tidur atau bangun di sisi kasur, berinteraksi dengan petugas dan mengambil kopi. G untuk memulai atau menghentikan joget. Ulangi untuk variasi berikutnya |
 | V atau Audio | Musik aktif atau mati. Pilih trek manual, mode otomatis, acak, ulang, volume, efek dan suara lingkungan |
 | E dan T di gerbang | E untuk berinteraksi dari dekat atau naik turun mobil. T untuk mengoperasikan gerbang dari kedua sisi |
 | WASD di mobil | W gas, S rem lalu mundur, A dan D belok. Spasi rem tangan, E keluar saat berhenti |
-| H, L, B | Klakson, lampu dan sirene ketika mengemudi |
+| H, L, B | Klakson, lampu dan sirene. Sirene untuk kendaraan dinas yang dilengkapi lampu darurat |
 | Dunia, I, H | Peta luar, inventaris, status dan misi. H menjadi klakson saat berkendara |
 | Shift + 1–6, Z, N | Pilih perlengkapan, jongkok, pesan di kafe |
 | B, E, Esc | Masuk ke ring dekat tangga. E atau Esc untuk menyelesaikan aktivitas. B menjadi sirene saat mengendarai kendaraan dinas |

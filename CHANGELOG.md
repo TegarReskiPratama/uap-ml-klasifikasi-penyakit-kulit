@@ -1,5 +1,17 @@
 # Perubahan DermaLens
 
+## V5 · Lingkungan Brick Lab
+
+[Lihat panduan demo](docs/DEMO_V5.md) · [Baca hasil pengujian](docs/UJI_V5.md)
+
+- Mempertahankan 22 area lab, empat terminal, ConvNeXt-Tiny, ResNet50, tiga metode XAI, Watermark Guard dan ekspor laporan. Tidak ada pelatihan ulang atau penggantian bobot.
+- Memperluas area berjalan dan kendaraan dari 76 × 76 menjadi 148 × 146 unit dunia. Peta luar menyediakan 24 penanda, lokasi Leon, petugas, kendaraan, zombi dan tujuan.
+- Menambahkan empat menara, dua pos belakang, patroli empat sisi, regu di luar pagar, sepuluh variasi perlengkapan NPC dan sebelas jenis zombi tambahan. Populasi adaptif dapat diubah manual.
+- Menambahkan empat motor, sepeda, tiga mobil tambahan dan kendali untuk dua mobil yang sebelumnya diparkir. Total 11 kendaraan dapat dikemudikan.
+- Menambahkan pesanan kafe sambil duduk, TV di kamar, sembilan gerakan olahraga, sparring tiga ronde, DJ, sembilan penari, pencahayaan dinamis, empat potongan musik orisinal baru, serta efek suara aktivitas.
+- Memisahkan inventaris, progres, statistik latihan, misi, kontrol dan pengaturan dunia dari data penelitian. Gerakan karakter berjalan di browser.
+- Memperluas pengujian Playwright untuk zona aman dan berbahaya, audio, progres, peta dunia, kendaraan dan profil rendering. Penanda motor mengikuti posisi kendaraan setelah diparkir.
+
 ## V4.2 · Eksplorasi dan patroli
 
 - Memperluas lab satu lantai menjadi 22 zona. Kamar R.P.D. berada di utara. Brick Café ada di sayap timur.
