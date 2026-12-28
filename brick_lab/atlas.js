@@ -71,7 +71,11 @@ function floorGuide(root,choose){
   mini.hidden=!view||lite;
   if(t-last<.105&&last>=0)return;last=t;
   if(big?.isConnected)paint(big,site,iso,t);
-  if(view)paint(mini,site,false,t)
+  if(view){
+   const p=site.player;
+   if(site.game&&(Math.abs(p.x)>19||p.z>13||p.z< -30||site.game.life.waypoint))worldPanel.paint(mini,site,true);
+   else paint(mini,site,false,t)
+  }
  }
  return {html,bind,update,target(i,site){selected=i;prev='';over=-1;paint(mini,site,false,0);mini.hidden=false},hide(){mini.hidden=true;last=-1;over=-1}}
 }

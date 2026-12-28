@@ -593,7 +593,7 @@ if(Math.abs(C.fov-fovTarget)>.01){
 }
 if(deck.mode)k=stop||init?1:1-Math.exp(-dt*(deck.mode==='follow'?16:6));
 
-S.fog.density=(compact?.011:.017)*Math.min(1,17/C.position.length());
+S.fog.density=(game.city.clock.weather===4?.034:0)+(compact?.011:.017)*Math.min(1,17/C.position.length());
 aim.lerp(a,k);C.position.lerp(p,k);
 motionMatrix.lookAt(C.position,aim,C.up);motionQuaternion.setFromRotationMatrix(motionMatrix);
 C.quaternion.slerp(motionQuaternion,stop||init?1:1-Math.exp(-dt*(deck.mode==='follow'?22:14)));

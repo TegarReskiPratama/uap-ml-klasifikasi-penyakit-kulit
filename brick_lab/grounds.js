@@ -76,7 +76,7 @@ function precinct(T,S,K,lamp){
   for(let j=0;j<8;j++)b(x+(rnd()-.5)*w*1.27,.027,z+(rnd()-.5)*d*1.11,.14+rnd()*.81,.007,.04,mud?0x745239:0x5892ab)
  }
  function road(x,z){return (Math.abs(x)<30&&(z< -30.1&&z> -39.9||z>12.8&&z<23.72||Math.abs(x)>20.08&&z>=-30.3&&z<13))}
- function field(x,z){return !road(x,z)&&(Math.abs(x)>20.2||z>23.73||z< -30.2)}
+ function field(x,z){return !road(x,z)&&(Math.abs(x)>24&&Math.abs(x)<29&&z>24&&z<43||Math.abs(x)<17&&Math.abs(x)>5&&z>24.55&&z<26.7||Math.abs(x)>27&&z< -40)}
  for(let i=0;i<470;i++){
   const x=rnd()*76-38,z=rnd()*76-43;
   if(!field(x,z)||solids.some(v=>(v.x-x)**2+(v.z-z)**2<6.25))continue;

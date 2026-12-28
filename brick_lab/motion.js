@@ -10,7 +10,7 @@ function kit(T){
  const plastic=new T.MeshStandardMaterial({roughness:.42,metalness:.03}),lit=new T.MeshBasicMaterial();
  const glass=new T.MeshStandardMaterial({color:0x76b6c7,roughness:.1,opacity:.22,transparent:true,depthWrite:false});
  const dummy=new T.Object3D(),tone=new T.Color(),all=[box,peg,ball,leaf,rim];
- function batch(root,animated=false){
+ function batch(root,animated=false,capacity=512){
   const pool=new Map();
   function put(x,y,z,w,h,d,c,g=box,rx=0,ry=0,rz=0,mat=plastic){
    const id=g.id+'/'+mat.id;
@@ -25,7 +25,7 @@ function kit(T){
   function flush(){
    for(const b of pool.values()){
     if(!b.mesh){
-     const mesh=b.mesh=new T.InstancedMesh(b.g,b.mat,animated?Math.max(128,b.list.length*2,1024):b.list.length);
+     const mesh=b.mesh=new T.InstancedMesh(b.g,b.mat,animated?Math.max(128,b.list.length*2,capacity):b.list.length);
      if(animated){mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)}
      for(const [m,c] of b.list){mesh.setMatrixAt(b.i,m);mesh.setColorAt(b.i++,c)}
      mesh.castShadow=b.mat===plastic;mesh.receiveShadow=mesh.castShadow;

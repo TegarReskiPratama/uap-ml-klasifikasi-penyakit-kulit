@@ -32,7 +32,20 @@ const visualOptions=(()=>{
   }
  }
  apply(innerWidth<760?'Medium':'High',true);
- return {settings,state,preset,auto}
+ function save(){
+  try{localStorage.setItem('bricklab-visual-5',JSON.stringify(settings))}catch{}
+ }
+ try{
+  const cached=JSON.parse(localStorage.getItem('bricklab-visual-5'));
+  if(cached){
+   if(Object.hasOwn(levels,cached.preset))apply(cached.preset);
+   for(const k of Object.keys(settings)){
+    if(cached.preset==='Auto'&&['scale','shadow','mirror','filter','aa','ao','bloom','density','limit'].includes(k))continue;
+    if(typeof cached[k]===typeof settings[k]&&(typeof cached[k]!=='string'||['Low','Medium','High','Ultra','Manual','Auto','off','fxaa','msaa'].includes(cached[k])))settings[k]=cached[k]
+   }
+  }
+ }catch{}
+ return {settings,state,preset,auto,save}
 })();
 
 function studioPipeline(T,R,C,S){

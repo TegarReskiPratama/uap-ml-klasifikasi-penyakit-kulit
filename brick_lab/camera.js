@@ -106,7 +106,7 @@ function flightDeck(T,R,C,site,invalidate){
   if(walking()){
    const has=(a,b)=>+(pressed.has(a)||pressed.has(b));
    const side=has('d','arrowright')-has('a','arrowleft'),fw=has('w','arrowup')-has('s','arrowdown');
-   const speed=(pressed.has('shift')?5.26:2.86)/Math.max(1,Math.hypot(side,fw));
+   const speed=(site.game.life.crouch?1.33:pressed.has('shift')&&site.game.life.state.stamina>2?5.26:2.86)/Math.max(1,Math.hypot(side,fw));
    dx+=((Math.cos(yaw)*side-Math.sin(yaw)*fw)*speed-dx)*k;
    dz+=((-Math.sin(yaw)*side-Math.cos(yaw)*fw)*speed-dz)*k;
    if(site.game.frame(t,dt,true,side,fw,pressed)){dx=dz=0;player.speed=0}
@@ -124,7 +124,7 @@ function flightDeck(T,R,C,site,invalidate){
    else if(mode==='wide')a.set(0,.8,-1.32);
    else if(mode==='iso')a.set(0,.73,-6.46);
    else if(mode==='top'||mode==='orbit')a.set(ox+player.x-trackX,.45,oz+player.z-trackZ);
-   else a.set(player.x,1.1+player.y*.23,player.z);
+   else a.set(player.x,1.1+player.y*.23+site.game.life.height,player.z);
    p.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
     .multiplyScalar(dist*(mode==='core'?Math.max(1,.42/C.aspect):mode==='wide'?Math.max(1,1.56/C.aspect):mode==='top'?Math.max(1,1.12/C.aspect):ratio)).add(a)
    if(mode==='third'||mode==='follow'){

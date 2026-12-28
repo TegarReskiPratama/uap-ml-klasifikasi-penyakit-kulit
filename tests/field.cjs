@@ -21,7 +21,7 @@ const {openLab}=require('./lab-session.cjs');
   assert(await ev(()=>!labAudio.status.playing));
   await press('v');await until(()=>labAudio.status.playing&&labAudio.status.position>.15,14000);
   await q('#audioDeck').click();
-  for(const n of [0,2,3,4,5,6,7,1]){
+  for(const n of [0,2,3,4,5,6,7,8,9,10,11,1]){
    await q('[data-snd="'+n+'"]').click();
    await until(()=>labAudio.status.playing&&labAudio.status.position>.08,10000);
    assert(await ev(i=>labAudio.status.index===i&&!labAudio.status.error,n))
@@ -32,7 +32,7 @@ const {openLab}=require('./lab-session.cjs');
   for(const k of ['fx','ambient','repeat','shuffle','auto']){await q('[data-mix='+k+']').click();await q('[data-mix='+k+']').click()}
   assert(await ev(()=>JSON.parse(localStorage.getItem('dermalens-mix-4')).master===31));
   await q('[data-tool=exit]').click();await press('v');await wait(390);
-  assert(await ev(()=>!labAudio.status.playing));console.log('PASS Audio, delapan trek dan preferensi');
+  assert(await ev(()=>!labAudio.status.playing));console.log('PASS Audio, dua belas trek dan preferensi');
   await press('Space');await wait(980);
   assert(await ev(()=>labAudio.counts.jump&&labAudio.counts.land));
   await press('g');await wait(450);assert.equal(await ev(()=>v.pose),'dance');

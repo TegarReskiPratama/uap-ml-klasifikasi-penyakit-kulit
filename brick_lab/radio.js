@@ -4,11 +4,12 @@ const labAudio=(()=>{
  const tracks=[['haven','Kaca Senyap','Ruang aman'],['circuit','Arus Dingin','Laboratorium'],
  ['raccoon','Sektor Utara','Eksplorasi R.P.D.'],['breach','Sirene Merah','Kontak zombi'],
  ['downpour','Kabut Hitam','Luar pagar'],['espresso','Meja Sudut','Brick Café'],
- ['dawn','Sebelum Fajar','Kamar istirahat'],['pursuit','Patroli Malam','Mobil polisi']];
+ ['dawn','Sebelum Fajar','Kamar istirahat'],['pursuit','Patroli Malam','Mobil polisi'],
+ ['kinetic','Kinetik','Gym & ring'],['disco','Bola Cermin','Disco'],['neon','Lintasan Neon','Elektronik'],['orbit','Orbit 06','Retro']];
  const prefs={master:56,volume:44,music:false,fx:true,ambient:true,shuffle:false,repeat:false,auto:true,index:1,hud:true};
  try{Object.assign(prefs,JSON.parse(localStorage.getItem('dermalens-mix-4')||'{}'))}catch{}
  const save=()=>{try{localStorage.setItem('dermalens-mix-4',JSON.stringify(prefs))}catch{}};
- let ctx,master,noise,engine,hum,siren,weather,previous=-1,loaded=-1,current=0,started=false,muted=false,err='',lastTime=0,nextWind=0;
+ let meter,bins,ctx,master,noise,engine,hum,siren,weather,previous=-1,loaded=-1,current=0,started=false,muted=false,err='',lastTime=0,nextWind=0;
  const decks=[new Audio(),new Audio()],nodes=[],cache=new Map();
  const counts={};
  function settings(){
@@ -19,7 +20,7 @@ const labAudio=(()=>{
   if(!window.AudioContext)return;
   if(!ctx){
    ctx=new AudioContext();master=ctx.createGain();
-   const limit=ctx.createDynamicsCompressor();master.connect(limit).connect(ctx.destination);
+   meter=ctx.createAnalyser();meter.fftSize=64;bins=new Uint8Array(32);master.connect(meter);const limit=ctx.createDynamicsCompressor();master.connect(limit).connect(ctx.destination);
    noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const arr=noise.getChannelData(0);
    for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;
    for(const a of decks){
@@ -71,7 +72,7 @@ const labAudio=(()=>{
  }
  function next(dir){
   init();prefs.auto=false;prefs.music=true;
-  play(prefs.index+(prefs.shuffle?1+Math.floor(Math.random()*7):dir))
+  play(prefs.index+(prefs.shuffle?1+Math.floor(Math.random()*(tracks.length-1)):dir))
  }
  function effect(name,x=0,z=0,volume=1){
   if(!ctx||!prefs.fx||muted||document.hidden||ctx.state!=='running')return;
@@ -90,7 +91,10 @@ const labAudio=(()=>{
    voices++;a.start(t);a.stop(t+length+.008);a.onended=()=>{a.disconnect();g.disconnect();if(--voices===0)pan.disconnect()}
   }
   const material={lab:1420,metal:2690,grass:3200,paving:820,asphalt:564,mud:350};
-  if(material[name]){
+  if(name==='bell'){note(940,936,.74,.15,0,'sine');note(1800,1802,.55,.063,.01,'sine')}
+  else if(name==='eat'||name==='cheer'){note(680,1280,name==='cheer'?1.7:.37,.19)}
+  else if(name.startsWith('tool')){const i=+name.slice(4);note(831+220*i,195,.19+i*.019,.31);note(224,73,.11,.18,0,'triangle')}
+  else if(material[name]){
    const f=material[name]*(.9+Math.random()*.22);note(f*2,f*.5,name==='grass'?.31:.158,.37);
    note(161,68,.109,.154,.006,'sine');if(name==='mud')note(760,235,.19,.24,.04);
    if(name==='metal')note(890,860,.17,.052,0,'sine')
@@ -120,7 +124,7 @@ const labAudio=(()=>{
   if(previous!==loc){previous=loc;if(prefs.auto&&prefs.music)play(loc)}
   const car=game?.car,driving=game?.driving&&prefs.fx,street=[2,3,4,7].includes(loc),ts=ctx.currentTime;
   const adjust=(node,x)=>node.vol.gain.setTargetAtTime(x,ts,.11);
-  adjust(engine,driving?.052:0);engine.a.frequency.setTargetAtTime(45+Math.abs(car?.v||0)*5.8,ts,.076);
+  adjust(engine,driving&&!car.cycle?.052:0);engine.a.frequency.setTargetAtTime((car?.bike?92:45)+Math.abs(car?.v||0)*5.8,ts,.076);
   adjust(siren,driving&&car.siren?.077:0);siren.a.frequency.setTargetAtTime(737+228*Math.sin(t*6.3),ts,.05);
   adjust(hum,prefs.ambient?(street?.003:loc===1?.014:.006):0);
   adjust(weather,prefs.ambient?(street?.097:loc===5?.025:.014):0);
@@ -157,6 +161,8 @@ const labAudio=(()=>{
  for(const key of ['pointerdown','keydown'])window.addEventListener(key,e=>{if(e.isTrusted)init()},{capture:true,once:true});
  document.addEventListener('visibilitychange',()=>{settings();if(ctx)(document.hidden?ctx.suspend():ctx.resume()).catch(()=>{})});
  window.addEventListener('pagehide',e=>{if(!e.persisted){decks.forEach(a=>a.pause());ctx?.close()}});
- return {effect,update,html,bind,toggle,next,prefs,tracks,counts,init,save,redraw,
+ return {select(ix){init();prefs.music=true;prefs.auto=false;play(ix)},
+  beat(){if(!meter||!prefs.music)return 0;meter.getByteFrequencyData(bins);return (bins[0]+bins[1])/510},
+  effect,update,html,bind,toggle,next,prefs,tracks,counts,init,save,redraw,
   mute(state){muted=state;settings()},get status(){return {enabled:prefs.music,index:loaded,playing:!decks[current].paused,position:decks[current].currentTime,error:err}}}
 })();

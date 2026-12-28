@@ -1,7 +1,7 @@
 "use strict";
 function fieldGame(T,S,site,perimeter,doctor,lamp){
  const K=kit(T),{rim,box,lit,peg}=K,zone=precinct(T,S,K,lamp),gate=zone.gate;
- const fleet=patrolFleet(T,S,K,lamp),car=fleet[0],v=site.player,lead=site.lead;
+ const fleet=patrolFleet(T,S,K,lamp),v=site.player,lead=site.lead;let car=fleet[0];
  const {posts,outside,fence,minZ}=perimeter;
  const actors=[...site.people,...posts,...outside, {o:doctor,role:'Profesor'}];
  const data={hp:100,ammo:12,shots:0,dances:0,breaks:0,respawns:0,splashes:0,tracks:0,driving:false,
@@ -19,37 +19,54 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
   w.origin={x:w.pos.x,z:w.pos.z};
   if(w.post)zone.solids.push({x:w.pos.x,z:w.pos.z,w:.51,d:.46,h:.55})
  }
+ const city=districts(T,S,K,zone,lamp);
+ const grid=new Map(),hash=(i,j)=>i*100+j;
+ for(const b of zone.solids){
+  for(let i=Math.floor((b.x-b.w)/5);i<=Math.floor((b.x+b.w)/5);i++)
+   for(let j=Math.floor((b.z-b.d)/5);j<=Math.floor((b.z+b.d)/5);j++){
+    const key=hash(i,j);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(b)
+   }
+ }
+ function blocked(x,z,r,y=0){
+  for(let i=Math.floor((x-r)/5);i<=Math.floor((x+r)/5);i++)
+   for(let j=Math.floor((z-r)/5);j<=Math.floor((z+r)/5);j++){
+    const cells=grid.get(hash(i,j));if(!cells)continue;
+    for(const w of cells)if(!w.off&&(w.h??4)>y&&overlaps(w,x,z,r))return true
+   }
+  return false
+ }
  const plinths=K.batch(S);
  for(const w of posts)plinths.put(w.pos.x,.27,w.pos.z,1.02,.54,.92,0x374d5c,rim);
  plinths.flush();
  // Rotasi kendaraan memakai sumbu lokal X (lebar) dan Z (panjang).
  function bodyAt(c,x,z,r=0){
   const u=Math.cos(c.yaw),s=Math.sin(c.yaw),a=x-c.x,b=z-c.z;
-  return Math.abs(a*u-b*s)<1.09+r && Math.abs(a*s+b*u)<2.035+r
+  return Math.abs(a*u-b*s)<(c.width||1.09)+r && Math.abs(a*s+b*u)<(c.length||2.035)+r
  }
  const overlaps=(w,x,z,r)=>Math.abs(w.x-x)<r+w.w&&Math.abs(w.z-z)<r+w.d;
  function shutter(x,z,r){
   return Math.abs(z-12.56)<r+.12&&Math.abs(x)<r+2.33+gate.f*2.28&&Math.abs(x)+r>gate.f*2.28-.01
  }
  function worldFree(x,z,r,skip=null){
-  if(Math.abs(x)>38-r||z>33-r||z< -43+r||shutter(x,z,r))return false;
-  if(zone.solids.some(w=>overlaps(w,x,z,r)))return false;
+  if(Math.abs(x)>74-r||z>68-r||z< -78+r||shutter(x,z,r))return false;
+  if(blocked(x,z,r))return false;
   return !fleet.some(c=>c!==skip&&bodyAt(c,x,z,r))
  }
  function outsideFree(x,z,r){
   return !(Math.abs(x)<18.98+r&&z<13+r&&z> -23.82-r)&&!(x>6.81-r&&x<14.12+r&&z<=-23&&z> -30.14-r)
  }
  function noActor(x,z,r,ignore){
-  return !actors.some(w=>w!==ignore&&!w.dead&&(w.pos.x-x)**2+(w.pos.z-z)**2<(r+.42)**2)
+  return !actors.some(w=>w!==ignore&&!w.dead&&!w.inactive&&(w.pos.x-x)**2+(w.pos.z-z)**2<(r+(w.radius||.42))**2)
  }
  function free(x,z,r=.39,ignore){
   if(!worldFree(x,z,r)||!noActor(x,z,r,ignore))return false;
+  if(Math.abs(x)<3.55&&z>31.24&&z<38.64)return false;
   if(z>=12.28&&Math.abs(x)<2.22-r)return true;
   if(outsideFree(x,z,r))return true;
   return site.nav.free(x,z,r)
  }
  function canStaff(x,z,w){
-  return worldFree(x,z,.34)&&!actors.some(a=>a.o&&!a.dead&&(a.pos.x-x)**2+(a.pos.z-z)**2<.8)
+  return worldFree(x,z,.34)&&!actors.some(a=>a.o&&!a.dead&&!a.inactive&&(a.pos.x-x)**2+(a.pos.z-z)**2<.8)
  }
  function solid(x,z,r=.03){
   if(!worldFree(x,z,r))return true;
@@ -71,9 +88,10 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
   snd('bricks',p);data.breaks++
  }
  function hit(w,n=1){
-  if(w.dead)return;
+  if(w.dead||w.inactive)return;
   w.hit=.23;w.hp-=n;snd('impact',w.pos,.68);
   if(w.hp<=0){
+   if(w.zed)life.kill(w);
    w.dead=5.3;w.speed=0;burst(w);
    if(w.o)w.o.root.visible=false
   }
@@ -83,7 +101,7 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
   if(!w.dead)return false;
   if(w.dead>dt){w.dead-=dt;return true}
   let p=w.pos;
-  const q=w.zed?{x:w.origin.x+rand()*3,z:17+Math.random()*8}:w.post?w.origin:w.o?p:w.home;
+  const q=w.zed?{x:w.origin.x+rand()*3,z:17+Math.random()*6}:w.post?w.origin:w.o?p:w.home;
   if(dist(q,v)<1.2||!noActor(q.x,q.z,.48,w)||fleet.some(c=>bodyAt(c,q.x,q.z,.5))||
     w.zed&&!worldFree(q.x,q.z,.41)||!w.o&&!site.nav.free(q.x,q.z,.32)){w.dead=.25;return true}
   p.x=q.x;p.z=q.z;w.hp=w.limit;w.dead=0;
@@ -148,37 +166,39 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
  }
  function info(label){data.message=label;data.ttl=1.85}
  function reload(){
-  if(data.ammo===12||data.reload)return;
+  if(data.ammo===life.item.cap||data.reload)return;
   data.reload=1.18;snd('reload')
  }
  function attack(melee=false){
   if(shotDelay>0||data.reload||rest||transition||data.driving||vehicleTime)return;
   if(!melee&&!data.ammo){reload();return}
   v.pose='';data.drink=0;v.facing=targetYaw??v.facing;v.angle=v.facing;
-  const dx=Math.sin(v.angle),dz=Math.cos(v.angle),range=melee?1.64:23;
-  shotDelay=melee?.48:.235;aimTime=.78;
+  const dx=Math.sin(v.angle),dz=Math.cos(v.angle),range=melee?1.64:life.item.range;
+  shotDelay=melee?.48:life.item.speed;aimTime=.78;
   let u=.02,victim=null;
   for(;u<range;u+=.058){
    const x=v.x+dx*u,z=v.z+dz*u;
-   if(solid(x,z))break;
-   victim=actors.find(w=>!w.dead&&(w.pos.x-x)**2+(w.pos.z-z)**2<(melee?.62:.495)**2);
+   if(life.height>3?!clearRay(x,z,1.2+life.height*(1-u/range)):solid(x,z))break;
+   victim=actors.find(w=>!w.dead&&!w.inactive&&(w.pos.x-x)**2+(w.pos.z-z)**2<(melee?.62:(w.radius||.41)+.085)**2);
    if(victim)break
   }
   if(melee){data.punch=.34;snd('melee')}
   else{
    data.shots++;data.ammo--;data.flash=.105;
-   beam.position.set(v.x+dx*u/2,1.37+v.y,v.z+dz*u/2);beam.rotation.y=v.angle;beam.scale.set(.028,.028,u);snd('shot')
+   beam.position.set(v.x+dx*u/2,1.37+v.y+life.height*.5,v.z+dz*u/2);beam.rotation.set(Math.atan2(life.height,u),v.angle,0,"YXZ");beam.scale.set(.028,.028,Math.hypot(u,life.height));snd('shot')
   }
-  if(victim)hit(victim,melee?2:1);
+  if(victim)hit(victim,melee?2:life.item.power);
   if(u<range)for(let j=0;j<6;j++)particle(v.x+dx*u,1.27,v.z+dz*u,0xffc369,box,.072,.29,'spark')
  }
  function approach(){
-  if(data.driving&&Math.abs(car.z-13)<6&&Math.abs(car.x)<3.2&&!gate.open)return {label:'Keluar Â· T buka gerbang',kind:'drive'};
-  if(data.driving)return {kind:'exit',label:'Keluar mobil'};
+  if(data.driving&&Math.abs(car.z-13)<6&&Math.abs(car.x)<3.2&&!gate.open)return {label:'Keluar · T buka gerbang',kind:'drive'};
+  if(data.driving)return {kind:'exit',label:'Turun · '+car.title};
   if(rest)return {kind:'rise',label:rest.kind==='bed'?'Bangun':'Berdiri'};
   if(transition||vehicleTime)return null;
   if(Math.abs(v.x)<3.18&&Math.abs(v.z-gate.z)<2.08)return {kind:'gate',label:gate.open?'Tutup gerbang':'Buka gerbang'};
-  if(bodyAt(car,v.x,v.z,1.05))return {kind:'car',label:'Naik mobil R.P.D.'};
+  const vehicle=nearestVehicle();
+  if(vehicle)return {kind:'car',vehicle,label:'Naik '+vehicle.title};
+  const activity=life.approach();if(activity)return activity;
   if(Math.abs(v.x-bed.x)<1.85&&Math.abs(v.z-bed.z)<2.05)return {...bed,label:'Tidur'};
   const chair=seatNear();
   if(chair&&dist(chair,v)<1.32&&(coffee||dist(espresso,v)>1.39))return {...chair,label:coffee?'Duduk & minum kopi':'Duduk'};
@@ -186,7 +206,8 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
   if(chair)return {...chair,label:'Duduk'};
   return null
  }
- function seatNear(){return seats.filter(q=>dist(q,v)<1.64&&noActor(q.x,q.z,.34)&&clearTo(q)).sort((a,b)=>dist(a,v)-dist(b,v))[0]}
+ function nearestVehicle(){return fleet.filter(c=>bodyAt(c,v.x,v.z,c.bike?.86:1.05)).sort((a,b)=>dist(a,v)-dist(b,v))[0]}
+ function seatNear(){return seats.concat(city.actions.filter(q=>q.kind==="seat")).filter(q=>dist(q,v)<1.64&&noActor(q.x,q.z,.34)&&clearTo(q)).sort((a,b)=>dist(a,v)-dist(b,v))[0]}
  function clearTo(q){
   for(let j=.1;j<.65;j+=.14){
    const x=v.x+j*(q.x-v.x),z=v.z+j*(q.z-v.z);
@@ -195,7 +216,7 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
   return true
  }
  function occupied(){
-  return Math.abs(v.x)<2.94&&Math.abs(v.z-12.56)<.79||[-2,-1,0,1,2].some(x=>bodyAt(car,x,12.56,.32))
+  return Math.abs(v.x)<2.94&&Math.abs(v.z-12.56)<.79||[-2,-1,0,1,2].some(x=>fleet.some(c=>bodyAt(c,x,12.56,.32)))
  }
  function toggleGate(){
   if(gate.open&&occupied()){info('Kosongkan jalur gerbang');return}
@@ -222,9 +243,11 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
  }
  function handle(k,pick){
   if(vehicleTime||transition)return true;
+  if(life.handle(k))return true;
+  if(k==='f'&&(data.driving||nearestVehicle()))k='e';
   if(data.driving){
    if(k==='e'){
-    if(Math.abs(car.v)>.35){info('Rem dahulu Â· Spasi');return true}
+    if(Math.abs(car.v)>.35){info('Rem dahulu · Spasi');return true}
     const q=safeSpot(car.x-1.73*Math.cos(car.yaw),car.z+1.73*Math.sin(car.yaw));
     if(!q){info('Pintu terhalang');return true}
     car.v=0;car.exit=q;vehicleTime=-1;snd('door')
@@ -235,7 +258,10 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
    }
    if(k==='h')snd('horn');
    if(k==='l')car.lights=!car.lights;
-   if(k==='b')car.siren=!car.siren;
+   if(k==='b'){
+    if(car.kind===0||car.kind===1||car.kind===3||car.title==='Motor polisi')car.siren=!car.siren;
+    else info('Tanpa sirene')
+   }
    if(k==='e'||k===' ')return k==='e';
    return !['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)
   }
@@ -249,14 +275,15 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
    if(rest)pose();
    else if(k==='x'){const seat=seatNear();if(seat)pose(seat);else info('Dekati kursi kosong')}
    else if(q?.kind==='gate')toggleGate();
-   else if(q?.kind==='car'){car.entry={x:v.x,z:v.z};vehicleTime=1;v.pose='';snd('door')}
-   else if(q?.kind==='coffee'){coffee=true;data.drink=2.64;v.facing=Math.PI;v.pose='';snd('pour');info('Kopi siap Â· X di dekat kursi')}
+   else if(q?.kind==='car'){data.car=car=q.vehicle;life.ride(car);car.entry={x:v.x,z:v.z};vehicleTime=1;v.pose='';snd('door')}
+   else if(q?.kind==='coffee'){coffee=true;data.drink=2.64;v.facing=Math.PI;v.pose='';snd('pour');info('Kopi siap · X di dekat kursi')}
+   else if(q&&q.kind!=='seat'&&q.kind!=='bed')life.use(q);
    else if(q)pose(q);
    else if(!pick){
-    const w=actors.find(o=>!o.dead&&!o.zed&&dist(v,o.pos)<1.8);
+    const w=actors.find(o=>!o.dead&&!o.inactive&&!o.zed&&dist(v,o.pos)<1.8);
     if(!w)return false;
     w.facing=Math.atan2(v.x-w.pos.x,v.z-w.pos.z);w.greet=1.7;
-    info(w.role+' Â· '+(w.job||'Siaga'));site.action('wave',w.pos);snd('radio')
+    info(w.role+' · '+(w.job||'Siaga'));site.action('wave',w.pos);snd('radio')
    }else return false;
    return true
   }
@@ -272,12 +299,12 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
   return false
  }
 
- function fits(c){
+ function fits(c,owner=fleet.includes(c)?c:car){
   for(let j=-5;j<=5;j++)for(let i=-2;i<=2;i++){
-   const a=i*.477,b=j*.389,cs=Math.cos(c.yaw),sn=Math.sin(c.yaw);
+   const a=i*(owner.bike?.17:.477),b=j*(owner.bike?.243:.389),cs=Math.cos(c.yaw),sn=Math.sin(c.yaw);
    const x=c.x+a*cs+b*sn,z=c.z-a*sn+b*cs;
-   if(!worldFree(x,z,.185,car)||!outsideFree(x,z,.18)&&(z<7.04||Math.abs(x)>18.39)||
-    actors.some(w=>!w.zed&&!w.dead&&(x-w.pos.x)**2+(z-w.pos.z)**2<.44))return false
+   if(!worldFree(x,z,.185,owner)||!outsideFree(x,z,.18)&&(z<7.04||Math.abs(x)>18.39)||
+    actors.some(w=>!w.zed&&!w.dead&&!w.inactive&&(x-w.pos.x)**2+(z-w.pos.z)**2<.44))return false
   }
   return true
  }
@@ -286,18 +313,18 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
   car.brake=brake||fw*car.v<0;
   const force=brake?23:fw===0?4.7:fw*car.v<0?15:7.7;
   car.v+=(fw&&!brake?fw: -Math.sign(car.v))*Math.min(force*dt,fw&&!brake?100:Math.abs(car.v));
-  car.v=limit(car.v,-6,13);
+  car.v=limit(car.v,-6,car.cycle?6:car.bike?17:13);
   const n=Math.ceil(Math.abs(car.v)*dt/.088)||1;
   for(let j=0;j<n;j++){
    const step=car.v*dt/n,a=car.yaw-limit(step*.31,-dt*2.5/n,dt*2.5/n)*car.steer;
-   const next={x:car.x+Math.sin(a)*step,z:car.z+Math.cos(a)*step,yaw:a};
+   const next={width:car.width,length:car.length,x:car.x+Math.sin(a)*step,z:car.z+Math.cos(a)*step,yaw:a};
    if(!fits(next)){if(Math.abs(car.v)>1)snd('impact');car.v=0;break}
-   for(const z of outside)if(!z.dead&&bodyAt(next,z.pos.x,z.pos.z,.37)){
-    if(Math.abs(car.v)>2.15)hit(z,3);
+   for(const z of actors)if(z.zed&&!z.dead&&!z.inactive&&bodyAt(next,z.pos.x,z.pos.z,.37)){
+    if(Math.abs(car.v)>2.15)hit(z,z.limit);
     else{
      // Dorong pelan ke ruang kosong. Kalau terjepit antara benda padat, berhenti.
      const x=z.pos.x+Math.sin(a)*Math.sign(step)*.14,h=z.pos.z+Math.cos(a)*Math.sign(step)*.14;
-     if(!step||h<minZ||!outsideFree(x,h,.47)||!worldFree(x,h,.39)||bodyAt(next,x,h,.37)||!noActor(x,h,.42,z)){
+     if(!step||!z.newActor&&(h<minZ||h>23.55)||!outsideFree(x,h,.47)||!worldFree(x,h,.39)||bodyAt(next,x,h,.37)||!noActor(x,h,.42,z)){
       car.v=0;info('Mundur atau belok');return
      }
      z.pos.x=x;z.pos.z=h;z.hit=.24
@@ -315,7 +342,7 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
   const k=T.MathUtils.smoothstep(f,.17,.83),p=enter?car.entry:car.exit;
   const a=car.yaw,m=enter?k:1-k;
   car.opening=vehicleTime?Math.sin(f*Math.PI):0;
-  const destX=car.x-.377*Math.cos(a),destZ=car.z+.377*Math.sin(a);
+  const destX=car.x-(car.bike?0:.377)*Math.cos(a),destZ=car.z+(car.bike?0:.377)*Math.sin(a);
   if(vehicleTime){
    v.x=p.x+(destX-p.x)*m;v.z=p.z+(destZ-p.z)*m;v.sit=m;
    vehicleTime=Math.sign(vehicleTime)*Math.max(0,Math.abs(vehicleTime)-dt*1.37);
@@ -329,13 +356,12 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
    const {pos:p,o}=w,prey=outsideFree(v.x,v.z,.14)&&dist(v,p)<11,near=dist(v,p)<1.08;
    const a=prey?Math.atan2(v.x-p.x,v.z-p.z):Math.atan2(w.origin.x+3.1*Math.sin(now*.39+w.phase)-p.x,17.5+4.03*Math.sin(.327*now+w.phase*2)-p.z);
    if(prey&&near&&!invincible&&!data.driving&&!vehicleTime&&!rest){
-    invincible=1.7;data.hp=Math.max(0,data.hp-10);data.hit=.23;snd('impact');
-    if(!data.hp){Object.assign(v,safeSpot(0,5.73)||v);data.hp=100;invincible=4;info('Kembali ke lab')}
+    damage(10)
    }
    let speed=w.hit>0?-1.27:prey?1.36:.71;
    for(const q of [0,.91,-.91,1.58,-1.58]){
     const x=p.x+Math.sin(a+q)*speed*dt,z=p.z+Math.cos(a+q)*speed*dt;
-    if(!worldFree(x,z,.413)||!outsideFree(x,z,.47)||z<minZ||!noActor(x,z,.42,w)||Math.hypot(v.x-x,v.z-z)<.85)continue;
+    if(!worldFree(x,z,.413)||!outsideFree(x,z,.47)||z<minZ||z>23.55||!noActor(x,z,.42,w)||Math.hypot(v.x-x,v.z-z)<.85)continue;
     p.x=x;p.z=z;w.phaseStep=(w.phaseStep||0)+dt*speed*6;terrain(w,p);break
    }
    const phase=(w.phaseStep||0)+w.phase;
@@ -381,13 +407,24 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
    }
   }
  }
+ function damage(n){
+  if(data.driving||vehicleTime||invincible||rest||life.lock||life.zone()==="Hijau"||life.state.mode==='Riset'||!life.follow)return;
+  invincible=1.7;data.hp=Math.max(0,data.hp-n);data.hit=.23;snd('impact');
+  if(!data.hp){burst({pos:v});Object.assign(v,safeSpot(0,5.73)||v);data.hp=100;invincible=4;info('Kembali ke lab')}
+ }
+ function clearRay(x,z,y){return !blocked(x,z,.05,y)&&!shutter(x,z,.04)&&!fleet.some(c=>bodyAt(c,x,z,.04))}
+ const api={outside,hit,bodyAt,worldFree,noActor,dist,snd,outsideFree,terrain,damage,clearRay,safeSpot,info,free,
+  busy:()=>!!(rest||vehicleTime||transition||v.y||data.driving)};
+ const life=data.life=cityLife(T,S,K,city,data,v,api);
+ const npcs=data.npcs=districtActors(T,S,K,city,data,v,api);
+ data.city=city;
  function frame(t,dt,walking,side,fw,keys){
   now=t;
   const playing=walking&&dt>0&&!labConsole.blocked();
   if(!playing){side=fw=0;keys=new Set()}
   data.ttl-=dt;
   invincible=Math.max(0,invincible-dt);shotDelay-=dt;aimTime-=dt;
-  if(data.reload&&data.reload<=dt)data.ammo=12;
+  if(data.reload&&data.reload<=dt)data.ammo=life.item.cap;
   if(data.drink>1.13&&data.drink-dt<=1.13)snd('sip');
   if(data.drink>0&&data.drink<=dt&&rest?.kind==='seat')snd('cup');
   for(const key of ['flash','reload','punch','hit','drink'])data[key]=Math.max(0,data[key]-dt);
@@ -402,12 +439,14 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
    if(data.driving&&!vehicleTime){if(playing)drive(dt,side,fw,keys.has(' '));else car.v=0}
    vehicle(dt)
   }
-  if(playing&&keys.has('q'))attack();
+  life.tick(t,dt,walking,playing,keys);
+  if(playing&&keys.has('q')&&(!life.lock||life.tower))attack();
   if(side||fw){if(v.pose==='dance')v.pose='';if(!keys.has('q'))targetYaw=null}
   if(gate.f>.01&&!gate.open&&occupied())gate.open=true;
-  for(const w of actors)revive(w,dt);
+  for(const w of actors)if(!w.newActor)revive(w,dt);
+  city.update(t,dt,v,data,life);npcs.tick(t,dt,life);
   if(dt){zombies(dt);defend(dt)}
-  if(data.hp<100&&v.z<11&&dt>0)data.hp=Math.min(100,data.hp+dt*2);
+  if(data.hp<100&&life.zone()==="Hijau"&&dt>0)data.hp=Math.min(100,data.hp+dt*2);
   for(const c of fleet)c.draw(dt,t);
   zone.update(t,dt,[v,...zActors]);effects(dt);
   if(v.speed>.1&&!rest&&!vehicleTime)terrain(v,v);
@@ -416,12 +455,12 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
   if(!v.y&&v.airborne){snd('land');v.airborne=false;v.land=.16}
   v.land=Math.max(0,(v.land||0)-dt);
   data.near=approach();
-  const watch=outside.some(z=>!z.dead&&dist(z.pos,v)<6);
-  const loc=data.driving?7:rest?.kind==='bed'||v.z< -23&&v.x>7&&v.x<14?6:
+  const watch=actors.some(z=>z.zed&&!z.inactive&&!z.dead&&dist(z.pos,v)<6);
+  const loc=data.driving?7:v.z>28&&v.z<43&&Math.abs(v.x)<21?(v.x<7?8:9):rest?.kind==='bed'||v.z< -23&&v.x>7&&v.x<14?6:
    v.x>12&&v.z> -5&&v.z<.92?5:outsideFree(v.x,v.z,.3)?watch?3:4:v.z>7?2:v.x< -12&&v.z>1?0:1;
   data.loc=loc;
   labAudio.update(t,dt,playing?loc:1,playing?data:null,v);
-  return !!(data.driving||vehicleTime||transition||rest||!playing)
+  return !!(data.driving||vehicleTime||transition||rest||life.lock||!playing)
  }
  function animate(t){
   const {hip,chest,head,arms,legs}=lead;
@@ -455,7 +494,7 @@ function fieldGame(T,S,site,perimeter,doctor,lamp){
   flash.visible=beam.visible=data.flash>0;
   cup.visible=(data.drink>0||coffee)&&!data.driving&&!sleep&&!gun.visible&&!data.punch&&v.pose!=='dance';
   cup.position.set(.33,data.drink?.81+.095*Math.sin(t*6):.12,data.drink?.43:.35);cup.rotation.x=data.drink?-.63:0;
-  zzz.visible=sleep>.7;zzz.position.set(v.x+.28,1.84+.072*Math.sin(2*t),v.z-1.12)
+  life.animate(t,lead,cup,gun);zzz.visible=sleep>.7;zzz.position.set(v.x+.28,1.84+.072*Math.sin(2*t),v.z-1.12)
  }
  function walkingGun(){return !data.driving&&!rest&&!data.punch&&(data.reload>0||aimTime>0)}
  return Object.assign(data,{frame,animate,free,solid,canStaff,handle,approach,seatNear,fits,bodyAt,

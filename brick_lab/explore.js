@@ -4,7 +4,7 @@ const labConsole=(()=>{
  const {settings:o,state}=visualOptions;
  const toolbar=document.createElement('div');
  toolbar.id='pilot';
- toolbar.innerHTML=`<button id="zones">Denah <b>22</b></button><button id="lens">Kamera</button><button id="tune">Grafis</button><button id="audioDeck">Audio</button><button id="retry">Ulangi 3D</button>`;
+ toolbar.innerHTML=`<button id="zones">Denah <b>22</b></button><button id="lens">Kamera</button><button id="tune">Grafis</button><button id="world">Dunia</button><button id="audioDeck">Audio</button><button id="retry">Ulangi 3D</button>`;
  room.append(toolbar);
  const tip=document.createElement('div');tip.id='inspectLabel';tip.hidden=true;room.append(tip);
  const hud=document.createElement('div');hud.id='frameRate';hud.hidden=true;room.append(hud);
@@ -29,6 +29,7 @@ const labConsole=(()=>{
  field.innerHTML='<div class="strip"><strong>R.P.D.</strong> <span id="life"></span><span id="rounds"></span><span id="access"></span><button id="showHUD" aria-label="Tampilkan atau sembunyikan HUD">−</button></div><div id="zoneStatus"></div><div id="playHint"></div>';
  room.append(field);
  $('showHUD').onclick=()=>{labAudio.prefs.hud=!labAudio.prefs.hud;labAudio.save()};
+ $('world').onclick=()=>lite?open('floor'):worldPanel.open('map');
  $('audioDeck').onclick=()=>open('audio');
  const atlas=floorGuide(room,choose);
  function close(){
@@ -66,7 +67,10 @@ const labConsole=(()=>{
   }
   drawer.innerHTML=`<div class="drawerCap"><h2>${title}</h2><button data-tool="exit" aria-label="Tutup">×</button></div>${body}`;
   if(k==='audio')labAudio.bind(drawer);
-  if(k==='floor')atlas.bind(drawer,scene?.facility,lite);drawer.scrollTop=0;drawer.querySelector('[data-tool=exit]').focus({preventScroll:true})
+  if(k==='floor'){
+   atlas.bind(drawer,scene?.facility,lite);
+   if(!lite){const b=document.createElement('button');b.id='goCity';b.textContent='Peta dunia · area luar';b.onclick=()=>{close();worldPanel.open('map')};drawer.querySelector('.drawerCap').after(b)}
+  }drawer.scrollTop=0;drawer.querySelector('[data-tool=exit]').focus({preventScroll:true})
  }
  function stop(){field.hidden=true;room.classList.remove('inField');atlas.hide();clearTimeout(autotour);autotour=0;spot.hidden=pad.hidden=tip.hidden=touch.hidden=true}
  function choose(i,auto=false){
@@ -137,7 +141,7 @@ const labConsole=(()=>{
   else go(-1)
  }
  function changed(){
-  state.revision++;hud.hidden=!o.show||lite;scene?.refresh()
+  visualOptions.save();state.revision++;hud.hidden=!o.show||lite;scene?.refresh()
  }
  async function fullscreen(){
   const msg=$('displayMessage');
@@ -178,11 +182,21 @@ const labConsole=(()=>{
  small.addEventListener('change',()=>{if(!lite&&scene&&['core','wide'].includes(scene.deck.mode)&&active<0&&!room.hidden)go(-1)});
  room.addEventListener('click',e=>{if(e.target.closest('button'))sound()});
  window.addEventListener('keydown',e=>{
+  if(worldPanel.active){
+   e.stopImmediatePropagation();
+   if(e.key==='Escape'||e.key==='m'&&!e.target.matches('input,select'))worldPanel.close();
+   return
+  }
   if((e.key==='Escape'||(screen==='floor'&&e.key.toLowerCase()==='m'&&!e.repeat))&&!drawer.hidden){e.stopImmediatePropagation();close();return}
   if(room.hidden||!archive.hidden||!drawer.hidden||e.target.matches('input,textarea,select'))return;
   if(e.key==='Escape')room.classList.remove('wideView');
   if(e.ctrlKey||e.altKey||e.metaKey||active>=0)return;
-  const key=e.key.toLowerCase();
+  const life=scene?.game?.life,raw=e.key.toLowerCase(),key=life?.state.bindings[raw]||raw;
+  if(life?.lock&&raw==='escape'){e.stopImmediatePropagation();life.exit();return}
+  if(life&&scene.deck.walking()&&e.shiftKey&&/^Digit[1-6]$/.test(e.code)){
+   e.stopImmediatePropagation();life.equip(+e.code.slice(-1)-1);return
+  }
+  if(life&&['i','h'].includes(key)&&!scene.game.driving){if(!e.repeat)worldPanel.open(key==='i'?'items':'stats');e.preventDefault();return}
   if(key==='v'){if(!e.repeat)labAudio.toggle();e.preventDefault();return}
   if(key==='m'||key==='c'){
    e.preventDefault();if(e.repeat)return;
@@ -193,7 +207,7 @@ const labConsole=(()=>{
   if(!lite&&['w','a','s','d','q','g','x','f','e'].includes(key)&&!scene?.deck.walking())camera('follow');
   if(!lite&&scene?.key(key,true))e.preventDefault()
  },true);
- window.addEventListener('keyup',e=>scene?.key(e.key.toLowerCase(),false));
+ window.addEventListener('keyup',e=>scene?.key(scene?.game?.life.state.bindings[e.key.toLowerCase()]||e.key.toLowerCase(),false));
  window.addEventListener('blur',()=>scene?.clearKeys());
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&autotour)go(-1)});
 
@@ -212,13 +226,14 @@ const labConsole=(()=>{
    field.classList.toggle('fold',!labAudio.prefs.hud);
    set('showHUD',labAudio.prefs.hud?'−':'+');
    set('life',drive?Math.round(Math.abs(c.v)*3.6)+' km/j':'HP '+Math.ceil(game.hp));
-   set('rounds',drive?(c.siren?'Sirene':'Patroli'):game.reload?'Isi ulang':String(game.ammo).padStart(2,'0')+' / 12');
+   set('rounds',drive?(c.siren?'Sirene':'Patroli'):game.reload?'Isi ulang':String(game.ammo).padStart(2,'0')+' / '+game.life.item.cap);
    set('access',game.gate.open?'Terbuka':'Terkunci');
    const {x,z}=site.player;
    const current=rooms.find(r=>Math.abs(x-r[2])<3&&Math.abs(z-r[3])<3.02);
    const area=current?current[0]+' '+current[1]:[3,4].includes(game.loc)||drive&&z>13?'Luar pagar':z>7?'Gerbang':Math.abs(x)<8&&z> -6?'Lab utama':'Koridor';
-   set('zoneStatus',area+'  /  '+(labAudio.prefs.music?'♫ ON':'♫ OFF')+'  /  FX '+(labAudio.prefs.fx?'ON':'OFF'));
-   set('playHint',paused?'Jeda':game.ttl>0?game.message:place?'E  ·  '+place.label:deck.near()?'E  ·  '+deck.near().userData.label:game.loc===5?'Dekati mesin kopi':game.loc===6?'Dekati ranjang':'');
+   const where=game.life.zone(),clock=game.city.clock;
+   set('zoneStatus',(where==='Hijau'&&z<13?area:where+' · '+game.city.day[clock.phase]) +'  /  '+(labAudio.prefs.music?'♫ ON':'♫ OFF')+'  /  FX '+(labAudio.prefs.fx?'ON':'OFF'));
+   set('playHint',paused?'Jeda':game.ttl>0?game.message:game.life.lock?game.life.hint():place?'E  ·  '+place.label:deck.near()?'E  ·  '+deck.near().userData.label:game.life.hint()|| (game.loc===5?'N · Menu kafe':game.loc===6?'Dekati ranjang':''));
    const labels=drive?['Keluar','Rem','Klakson','Lampu','Sirene','Gerbang']:['Aksi','Lompat','Tembak','Pukul','Isi','Joget'];
    const keys=drive?['e',' ','h','l','b','t']:['e',' ','q','f','r','g'];
    if(touch.dataset.drive!==String(drive)){
@@ -232,7 +247,7 @@ const labConsole=(()=>{
   }
 
  }
- return {blocked:()=>!drawer.hidden,open,stop,close,choose,interact,camera,tip,hud,tick,refresh(){
+ return {blocked:()=>!drawer.hidden||worldPanel.active,open,stop,close,choose,interact,camera,tip,hud,tick,refresh(){
   quick.hidden=active>=0||watch>=0;hud.hidden=!o.show||lite;
   $('lens').disabled=lite;$('retry').hidden=!lite;toolbar.hidden=active>=0||watch>=0},
   mode(v){$('room').classList.toggle('exploring',v);if(!v)stop()}

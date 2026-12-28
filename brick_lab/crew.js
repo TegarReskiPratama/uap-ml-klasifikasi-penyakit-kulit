@@ -64,7 +64,7 @@ function shiftSystem(T,S,bounds,doors,picks){
   if(point)player.facing=Math.atan2(point.x-player.x,point.z-player.z)
  }
  function tick(t,dt,mode,guide){
-  marker.position.set(player.x,player.y+2.73+.063*Math.sin(3*t),player.z);marker.rotation.y=t*1.9;marker.visible=mode!=='portrait';
+  marker.position.set(player.x,player.y+(sim.game?.life?.height||0)+2.73+.063*Math.sin(3*t),player.z);marker.rotation.y=t*1.9;marker.visible=mode!=='portrait';
   now=t;sim.guide=guide.position;
   if(!['follow','third','top','orbit'].includes(mode))player.speed=0;
   if(dt){

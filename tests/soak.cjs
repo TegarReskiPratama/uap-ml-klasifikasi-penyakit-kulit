@@ -24,7 +24,7 @@ try{
  for(let n=0;n<24;n++){
   await sleep(1650);await p.keyboard.up('q');
   await f.locator('#audioDeck').click();
-  await f.locator('[data-snd="'+n%8+'"]').click(); await sleep(225);
+  await f.locator('[data-snd="'+n%12+'"]').click(); await sleep(225);
   await f.locator('[data-tool=exit]').click();
   await p.keyboard.press('c');await sleep(400);
   await f.evaluate(()=>labConsole.camera('follow'));

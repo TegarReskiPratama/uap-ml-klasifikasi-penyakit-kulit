@@ -4,7 +4,7 @@ Proyek akademik independen. LEGO, Resident Evil, Leon dan R.P.D. adalah rujukan 
 
 ## Audio
 
-Kedelapan potongan instrumental dibuat khusus untuk DermaLens dengan [OpenAI Sound](https://openai.com/). Dua komposisi masing-masing dibagi menjadi empat bagian berdurasi 28 detik. Penyuntingan memakai FFmpeg dengan penyesuaian kenyaringan dan transisi awal serta akhir. Semua berkas berada di [brick_lab/sound](brick_lab/sound/). Tidak ada rekaman atau melodi resmi Resident Evil yang dipakai.
+Dua belas potongan instrumental dibuat khusus untuk DermaLens dengan [OpenAI Sound](https://openai.com/). Tiga komposisi masing-masing dibagi menjadi empat bagian berdurasi 28 detik. Penyuntingan memakai FFmpeg dengan penyesuaian kenyaringan dan transisi awal serta akhir. Semua berkas berada di [brick_lab/sound](brick_lab/sound/). Tidak ada rekaman atau melodi resmi Resident Evil yang dipakai.
 
 | Aset | Suasana | Berkas |
 |---|---|---|
@@ -16,6 +16,10 @@ Kedelapan potongan instrumental dibuat khusus untuk DermaLens dengan [OpenAI Sou
 | Meja Sudut | Brick Café | [espresso.mp3](brick_lab/sound/espresso.mp3) |
 | Sebelum Fajar | Istirahat | [dawn.mp3](brick_lab/sound/dawn.mp3) |
 | Patroli Malam | Mengemudi | [pursuit.mp3](brick_lab/sound/pursuit.mp3) |
+| Kinetik | Gym dan arena | [kinetic.mp3](brick_lab/sound/kinetic.mp3) |
+| Bola Cermin | Disco | [disco.mp3](brick_lab/sound/disco.mp3) |
+| Lintasan Neon | Elektronik | [neon.mp3](brick_lab/sound/neon.mp3) |
+| Orbit 06 | Retro | [orbit.mp3](brick_lab/sound/orbit.mp3) |
 
 Untuk semua trek, pembuatnya adalah proyek DermaLens dengan bantuan generatif OpenAI Sound. Pemakaian dan distribusi output oleh pemilik akun mengikuti [ketentuan layanan](https://openai.com/policies/terms-of-use/). Pertahankan catatan asal ini. Berkas didistribusikan sebagai bagian aplikasi. Tidak ada pernyataan CC0, bebas hak cipta, eksklusivitas atau jaminan bebas klaim. Tidak ada sampel rekaman pihak lain untuk efek suara. Sintesis Web Audio berlangsung di browser.
 

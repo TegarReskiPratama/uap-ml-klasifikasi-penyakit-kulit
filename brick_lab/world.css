@@ -1,0 +1,21 @@
+#districtMenu{width:min(820px,94vw);max-height:92dvh;box-sizing:border-box;padding:0;color:#e1f2f7;background:#0b161e;border:1px solid #46636c;box-shadow:0 18px 90px #000b;font:14px/1.5 system-ui;margin:auto;overscroll-behavior:contain}
+#districtMenu::backdrop{background:#020811aa}
+#districtMenu header,#districtMenu nav,#districtMenu label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#districtMenu header{justify-content:space-between;border-top:3px solid #ea4539;font:var(--display);letter-spacing:1.4px;background:#091017;padding:10px 17px;text-transform:uppercase}
+#districtMenu nav{padding:8px 17px;border-bottom:1px solid #2e444d;background:#101f28}
+#districtMenu article{padding:16px 18px;position:static;overflow:visible;height:auto;width:auto;margin:0;display:block}
+#districtMenu button,#districtMenu select,#goCity,#room #world{font:var(--display);background:#122630;color:#dbedf2;border:1px solid #385660;padding:9px 12px;cursor:pointer;letter-spacing:.3px;line-height:1.2}
+#districtMenu button:hover,#districtMenu .picked,#room #world,#goCity{background:#0a645e;color:white;border-color:#38cac1}
+#districtMenu h3{font:var(--display);font-size:18px;letter-spacing:1px;text-transform:uppercase;margin:10px 0;color:#f1f5f7}
+#districtMenu p,#districtMenu small{color:#b1cbd5;margin:9px 0}
+#districtMenu small b{color:#5bc5ff}#districtMenu em{color:#ff6862}
+#districtMenu .wcmap{display:grid;grid-template-columns:1.33fr 1fr;gap:16px}
+#districtMenu canvas{width:100%;display:block;position:static;cursor:crosshair;height:auto}
+#districtMenu .wlist{margin-top:12px;max-height:214px;overflow:auto;scrollbar-color:#4b7980 #101a22}
+#districtMenu .wlist button{text-align:left;display:block;width:100%}
+#districtMenu label{justify-content:space-between;padding:6px 0}
+#districtMenu meter{flex:1;max-width:78%;height:16px}
+#districtMenu .wc,#districtMenu .wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 12px;margin-bottom:14px}
+#districtMenu .done{color:#7ff0cd}
+#districtMenu button:focus-visible{outline:2px solid #ffba51;outline-offset:-3px}
+@media(max-width:640px){#districtMenu .wcmap{display:block}#districtMenu canvas{max-width:36vh;margin:auto}#districtMenu .wlist{max-height:134px}#districtMenu button{padding:7px;font-size:13px}#room #world{padding:7px;font-size:13px}}

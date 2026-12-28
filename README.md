@@ -53,9 +53,25 @@ JPG, JPEG, PNG dan WebP statis didukung hingga 12 MiB per berkas, 40 MiB per bat
 
 ### Eksplorasi lab
 
-Pilih **Main karakter**. Dari posisi awal, berjalan mundur ke sedan biru di tengah, tekan **E**, lalu **T** untuk membuka gerbang. Tekan **W** untuk melaju. Saat kembali, tunggu sampai mobil melewati ambang sebelum menutup gerbang. Jika jalur masih terhalang, mundurkan mobil sedikit. Dua kendaraan di samping tetap diparkir.
+Pilih **Main karakter**. Dari posisi awal, berjalan mundur ke sedan biru di tengah, tekan **E**, lalu **T** untuk membuka gerbang. Tekan **W** untuk melaju. Saat kembali, tunggu sampai mobil melewati ambang sebelum menutup gerbang. Jika jalur masih terhalang, mundurkan mobil sedikit. SUV dan mobil riset juga dapat dikendarai. Untuk berkeliling tanpa melewati gerbang, buka **Dunia → Motor polisi → Kunjungi**. Tekan **F** untuk naik, rem hingga berhenti dengan **Spasi** lalu **F** untuk turun.
 
 Buka **Denah → 17 Brick Café** untuk melihat rute, kembali ke mode karakter dan dekati mesin kopi. Tekan **E**, lalu **X** di dekat kursi kosong. Kamar istirahat ada di **zona 22** di ujung koridor timur laut.
+
+#### Kawasan luar · V5
+
+**Dunia → Peta** membuka 24 penanda. Pilih nomor pada peta atau nama di daftar, lalu pilih **Kunjungi** untuk berpindah saat berjalan kaki. **Tandai** menunjukkan arah lurus di minimap. Gunakan jalan dan pintu untuk melewati bangunan.
+
+| Menara pengawas | Posisi motor dan permukiman |
+|:---:|:---:|
+| [![Pengawas di menara](docs/gambar/V5Menara.png)](docs/gambar/V5Menara.png) | [![Peta kawasan](docs/gambar/V5Peta.png)](docs/gambar/V5Peta.png) |
+| Sparring dengan petinju biru | Patroli motor di jalan depan |
+| [![Ring tinju](docs/gambar/V5Tinju.png)](docs/gambar/V5Tinju.png) | [![Leon naik motor](docs/gambar/V5Motor.png)](docs/gambar/V5Motor.png) |
+
+* **Gym, ring dan studio** berderet di seberang jalan depan. Dari penanda pintu, masuk ke arah selatan. Pada kamera ikuti bawaan, tekan **S**. Dekati alat lalu **E** untuk mulai dan mengakhiri latihan. Di tangga ring gunakan **B**, **Q** atau **F** untuk memukul dan **Spasi** untuk blok. Buka konsol DJ dengan **E**, pilih lagu dan gunakan **G** untuk menari.
+* **Brick Café** menyediakan tiga jenis kopi, air, burger, sandwich, pizza dan nasi. Tekan **X** dekat kursi, **N** untuk memesan dan **E** untuk bangun. Di **Kamar 22**, gunakan **E** di dekat ranjang atau TV.
+* **Patroli** mencakup empat menara, dua pos belakang dan tim di luar pagar. Naik melalui tangga dengan **E**. Buka tab **Pos jaga** untuk melihat keberadaan zombi dan penjaga. Bengkel di barat menyimpan motor trail dan klasik. Di utara ada depot suplai dan teknisi yang meminta bantuan.
+* **Dunia → Dunia** mengatur waktu, cuaca dan mode. Jelajah cocok untuk demonstrasi. Survival meningkatkan ancaman dan mengaktifkan dampak lapar serta haus. Gelombang menambah target populasi setiap 45 detik aktif sampai batas simulasi. Riset membuka arsip dan menonaktifkan zombi tambahan. Sinematik menjalankan tur kamera. Untuk kembali, pilih Jelajah.
+* **Populasi adaptif** mengikuti tingkat grafis. Pilihan ekstrem menyediakan hingga 72 zombi tambahan di luar 12 figur awal. Jumlah aktif berubah saat figur pecah atau kembali. Sebelas variasi mencakup pelari, perayap, ilmuwan, polisi, mutan dan raksasa.
 
 #### Kontrol permainan
 
@@ -69,6 +85,9 @@ Buka **Denah → 17 Brick Café** untuk melihat rute, kembali ke mode karakter d
 | E dan T di gerbang | E untuk berinteraksi dari dekat atau naik turun mobil. T untuk mengoperasikan gerbang dari kedua sisi |
 | WASD di mobil | W gas, S rem lalu mundur, A dan D belok. Spasi rem tangan, E keluar saat berhenti |
 | H, L, B | Klakson, lampu dan sirene ketika mengemudi |
+| Dunia, I, H | Peta luar, inventaris, status dan misi. H menjadi klakson saat berkendara |
+| Shift + 1–6, Z, N | Pilih perlengkapan, jongkok, pesan di kafe |
+| B, E, Esc | Masuk ke ring dekat tangga. E atau Esc untuk menyelesaikan aktivitas. B menjadi sirene saat mengendarai kendaraan dinas |
 | M atau Denah | Beralih ke denah atas atau isometrik. Pilih nomor zona, lalu gunakan WASD untuk mengikuti jalur kuning di minimap |
 | C atau Kamera | Ganti kamera. Tersedia potret Leon, sudut isometrik asli, kamera bebas, CCTV dan tur sinematik |
 | Seret, roda tetikus | Putar dan zoom kamera. Seret dengan tombol kanan untuk menggeser kamera bebas |
@@ -77,7 +96,7 @@ Buka **Denah → 17 Brick Café** untuk melihat rute, kembali ke mode karakter d
 | Jeda, Grafis | Jeda animasi atau atur resolusi, efek, batas FPS dan layar penuh |
 | Menu, Mode ringan | Akses kendali dari layar sempit atau jalankan empat stasiun dalam 2D |
 
-Zombi berada di luar pagar meski gerbang terbuka. Figur yang pecah akan muncul kembali setelah jeda ketika lokasinya kosong. Gerbang tertutup menahan pemain, kendaraan dan tembakan pemain. Jika kesehatan Leon habis, ia kembali ke lab. Permainan berlangsung di JavaScript tanpa mengirim langkah pemain ke server. Posisi permainan berlaku untuk sesi tab ini.
+Zombi berada di luar pagar meski gerbang terbuka. Figur yang pecah akan muncul kembali setelah jeda ketika lokasinya kosong. Gerbang tertutup menahan pemain, kendaraan dan tembakan pemain. Jika kesehatan Leon habis, ia kembali ke lab. Permainan berlangsung di JavaScript tanpa mengirim langkah pemain ke server. Progres, misi, posisi terakhir saat berjalan kaki dan pengaturan disimpan di penyimpanan lokal peramban jika diizinkan. Buka **Dunia → Dunia → Kembali ke posisi** untuk melanjutkan. **Permainan baru** mereset progres Leon setelah dua kali klik. **Kontrol** dapat menukar fungsi tombol. Simpanan permainan tidak berisi foto atau hasil prediksi.
 
 Di layar sentuh, pilih **Menu → Main karakter** untuk tombol arah, aksi dan lompat. Klik logo Derma Lens untuk halaman pembuka. Tur lab di bilah atas mengunjungi empat stasiun. Tur sinematik di menu Kamera berkeliling 22 zona. Adegan perimeter sepenuhnya fiksi dan terpisah dari keluaran penelitian.
 
@@ -400,7 +419,7 @@ Untuk instalasi Cloud baru, di [Streamlit Community Cloud](https://share.streaml
 | Foto terlalu besar | Ekspor statis JPG/PNG/WebP maksimal 12 MiB per foto, 40 MiB total dan 45 megapiksel |
 | Kamera ditolak | Periksa HTTPS dan izin peramban, atau tutup dialog kemudian unggah berkas |
 
-[Sumber dan audit](docs/SUMBER_DATA.md) · [Adaptasi desain](docs/ADAPTASI_BRICK_LAB.md) · [Hasil uji](docs/UJI_V4.md) · [Pemetaan UAP](docs/PEMETAAN_UAP.md) · [Lisensi Three.js](brick_lab/LICENSE)
+[Sumber dan audit](docs/SUMBER_DATA.md) · [Adaptasi desain](docs/ADAPTASI_BRICK_LAB.md) · [Uji versi sebelumnya](docs/UJI_V4.md) · [Pemetaan UAP](docs/PEMETAAN_UAP.md) · [Lisensi Three.js](brick_lab/LICENSE)
 
 ## Referensi
 
