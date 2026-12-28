@@ -1,7 +1,7 @@
 // Uji antarmuka tanpa unggahan. Jalankan setelah Streamlit aktif.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const url = process.env.LAB_URL || 'http://127.0.0.1:8501';
+const url = process.env.LAB_URL || 'http://127.0.0.1:8590';
 (async () => {
   for (const lite of [false,true]) {
     const browser = await chromium.launch({args:[lite?'--disable-webgl':'--enable-unsafe-swiftshader']});
@@ -12,19 +12,19 @@ const url = process.env.LAB_URL || 'http://127.0.0.1:8501';
       await p.goto(url);
       const frame = p.frameLocator('iframe[title*="brick_lab"]').first();
       const q = x=>frame.locator(x).first();
-      await q('#entry:not([inert])').waitFor({timeout:60000});
+      await q('#room:not([hidden])').waitFor({timeout:60000});
       assert.equal(await q('#entry h1').textContent(),'DERMA LENS');
       assert.equal(await frame.locator('.stopTile').count(),4);
-      assert.equal(await frame.locator('#room canvas').count(),0);
+      await q('#backToDeck').click();
       await q('[data-dest=research]').click();
       await q('[data-close]').click();
       await q('[data-dest=team]').tap();
       await q('.teamTake').waitFor();
       await q('.insignia').click();
       await q('[data-dest=lab]').click();
-      await q('#spots button').waitFor({timeout:60000});
-      assert.equal(await q('#room').locator('canvas').count(),lite?0:1);
-      await q('#spots button').tap();
+      await q('[data-st="0"]').waitFor({timeout:60000});
+      assert.equal(await q('#room').locator('#bunker').count(),lite?0:1);
+      await q('[data-st="0"]').tap();
       await q('[data-act="mode-single"]').waitFor();
       for (const [n,title] of [[1,'Unggah citra'],[2,'Hasil model'],[3,'Analisis XAI'],[4,'Laporan']]) {
         await p.keyboard.press(String(n));
@@ -51,32 +51,27 @@ const url = process.env.LAB_URL || 'http://127.0.0.1:8501';
         }
         choose('page','readiness');
         const report=root.querySelector('.ar-body').innerText;
-        choose('page','qa');
-        const questions=root.querySelectorAll('details button[data-page]').length;
-        return {pages:keys.length,problems,report,questions};
+        choose('page','uap');
+        const sections=root.querySelectorAll('.ar-body section').length;
+        const summary=root.querySelector('.ar-body').textContent;
+        return {pages:keys.length,problems,report,sections,summary};
       });
       assert.equal(inspect.pages,33);
-      assert.equal(inspect.questions,10);
+      assert.equal(inspect.sections,7);
+      for(const term of ['27.153','26.412','3.961','Kaggle','Rasio'.toLowerCase(),'82,68','80,33','LIME','GitHub'])assert(inspect.summary.includes(term),term);
       assert.deepEqual(inspect.problems,[]);
       assert(inspect.report.includes('1.964') && inspect.report.includes('400'));
-      console.log('Arsip dan latihan lulus',inspect.pages,inspect.questions);
+      console.log('Arsip dan rubrik lulus',inspect.pages,inspect.sections);
       await q('[data-close]').click();
       await q('#tour').click();
       await q('[data-act="stoptour"]').click();
       await q('#home').click();
       if (!lite) {
         await q('#guard').click();
-        await q('#switch').waitFor();
-        await q('#inspectHunter').click();
-        await frame.locator('#unit').filter({hasText:'PEMBURU'}).waitFor();
-        await q('#changeGuard').click();
-        await frame.locator('#unit').filter({hasText:'PENJAGA R-07'}).waitFor();
-        await q('#changeGuard').click();
-        await q('#inspectHunter').click();
-        for (const label of ['SPORA','KRISTAL','BARA']) {
-          await q('#follow1').click();
-          await frame.locator('#unit').filter({hasText:label}).waitFor();
-        }
+        await frame.locator('#sector').filter({hasText:'Perimeter'}).waitFor();
+        await q('#follow1').click();
+        await q('[data-who="0"]').click();
+        await q('#onTask').waitFor();
         await q('#home').click();
       }
       for (const width of [1440,768,390,360]) {
@@ -89,9 +84,9 @@ const url = process.env.LAB_URL || 'http://127.0.0.1:8501';
         await q('[data-act="mode-single"]').waitFor();
         await q('#home').click();
         await p.waitForTimeout(350);
-        const box = await q('#spots button').boundingBox();
+        const box = await q('[data-st="0"]').boundingBox();
         assert(box.x>=0 && box.x+box.width<=width);
-        await q('#spots button').tap();
+        await q('[data-st="0"]').tap();
         await q('#stationTitle').waitFor();
         await q('#home').tap();
       }

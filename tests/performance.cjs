@@ -1,7 +1,7 @@
 // Ukur di komputer yang sama untuk dua versi. Tidak mengunggah gambar.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const url = process.env.LAB_URL || 'http://127.0.0.1:8501';
+const url = process.env.LAB_URL || 'http://127.0.0.1:8590';
 
 function instrument() {
   const gl = document.querySelector('canvas')?.getContext('webgl2');
@@ -50,11 +50,11 @@ function summarize() {
     }
     assert(frame,'Komponen Brick Lab tidak terdeteksi');
     if (await frame.locator('#entry').isVisible()) await frame.locator('[data-dest=lab]').click();
-    await frame.locator('#room canvas').waitFor({timeout:30000});
+    await frame.locator('#bunker').waitFor({timeout:30000});
     console.log(await frame.evaluate(instrument));
     await page.waitForTimeout(2200);
     const rows = {};
-    for(const [name,selector] of [['peta',null],['pemindai','#spots button'],['B07','#guard'],['arsip','#archiveTop']]) {
+    for(const [name,selector] of [['peta',null],['pemindai','[data-st="0"]'],['perimeter','#guard'],['arsip','#archiveTop']]) {
       bytes=0;
       if(selector) await frame.evaluate(s=>document.querySelector(s).click(),selector);
       await page.waitForTimeout(name==='arsip'?800:1500);
@@ -65,7 +65,7 @@ function summarize() {
     console.table(rows);
     assert.deepEqual(errors,[]);
     assert.equal(rows.arsip.frames,0);
-    for(const k of ['peta','pemindai','B07']) assert(rows[k].fps>0,k);
+    for(const k of ['peta','pemindai','perimeter']) assert(rows[k].fps>0,k);
   } finally {
     await browser.close();
   }

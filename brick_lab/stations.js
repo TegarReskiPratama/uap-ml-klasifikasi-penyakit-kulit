@@ -63,7 +63,7 @@ function results(i){
  const a=accepts(i);
  if(!a.length)return selection()+(i.status==='preview'?noImage():refusal(i));
  return `${selection()}${i.status==='partial'?'<p>Perbandingan tidak lengkap.</p>':''}
- <p class="muted">Skor softmax bersifat relatif di antara sepuluh kelas. Kelas kulit sehat tidak tersedia. Waktu diukur saat prediksi CPU.</p>
+ <p class="muted">Skor softmax bersifat relatif di antara sepuluh kelas. Kelas kulit sehat tidak tersedia. Waktu diukur pada saat prediksi.</p>
  ${Object.values(i.results).map(result).join('')}
  ${a.length===2?`<p>Kelas teratas ${i.results.CN.scores[0].class_id===i.results.RN.scores[0].class_id?'sama':'berbeda'}. Skor kedua model dihitung secara terpisah.</p>`:''}
  ${btn('go2','Jelaskan prediksi ›','primary wide')}${btn('compare','Bandingkan hasil riset','wide')}${domainDetails()}`
@@ -131,7 +131,7 @@ function reports(i){
 function display(reset=false){
  updateBar();if(active<0||!data)return;
  const top=panel.scrollTop;
- const busy={reset_results:'Menyiapkan pilihan model baru',prepare:'Mengunduh dan memeriksa bobot',analyze:'Memeriksa cakupan dan menghitung prediksi',xai:'Menghitung '+method+' di CPU',export:'Membuat laporan',acquire:'Membuka dialog foto',clear:'Menghapus sesi',delete:'Menghapus hasil'}[pending];
+ const busy={reset_results:'Menyiapkan pilihan model baru',prepare:'Mengunduh dan memeriksa bobot',analyze:'Memeriksa cakupan dan menghitung prediksi',xai:'Menghitung '+method+'',export:'Membuat laporan',acquire:'Membuka dialog foto',clear:'Menghapus sesi',delete:'Menghapus hasil'}[pending];
  const text=['Pilih sumber citra dan model. Tur tidak mengirim foto.','Bandingkan dua arsitektur pada foto yang sama atau tinjau hasil test di arsip.','Pilih target yang sama untuk menilai kontribusi visual.','Unduh laporan per foto atau ringkasan riset.'][active];
  panel.innerHTML=`<div class="panelTop"><small>LAB 06　/　STASIUN 0${active+1}</small>${btn('bigger',panel.classList.contains('big')?'Perkecil':'Perbesar','expand')}${btn('home','Tutup ×','close')}</div>
  <h1 tabindex="-1" id="stationTitle">${names[active]}</h1>

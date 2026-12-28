@@ -1,75 +1,66 @@
-# Laporan pengujian Brick Lab 06
+# Hasil pengujian versi satu lantai
 
-## Batas bukti
+Pengujian dilakukan di Windows melalui Streamlit pada 127.0.0.1 port 8590 dengan Python 3.12 dan Chromium. PyTorch 2.8.0 CPU menjalankan prediksi. WebGL menggunakan RTX 4060 Laptop melalui ANGLE D3D11. Angka di halaman ini mengukur fungsi aplikasi. Metrik penelitian tetap berasal dari run terkunci `01_da4ec591c01c`.
 
-Angka akurasi test dan ringkasan XAI di arsip berasal dari eksperimen terkunci. Notebook mencatat hasil PASS untuk reload 32 sampel per model dengan galat yang dilaporkan nol. Tabel berikut mencatat pengujian aplikasi baru secara terpisah. Tidak ada pelatihan ulang.
+## Model dan XAI
 
-| Pemeriksaan | Status | Hasil |
-|---|---|---|
-| Venv Python 3.12 CPU dan `python -m pip check` | LULUS | Windows, Streamlit 1.69.0, torch 2.8.0+cpu dan torchvision 0.23.0+cpu. Tidak ada dependensi rusak |
-| `python -m compileall -q app.py core tools tests` dan `python -m pytest -q` | LULUS | 33 tes, termasuk penggantian model, penolakan ID kedaluwarsa, AppTest dua kali render dan satu komponen |
-| `python tools/verify_project.py --require-models` | LULUS | Checksum agregat, berkas kedua model, 10 kelas, delapan konfigurasi, 123 epoch, 3.961 test, enam kombinasi XAI, 600 peta, NA dan interval |
-| `python tools/prepare_assets.py --source RUN --out data/public --verify-only` | LULUS | Folder penuh 111 sumber lolos, 7.562 berkas di luar daftar diabaikan, 0 ditolak. Arsip asli 81 anggota terverifikasi termasuk daftar berkas |
-| `python tools/extract_notebook.py --notebook NOTEBOOK --out BUKTI` | LULUS | 210 sel, 31 CSV, 26 PNG agregat, tanpa eksekusi sel |
-| `python -m streamlit run app.py --server.headless true` | LULUS | Server lokal aktif. Peta, stasiun, pembaca dan dialog berjalan |
-| Pemeriksaan ZIP | LULUS | Validasi nama dan CRC, ekstraksi folder bersih, verifikasi model, compile dan pytest. Distribusi lengkap menyertakan dua .pt lokal |
-| Instalasi dan startup Cloud | LULUS | Python 3.12, wheel Linux CPU. Verifikasi URL publik tanpa login, 3D, arsip 82,68% dan 80,33%, penyiapan dua bobot |
-| Analisis di Cloud | LULUS TERBATAS | Dalam sesi publik, gambar nonklinis berupa tangkapan layar lab ditolak untuk kedua model dengan “Maaf, gambar tidak diketahui.” kemudian sesi dikosongkan. Tidak ada foto pasien yang dikirim |
-| Kamera | LULUS TERBATAS | Izin ditolak di Chromium, dialog dapat ditutup dan sesi tetap kosong. Kamera virtual Chromium berhasil menghasilkan satu pratinjau dan sesi dapat dikosongkan. Perangkat kamera fisik belum diuji |
-| Uji klinis eksternal, kulit sehat, penyakit di luar label | BELUM DIUJI | Belum tersedia kohort independen dengan label acuan dan pemeriksaan overlap |
+Dua pengujian menggunakan satu foto dermoskopi anonim berizin yang sama. Metadata JPEG dihapus sebelum dikirim ke aplikasi lokal. Setiap checkpoint menghasilkan 10 skor dan status diterima. Ketiga metode menggunakan anggaran Standar, dengan kelas target yang sama di kedua model. Tabel berisi detik komputasi yang dilaporkan mesin XAI pada pengujian kedua. Waktu antarmuka mencakup kedua model, pengiriman dan interval pemeriksaan.
 
-## Pengujian inferensi baru
+| Metode | CN-O2 | RN-O2 | Waktu antarmuka | Konfigurasi |
+|---|---:|---:|---:|---|
+| Grad-CAM++ | 0,20 | 0,17 | 2,3 | Blok fitur terakhir CN dan blok terakhir layer4 RN |
+| SHAP | 21,28 | 18,00 | 41,6 | 500 evaluasi per model |
+| LIME | 41,20 | 38,56 | 80,8 | 1.000 sampel per model |
 
-Perintah reproduksi dari root menggunakan data privat berizin.
+- Enam hasil berstatus berhasil. Setiap peta dapat diunduh sebagai PNG. Ekspor PDF, JSON dan CSV selesai. Kanvas 3D tetap sama dan sesi dikosongkan. Tidak ada timeout pada dua percobaan lokal ini.
+- Mode batch menerima dua gambar antarmuka untuk menguji penolakan. Kamera memakai perangkat sintetis Chromium. Ketiga input memunculkan **Maaf, gambar tidak diketahui.** Pengujian ini tidak membuktikan semua gambar di luar distribusi akan tertolak.
+- Kedua bobot lokal dan integritas agregat terverifikasi. Pemeriksaan memuat 10 kelas, 8 konfigurasi, 3.961 citra uji, dan 600 peta dalam evaluasi penelitian. Hasil uji fungsional pada satu citra tidak digunakan untuk memperbarui akurasi.
+- Pengujian Python dengan pytest menghasilkan 33 lulus.
 
-```bash
-python tools/check_cpu.py --run ../01_da4ec591c01c --archive ../dataset.zip --full
+## Navigasi dan tampilan
+
+| Lingkup | Pemeriksaan |
+|---|---|
+| Denah | 21 tujuan memiliki rute dari titik awal. Uji mengambil sampel sepanjang tiap segmen dan memeriksa seluruh titik tugas NPC. Pusat 134 penghalang menolak posisi pemain. |
+| Kendali | Tombol WASD, Shift, Spasi, E, M, C, Esc, jeda, tur, pilihan kamera dan minimap diuji. Pemain berhenti di depan tabung. Skenario pintu dan stasiun dimulai dari titik dekat alat yang ditetapkan oleh skrip, lalu dijalankan dengan keyboard. |
+| Personel | 28 NPC terjadwal di luar profesor utama dan empat petugas pagar. Pada pengamatan sekitar lima detik, 27 NPC berpindah posisi atau berganti tugas. Teramati kegiatan menyapu, mengepel, mengelap meja dan komputer serta mengangkut sampah. |
+| Perimeter | Empat petugas melepaskan tembakan. Zombi paling dekat berada pada z 12,35 dan garis pagar pada z 10,22. Tidak ada zombi di ruang sampel. |
+| Arsip | 33 halaman diperiksa pada WebGL dan mode ringan. Ketujuh bagian ringkasan UAP termuat. Nilai dan istilah kunci diperiksa. |
+| Responsivitas | Uji pintasan dan navigasi pada lebar 360, 390, 768, dan 1.440 piksel. Emulasi layar sentuh 390 × 844 mencakup gerak lompat dan pemeriksaan ulang jarak tombol. |
+| Streamlit | Nomor versi sesi dan elemen kanvas tidak berubah selama perpindahan pemain. Gerakan, kamera, NPC dan peta berlangsung di browser. |
+
+[Tampilan utama](gambar/LabTerpadu.png) · [Pemain](gambar/MainLeon.png) · [Denah](gambar/Denah.png) · [Perimeter](gambar/Perimeter.png) · [Arsip](gambar/RubrikUAP.png) · [Ponsel](gambar/MobileGame.png)
+
+## Profil render
+
+Preset High, 1920 × 1200 piksel. Sampel sekitar lima detik per adegan setelah transisi. P95 menyatakan persentil ke-95 waktu antar-frame.
+
+| Adegan | FPS rata-rata | P95 | Kesalahan WebGL |
+|---|---:|---:|---:|
+| Peta | 60,0 | 18,0 ms | 0 |
+| Pemindai | 60,0 | 18,0 ms | 0 |
+| B-07 | 60,0 | 18,0 ms | 0 |
+
+Render pertama tercatat sekitar 1,2 detik setelah inisialisasi adegan. Ketika arsip aktif, kanvas tidak menggambar frame baru selama periode ukur. Hasil ini berlaku pada perangkat dan durasi tersebut.
+
+## Mengulang pemeriksaan
+
+Ikuti [petunjuk lokal](../README.md). Untuk pengujian browser tambahan pasang Node.js, Playwright dan Chromium. Jalankan perintah dari direktori proyek. Salinan ZIP berisi bobot. Untuk salinan Git, siapkan kedua model terlebih dahulu melalui stasiun pertama.
+
+```powershell
+.\.venv\Scripts\python.exe tools\verify_project.py --require-models
+.\.venv\Scripts\python.exe -m pytest -q
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+$env:LAB_URL = "http://127.0.0.1:8590"
+node tests/browser.cjs
+node tests/interactive.cjs
+node tests/media.cjs
+node tests/profile.cjs
 ```
 
-Tiap arsitektur dibandingkan dengan 32 contoh untuk praproses dan 32 probabilitas test yang tersimpan. Galat praproses nol, kecocokan Top-1 32/32 per model. Galat absolut maksimum probabilitas CN 2,6822 × 10⁻⁶ dan RN 3,3975 × 10⁻⁶. Rerata satu foto pada pengukuran ini 140,03 ms dan 153,18 ms. Waktu tersebut dipengaruhi beban laptop dan berbeda dari inferensi GPU batch 32 di arsip.
+Untuk uji XAI lokal, isi variabel lingkungan `BRICKLAB_TEST_JPEG` dengan jalur absolut ke satu JPEG dermoskopi anonim yang berizin, lalu jalankan `node tests/xai.cjs`. Skrip membuka dialog persetujuan lokal dan menyetujui pemrosesan foto tersebut. Foto dan keluaran individu tidak dibundel di Git atau ZIP.
 
-Untuk satu citra penelitian, target acuan sama dan seed 42, 12 dari 12 pemanggilan XAI menghasilkan peta valid. Galat skor target vs prediksi CPU nol. Koefisien Spearman peta Standar terhadap peta arsip terendah 0,999999961. Ini pemeriksaan implementasi pada satu target.
+## Batas verifikasi
 
-| Model | Metode | Cepat, detik | Standar, detik | Galat absolut maksimum peta Standar |
-|---|---|---:|---:|---:|
-| CN-O2 | Grad-CAM++ | 0,329 | 0,206 | 1,88 × 10⁻⁵ |
-| CN-O2 | LIME | 8,298 | 68,031 | 1,97 × 10⁻⁷ |
-| CN-O2 | SHAP | 25,236 | 30,288 | 2,88 × 10⁻¹⁰ |
-| RN-O2 | Grad-CAM++ | 0,175 | 0,153 | 9,92 × 10⁻⁵ |
-| RN-O2 | LIME | 2,711 | 52,854 | 1,95 × 10⁻⁷ |
-| RN-O2 | SHAP | 3,330 | 25,160 | 1,31 × 10⁻⁹ |
-
-Pengukuran lengkap untuk seluruh rangkaian XAI sekitar 217,27 detik dan 568,52 detik CPU. Puncak proses 1.784,41 MiB. Biaya pemanggilan pertama dapat besar. Gunakan Standar secara lokal jika sumber daya Cloud terbatas. Enam peta Cepat juga diuji melalui jalur sesi Python, termasuk laporan PDF tanpa media dan laporan dengan media atas pilihan eksplisit.
-
-## Interaksi, privasi dan perbaikan
-
-- Prototipe dibuka luring dan enam tangkapan layar digunakan untuk membandingkan peta, stasiun dan arena. Desain baru diuji di Chromium 1366 × 768, 1440 × 900, 768 × 1024, 390 × 800 dan 360 × 800. [Contoh ponsel](gambar/ponsel.png).
-- Saat pengembangan, akses anggaran sebelum ada peta menyebabkan fallback 2D. Pemeriksaan data kosong ditambahkan. Uji ulang WebGL menghasilkan satu canvas melalui rerun, tombol 1–4 dan Esc. Batas area gambar dan offset panel diperbaiki setelah inspeksi layar kecil.
-- Kamera profesor, Penjaga R-07, Spora, Kristal, Bara, kenaikan KO dan berhentinya penghitung di luar arena diperiksa. Tur dapat dihentikan. Animasi dijeda dengan preferensi gerak minimal. Denah tetap bekerja saat WebGL dinonaktifkan.
-- Uji awal menyertakan 32 halaman dan empat ukuran. Uji lanjutan mengecek 33 halaman termasuk Validasi aplikasi dan 10 tautan dari latihan ke sumber pembahasan, dengan WebGL aktif maupun nonaktif. Pemeriksaan Tinea membedakan F1 dan recall. Fidelity CN-O2 LIME 0,34487, 19 pasangan pada 30%, filter waktu Grad-CAM++ dan unduhan tabel telah diperiksa.
-- Uji browser lokal pada batch campuran menghasilkan dua foto diterima kedua model, satu sebagian, satu objek umum ditolak dan satu berkas rusak. Grad-CAM++, LIME dan SHAP mode Cepat untuk kedua model, penggantian target, PNG, PDF, JSON, CSV, penolakan tanpa skor dan hapus sesi diperiksa. Mengganti model menghapus skor dan peta aktif tanpa menghilangkan empat pratinjau dan satu pesan berkas rusak.
-- Tes Python mencakup format palsu, ukuran, berkas kosong, animasi, koreksi EXIF, izin, duplikat, isolasi sesi, hasil terlambat, bobot hilang, checksum salah, konfigurasi tidak cocok, jaringan gagal, peta konstan, rendering dan ekspor setelah penolakan. Uji artefak nyata dan pengujian kontrak dengan fixture dibedakan.
-- Keputusan OOD CPU cocok dengan CUDA pada 80/80 pemeriksaan subset. [Laporan kalibrasi](OOD.md) menjabarkan hasil lengkap objek umum dan penolakan salah citra validasi. Hasil ini tidak membuktikan deteksi semua kondisi di luar domain.
-
-Uji antarmuka opsional membutuhkan Node dan Playwright di lingkungan pengembangan. Setelah memasang Playwright dan Chromium, jalankan `node tests/browser.cjs` dengan server lokal di port 8501. Variabel `LAB_URL` mengganti alamat lokal. Pengujian ini tidak mengunggah foto. Pengujian kesetaraan XAI Standar di Cloud dan pengujian lintas perangkat fisik belum dilakukan.
-
-## Beranda DERMA LENS dan uji publik setelah optimasi
-
-- **LULUS** — Enam PNG tambahan, emblem, tiga font lokal, empat pintasan, beranda, kamera profesor, potret pemburu, Penjaga R-07, tiga varian zombi dan tampilan arena. Uji Playwright lokal dengan dan tanpa WebGL pada 1440, 768, 390 dan 360 piksel. Buka [beranda](gambar/beranda.png), [potret B-07](gambar/pemburu.png) dan [ponsel](gambar/ponsel.png).
-- **LULUS** — Di [aplikasi publik](https://dermalens-bricklab06.streamlit.app/) tanpa login, pembaca 390 piksel menampilkan 33 halaman tanpa luapan horizontal halaman dan 26 dari 26 grafik asli berhasil didekode. Dalam sesi desktop, potret pemburu dan peralihan ke R-07 memakai satu kanvas. Kamera fisik dan sentuhan pada ponsel fisik belum diuji.
-- **LULUS TERBATAS** — Unggah dan penolakan tangkapan layar lab untuk kedua model serta penghapusan sesi di Cloud. Satu percobaan awal sebelum beranda baru melewati waktu tunggu 75 detik. Percobaan ulang dan uji versi akhir berhasil. Penyebab waktu tunggu tidak terisolasi. Saat memulai analisis, aplikasi menampilkan persiapan CPU hingga pemrosesan berjalan. Uji foto riset serta pembuatan peta XAI dilakukan lokal.
-- **CATATAN HOSTING** — Sesi pengunjung tanpa login menerima HTTP 403 atau 404 pada permintaan metadata akun, event pembukaan dan analitik milik platform. Halaman, komponen, gambar, font dan analisis yang diuji tetap tersedia. Kode proyek tidak memanggil layanan tersebut.
-
-### Pengukuran peramban
-
-Uji URL publik menggunakan Chromium, ANGLE D3D11, GPU laptop RTX 4060, viewport 1366 × 768. Setelah kamera stabil, amati interval antargambar selama 4,4 detik per adegan. Tabel menggunakan laju panggilan WebGL, persentil ke-95 interval dalam milidetik dan jumlah panggilan gambar pada frame sampel terakhir. Angka bervariasi terhadap kamera, jumlah pecahan balok, perangkat dan beban sistem.
-
-| Adegan | FPS awal → akhir | P95 ms awal → akhir | Panggilan gambar awal → akhir |
-|---|---|---|---|
-| Peta | 19,7 → 60,0 | 147 → 18 | 274 → 114 |
-| Pemindai | 20,5 → 60,0 | 189 → 18 | 198 → 72 |
-| B-07 | 19,1 → 60,0 | 196 → 18 | 503 → 165 |
-
-Dua uji akhir menghasilkan angka yang sama untuk FPS dan P95. Saat pengembangan, pengukuran antara juga mencatat 35,1–35,7 FPS. Beban sistem berubah antarpercobaan. Hasil akhir tidak menjamin 60 FPS di perangkat lain. Ketika membuka pemindai dan arsip, lalu lintas WebSocket masuk pada pengamatan ini turun dari sekitar 680 kB per navigasi menjadi 0 byte. Pengukuran mengecualikan pemuatan awal dan tindakan yang memerlukan server. Selama 1,6 detik membuka arsip, penggambaran lab terhenti sepenuhnya.
-
-Untuk mengulang, siapkan Node.js, Playwright dan Chromium. Jalankan `node tests/performance.cjs` saat aplikasi aktif. Gunakan variabel lingkungan `LAB_URL` untuk URL publik. Uji ini tidak mengunggah data.
+Belum diuji pada kamera fisik, HP fisik, lingkungan Windows baru tanpa dependensi, inferensi CUDA, penggunaan ramai, dan Streamlit Cloud untuk versi ini. Pemeriksaan titik dan skenario gerak tidak mencakup seluruh kemungkinan tabrakan atau kontak tangan selama animasi. Belum ada pengujian klinis eksternal independen. Topik peserta lain, isian spreadsheet dan penilaian lisan belum diverifikasi. [Catatan pengujian V1](UJI_V1.md) disimpan terpisah.

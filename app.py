@@ -1,5 +1,6 @@
 """Titik masuk untuk satu komponen dua arah dan dialog media Streamlit."""
 import hashlib
+import os
 import json
 from pathlib import Path
 import re
@@ -130,8 +131,8 @@ if valid(event) and event["event_id"] not in ss.seen:
                     progress.progress(float(done/total), text=f"Pemrosesan  ·  {done} dari {total}")
             if op in ("analyze","xai"):
                 cmd["progress"] = update
-                progress.progress(0.0, text="Menyiapkan model di CPU…" if op == "analyze"
-                                  else "Menyiapkan peta XAI di CPU…")
+                progress.progress(0.0, text="Menyiapkan model…" if op == "analyze"
+                                  else "Menyiapkan peta XAI…")
             if op == "xai":
                 from core.explanations import BUDGETS
 
@@ -159,7 +160,7 @@ for item in state["items"]:
     item["xai"] = {a: entry for a, entry in item["xai"].items() if entry["status"] != "ok"}
 lab = declare_component("brick_lab", path=str(ROOT/"brick_lab"))
 with st.container(key="lab"):
-    lab(brand=BRAND, title=TITLE, notice=NOTICE, research=read_research(), health=health,
+    lab(brand=BRAND, local=os.getenv("BRICKLAB_LOCAL") == "1", title=TITLE, notice=NOTICE, research=read_research(), health=health,
         state=state, error=ss.error, version=ss.version, reply=ss.reply, station=ss.station,
         download=download, key="bridge", default=None)
 if dialog:

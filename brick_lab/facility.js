@@ -1,18 +1,5 @@
 "use strict";
 // Koordinat meter miniatur x, z. Gerbang pusat menghubungkan dua sayap.
-const rooms=[
- ['A','Lobi akses',-4.9,-9.7,'Kartu akses','Pintu utama'],
- ['B','Pengambilan sampel',-4.55,-3,'Dermatoskop','Unggah citra'],
- ['C','Pemrosesan citra',-4.9,-15,'Pemindai RGB','Tinjau input'],
- ['D','Pusat server',4.9,-9.7,'Rak server','Pilih model'],
- ['E','Analisis model',4.55,-3,'Komputer','Lihat hasil'],
- ['F','Explainable AI',-4.55,3,'Mikroskop','Buka XAI'],
- ['G','Isolasi fiksi',-4.9,-20.8,'Ruang isolasi','Lihat B-07'],
- ['H','Arsip penelitian',4.55,3,'Mesin tik','Buka laporan'],
- ['I','Kendali keamanan',4.9,-15,'Panel CCTV','Pengaturan'],
- ['J','Pemeliharaan',4.9,-20.8,'Generator','Daya cadangan'],
- ['K','Koridor bawah tanah',0,-12,'Pintu mekanis','Buka pintu']
-];
 function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,lab}){
  const steel=0x536675,ink=0x152230,silver=0xa5b0b2,ruby=0xe8382b,amber=0xffb539,ice=0xb9f6ff,green=0x45ffb0,coal=0x0a1018;
  const north=group(S),main=group(S),roof=group(S),parts=new Map(),signs=[],glassParts=[],picks=[],doors=[],fans=[],cams=[],pipes=[],lights=[],crew=[];
@@ -45,7 +32,7 @@ function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,la
   const q=new T.Mesh(box,proxyMat);q.position.set(x,y,z);q.scale.set(w,h,d);q.updateMatrixWorld();q.userData={id,label,action};picks.push(q)
  }
  const proxyMat=new T.MeshBasicMaterial({visible:false});
- const atlas=document.createElement('canvas');atlas.width=2048;atlas.height=1024;
+ const atlas=document.createElement('canvas');atlas.width=2048;atlas.height=2048;
  const pen=atlas.getContext('2d'),signGeo=new T.BufferGeometry(),points=[],uv=[],indices=[];
  const atlasTex=new T.CanvasTexture(atlas);atlasTex.colorSpace=T.SRGBColorSpace;
  function sign(x,y,z,w,h,text,c='#c4f9ff'){
@@ -54,8 +41,8 @@ function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,la
   pen.font='600 68px Condensed, sans-serif';pen.fillText(text,u+40,v+87,451);
   const a=n*4;
   points.push(x-w/2,y-h/2,z,x+w/2,y-h/2,z,x+w/2,y+h/2,z,x-w/2,y+h/2,z);
-  const s=(u+1)/2048,t=1-(v+127)/1024;
-  uv.push(s,t,s+.249,t,s+.249,t+.123,s,t+.123);indices.push(a,a+1,a+2,a,a+2,a+3);signs.push(text)
+  const s=(u+1)/2048,t=1-(v+127)/2048;
+  uv.push(s,t,s+.249,t,s+.249,t+.0615,s,t+.0615);indices.push(a,a+1,a+2,a,a+2,a+3);signs.push(text)
  }
  function fan(x,y,z,r){
   piece(x,y,z-.04,r*2.1,.13,r*2.1,coal,tube,false,Math.PI/2);
@@ -90,7 +77,7 @@ function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,la
   }
   piece(0,3.26,z,3.38,.512,.56,ink);
   sign(0,3.24,z+.299,2.43,.422,span,'#e5fafb');
-  doors.push({z,panels,travel:0,hold:false})
+  doors.push({x:0,span:1.44,side:false,z,panels,travel:0,hold:false})
  }
  // Dinding luar berlapis, talang kabel dan kolom pada modul 3,2 unit.
  for(let j=0;j<11;j++)for(let i=-5;i<=5;i++){
@@ -135,14 +122,8 @@ function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,la
   camera(-1.525,3.19,z);
   pipes.push(hose(north,0x17202b,.057,[-1.8,3.96,z],[0,3.38,z+.24],[1.8,3.96,z]))
  }
- for(let z=-22.8;z<6.2;z+=2.1)for(let i=-2;i<=2;i++){
-  root=roof;
-  piece(i*3.4,4.54,z,3.36,.17,2.07,0x263644);
-  if((Math.round(z)%2===0)&&i%2!==0)bar(3.4*i,4.44,z,1.84,.035,.34,ice)
- }
  root=north;
  door(-6.32,'06  /  LOBI');door(-17.94,'SEKTOR G • J');
- for(let j=0;j<4;j++)piece(0,.12+j*.21,-22.34-.33*j,2.7,.24+j*.42,.32,steel);
  piece(0,2.14,-23.58,3.19,2.94,.182,ink);
  sign(0,2.87,-23.48,2.42,.51,'↑   EXIT  /  06','#59fec0');block(0,-23.34,3.1,.32,4);
  function worktop(x,z,c){
@@ -230,12 +211,15 @@ function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,la
  batchFixedParts(bubbles,T);
  const alarm=group(north,-4.68,3.78,-21);
  simple(alarm,0,0,0,.58,.24,.119,ruby,box,true);
- const vessel=actor(true,1),scientist=actor(true,0);
- for(let [n,o] of [vessel,scientist].entries()){
-  north.add(o.root);o.root.position.set(-5.64+n*2.05,.47,-21.33);o.root.scale.setScalar(.92);o.hip.position.y=.9;
+ for(const x of [-5.64,-3.59])for(let j=0;j<3;j++){
+  piece(x,.77+j*.75,-21.33,1.12,.10,1.12,steel,tube);
+  for(let k=-1;k<=1;k++){
+   piece(x+k*.29,1.04+j*.75,-21.33,.18,.47,.18,k?ice:green,tube,true);
+   piece(x+k*.29,1.3+j*.75,-21.33,.19,.08,.19,ink,tube)
+  }
  }
- sign(-4.64,3.35,-20.26,3.065,.495,'ISOLASI  /  FIKSI','#ff9f76');
- handle(-4.62,1.65,-21.1,4,3.68,1.75,'G','Karantina fiksi','arena');
+ sign(-4.64,3.35,-20.26,3.55,.495,'B-07  /  SAMPEL','#ff9f76');
+ handle(-4.62,1.65,-21.1,4,3.68,1.75,'G','Penyimpanan sampel','research');
  // J · Ruang mesin
  fan(5.07,2.62,-23.13,.936);
  const generator=group(north,4.65,0,-21.69);
@@ -302,6 +286,29 @@ function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,la
  handle(4.66,1.25,3.5,2.28,1.8,1.28,'H','Lemari arsip','research');
  handle(0,1.612,-6.152,3.15,3.11,.736,'K','Pintu utama','gate');
  handle(-1.5,3.012,-10.38,.772,.88,.712,'K','Kamera CCTV','cctv');
+ handle(0,1.62,-17.94,2.84,3.11,.4,'K','Pintu B-07','inner');
+ const gateSet=kit(T),shutters=gateSet.batch(main,true);
+ for(const r of bays){
+  const x=12.22*Math.sign(r[2]),z=r[3],action='shutter'+doors.length;
+  handle(x,1.52,z,.24,3.04,2.37,r[0],'Akses '+r[1],action);
+  doors.push({x,z,span:1.19,side:true,hold:false,travel:0})
+ }
+ // Seluruh daun pintu samping menggunakan satu kumpulan instans.
+ function gates(){
+  for(const g of doors)if(g.side){
+   for(const side of [-1,1]){
+    const z=g.z+side*g.span*(.5+g.travel),x=g.x;
+    shutters.put(x,1.49,z,.148,2.98,1.17,0x465a6b);
+    shutters.put(x,1.83,z,.181,.55,.91,0x192736);
+    shutters.put(x,1.83,z,.184,.41,.78,0x325265);
+    shutters.put(x,1.43,z-side*.52,.186,2.81,.035,0x9af4ff,box,0,0,0,gateSet.lit);
+    for(let k=-2;k<3;k++)shutters.put(x,.67,z+k*.175,.185,.25,.1,k%2?amber:ink,box,.29)
+   }
+  }
+  shutters.flush()
+ }
+ gates();
+ addWings({T,main,piece,bar,pin,block,handle,sign,pane,worktop,crt,keys,chair,camera,lamp,fan,shade,lights,simple,box,tube,plate,bevel,peg});
  // Grafis atlas tanpa panggilan gambar per label.
  signGeo.setAttribute('position',new T.Float32BufferAttribute(points,3));signGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));signGeo.setIndex(indices);
  north.add(new T.Mesh(signGeo,new T.MeshBasicMaterial({map:atlasTex})));
@@ -314,113 +321,14 @@ function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,la
  }
  parts.clear();
 
- const spare=new T.Vector3();
- const people=[];
- function worker(id,kind,points,tint){
-  const person=actor(false,kind);
-  const p=person.root;p.scale.setScalar(.94);
-  if(id!=='medic'&&id!=='player')north.add(p);
-  if(tint)person.chest.traverse(n=>{if(n.isMesh&&!Array.isArray(n.material)&&n.material.vertexColors){
-   n.material=n.material.clone();n.material.color.setHex(tint)
-  }});
-  p.position.set(points[0][0],.017,points[0][1]);person.hip.position.y=.883;
-  const data={id,person,p,points,next:0,step:0,wait:1,decide:0,state:'idle',speed:0};
-  people.push(data);return data
- }
- const officer=worker('patroli',3,[[-2.97,-8.74,'radio'],[-.718,-8.94,'stop'],[-.708,-11.33,'look'],[-.74,-8.73,'inspect']],0x9fbacf);
- const mechanic=worker('teknisi',0,[[4.24,-8.64,'repair'],[6.38,-8.61,'inspect'],[5.49,-8.52,'radio']],0xed9b41);
- const helper=worker('mekanik',0,[[3.32,-20.21,'repair'],[5.47,-20.25,'inspect']],0xffaf54);
- const medic=worker('medic',0,[[-5.19,-.69,'inspect'],[-5.51,-.73,'tablet']],0x6bd6cf);
- const operator=worker('operator',0,[[4.69,-14.716,'type']],0x8baab8);
- const player=worker('player',4,[[0,3.53,'stand']],0xb4c9da);player.p.visible=false;
-
- const surfaces=doors.map(d=>({x:0,z:d.z,w:1.5,d:.17,h:3.35}));
- const occupied=(x,z,r,b)=>Math.abs(x-b.x)<b.w+r&&Math.abs(z-b.z)<b.d+r;
- function free(x,z,r=.39,eye=false){
-  if(x< -7.65+r||x>7.65-r||z< -22.6+r||z>6.7-r)return false;
-  for(let i=0;i<bounds.length;i++)if(occupied(x,z,r,bounds[i]))return false;
-  for(let i=0;i<doors.length;i++)if(doors[i].travel<.85&&occupied(x,z,r,surfaces[i]))return false;
-  if(!eye)for(let j=0;j<people.length-1;j++){
-   const b=people[j].p.position;if((x-b.x)**2+(z-b.z)**2<.94)return false
-  }
-  return true
- }
- function clip(a,p){
-  const d=p.distanceTo(a);if(d<.41)return;
-  const steps=Math.ceil(d/.12);
-  for(let i=1;i<=steps;i++){
-   spare.copy(a).lerp(p,i/steps);
-   if(spare.y>4.18)continue;
-   if(!free(spare.x,spare.z,.13,true)){
-    p.lerpVectors(a,p,Math.max(.036,(i-2)/steps));break
-   }
-  }
- }
- function move(dx,dz,yaw,dt){
-  const p=player.p.position,doc=labGuide.position,pace=Math.hypot(dx,dz);
-  const can=(x,z)=>free(x,z)&&(x-doc.x)**2+(z-doc.z)**2>.92;
-  const prevX=p.x,prevZ=p.z;
-  if(can(p.x+dx,p.z))p.x+=dx;
-  if(can(p.x,p.z+dz))p.z+=dz;
-  p.y=.019+Math.max(0,Math.min(.68,(-p.z-22.085)*.63));
-  player.p.rotation.y=yaw+Math.PI;
-  const dist=Math.hypot(prevX-p.x,prevZ-p.z);
-  player.step+=dist;player.speed=pace>0&&dist>0?Math.min(1,dist/Math.max(.001,dt)*.38):0;
- }
- let labGuide,aux=true,desk=true;
- function tick(t,dt,a,camera,mode,guide,watch){
-  labGuide=guide;
-  const walk=mode==='first'||mode==='third';
-  player.p.visible=mode==='third';
-  const playerPos=player.p.position;
-  const tier=visualOptions.state.tier;
-  north.visible=watch<1&&(a.z< -2||mode==='orbit'||mode==='iso'||walk||mode==='zone'||mode==='guard'||mode==='tech'||mode==='cctv'||mode==='infected');
-  main.visible=watch<1;
-  roof.visible=walk&&camera.position.y<4.16&&watch<0;
-  for(const l of lots)l.visible=tier>0;
-  for(let j=0;j<doors.length;j++){
-   const d=doors[j],near=walk&&Math.abs(playerPos.z-d.z)<2.27&&Math.abs(playerPos.x)<1.97;
-   d.travel+=((near||d.hold?1:0)-d.travel)*(dt?1-Math.exp(-dt*5.7):1);
-   d.panels[0].visible=d.panels[1].visible=j===0||north.visible;
-   d.panels[0].position.x=-.72-d.travel*1.44;d.panels[1].position.x=.72+d.travel*1.44
-  }
-  for(let i=0;i<people.length;i++){
-   const n=people[i],o=n.person,pt=n.p.position;
-   if(n!==player&&((n!==medic&&!north.visible)||pt.distanceToSquared(a)>280)){n.p.visible=false;continue}
-   if(n!==player)n.p.visible=true;
-   if(n===player&&!n.p.visible)continue;
-   const goal=n.points[n.next],dist=Math.hypot(pt.x-goal[0],pt.z-goal[1]);
-   const alpha=1-Math.exp(-dt*6);
-   if(n!==player){
-    n.wait-=dt;n.decide-=dt;
-    if(n.decide<=0){
-     n.decide=.15;
-     if(dist<.025&&n.wait<=0){n.next=(n.next+1)%n.points.length;n.wait=1.9+Math.random()*2.7}
-     n.state=dist<.025?goal[2]:'walk'
-    }
-    const stop=walk&&pt.distanceToSquared(playerPos)<1.38;
-    n.speed+=((dist>.02&&!stop?Math.min(1,dist*3):0)-n.speed)*alpha;
-    const inc=stop?0:Math.min(dist,n.speed*dt*1.31);
-    if(dist>.002&&inc){pt.x+=(goal[0]-pt.x)*inc/dist;pt.z+=(goal[1]-pt.z)*inc/dist;n.step+=inc}
-    if(dist>.025)n.wait=Math.max(n.wait,2.1);
-    const turn=dist>.092?Math.atan2(goal[0]-pt.x,goal[1]-pt.z):n===officer?0:Math.PI;
-    const angle=turn-n.p.rotation.y;n.p.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*alpha
-   }
-   const stride=Math.sin(n.step*5.37)*n.speed;
-   o.hip.position.y=n===operator?.734:.884+.024*stride*stride;
-   o.head.rotation.y=.22*Math.sin(t*1.27+i);
-   o.head.rotation.x=n.state==='inspect'||n.state==='repair'?.31:.075;
-   o.chest.rotation.x=.034+.027*Math.sin(t*1.67+i)+(n.state==='repair'?.14:0);
-   for(let k=0;k<2;k++){
-    const s=k?1:-1;
-    o.legs[k].thigh.rotation.x=n===operator?-1.46:-s*stride*.46;
-    const target=n.state==='walk'||n===player?s*stride*.42:n===officer&&k===0?-1.43:n===operator?-.918+.112*Math.sin(t*6+k*3):-.75+.18*Math.sin(t*3.17+k);
-    o.arms[k].upper.rotation.x+=(target-o.arms[k].upper.rotation.x)*alpha
-   }
-  }
+ const sim=shiftSystem(T,S,bounds,doors,picks);
+ let aux=true,desk=true;roof.visible=false;
+ function tick(t,dt,a,camera,mode,guide){
+  sim.tick(t,dt,mode,guide);gates();
+  for(const l of lots)l.visible=visualOptions.state.tier>0;
   carriageH.position.x=5.78+.257*Math.sin(2.4*t);
   if(!north.visible)return;
-  lid.rotation.x=helper.state==='repair'?1.24:.04;
+  lid.rotation.x=Math.sin(t*.77)>.25?1.24:.04;
   for(let i=0;i<fans.length;i++)fans[i].rotation.z=t*(i+2)*(aux?1:.31);
   for(let i=0;i<cams.length;i++)cams[i].rotation.y=.85*Math.sin(t*.48+i);
   for(let i=0;i<pipes.length;i++)pipes[i].position.y=.035*Math.sin(t*.77+i);
@@ -433,16 +341,8 @@ function buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,la
    const v=(t*.38+i*.23)%1,s=steam.children[i];s.scale.setScalar(.55+v);
    s.position.set(.31*Math.sin(t+i),v*1.63,.13);s.material.opacity=aux?.25*Math.sin(v*Math.PI):0
   }
-  const pace=t%9;
-  scientist.root.position.z=-21.33+Math.sin(Math.min(1,pace/4)*Math.PI)*.197;
-  scientist.head.rotation.y=.64*Math.sin(t*1.4);
-  vessel.head.rotation.z=.31*Math.cos(t*1.3);
-  for(const o of [scientist,vessel])for(let k=0;k<2;k++){
-   o.arms[k].upper.rotation.x=-1.146+Math.sin(t*.91+k+o.root.position.x)*.343;
-   o.legs[k].thigh.rotation.x=o===scientist&&pace<4?.149*Math.sin(t*3+k*3):0
-  }
  }
- return {tick,move,player,officer,mechanic,scientist,medic,clip,picks,doors,blockers:bounds,main,north,roof,
+ return {...sim,tick,picks,doors,blockers:bounds,main,north,
   setPower(){aux=!aux;return aux},setLamp(){desk=!desk;deskLamp.intensity=desk?3.2:0;return desk},
-  dispose(){proxyMat.dispose();if(!glassParts.length)glass.dispose()}}
+  dispose(){gateSet.dispose();sim.dispose();proxyMat.dispose();if(!glassParts.length)glass.dispose()}}
 }

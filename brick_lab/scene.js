@@ -1,10 +1,10 @@
 // Adaptasi langsung dari BrickLab-Guard.html milik pembuat proyek.
-// Seluruh geometri, karakter, rute dan arena asli dirender lokal.
+// Seluruh geometri, karakter, rute dan perimeter dirender lokal.
 function buildRoom(lab) {
 const { $, buttons, pts } = lab;
 let screens = {};
-const T=THREE,S=new T.Scene,C=new T.PerspectiveCamera(39,1,.1,90),R=new T.WebGLRenderer({antialias:innerWidth>=720, powerPreference:innerWidth>=720?'high-performance':'default'});
-$('room').prepend(R.domElement);S.background=new T.Color(0x050b10);S.fog=new T.FogExp2(0x07141c,.024);
+const T=THREE,S=new T.Scene,C=new T.PerspectiveCamera(39,1,.1,520),R=new T.WebGLRenderer({antialias:innerWidth>=720, powerPreference:innerWidth>=720?'high-performance':'default'});
+R.domElement.id='bunker';$('room').prepend(R.domElement);S.background=new T.Color(0x050b10);S.fog=new T.FogExp2(0x07141c,.024);
 const red=0xff3024,ice=0xb3f5ff,steel=0x53687a,ink=0x1c2633,light=0xb2bfc2,box=new T.BoxGeometry(),cyl=new T.CylinderGeometry(.5,.5,1,40),ball=new T.SphereGeometry(.5,12,8),batch={},mats={};
 function obj(x,y,z,w,h,d,col,lit=false,g=box,ry=0,rx=0,rz=0){
 const key = g.id + '/' + lit;
@@ -19,14 +19,14 @@ function lamp(x,y,z,c,p,d){let o=new T.PointLight(c,p,d,1.5);o.position.set(x,y,
 function tex(fn){let c=document.createElement('canvas');c.width=512;c.height=256;fn(c.getContext('2d'));let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 let glow=tex(a=>{a.scale(2,1);let g=a.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'#fff');g.addColorStop(.28,'#ffffff55');g.addColorStop(1,'#fff0');a.fillStyle=g;a.fillRect(0,0,256,256)});
 function halo(x,y,z,c,w,h,flat=false){let options={map:glow,color:c,transparent:true,opacity:.56,blending:T.AdditiveBlending,depthWrite:false};if(flat){let q=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial(options),x,y,z);q.rotation.x=-Math.PI/2;return q}let q=new T.Sprite(new T.SpriteMaterial(options));q.position.set(x,y,z);q.scale.set(w,h,1);S.add(q);return q}
-S.add(new T.HemisphereLight(0xd6efff,0x596478,1.07));let sun=new T.DirectionalLight(0xd6edff,1.62);sun.position.set(4,9,4);S.add(sun);
+S.add(new T.HemisphereLight(0xe4f6ff,0x67788a,1.35));let sun=new T.DirectionalLight(0xe1f3ff,1.87);sun.position.set(4,9,4);S.add(sun);
 obj(0,-.25,0,34,.35,32,ink);
-for(let i=-10;i<=10;i++)for(let j=-4;j<=7;j++)obj(i*1.5,-.055,j*1.5,1.475,.11,1.475,(i+j)%2?0x263340:0x2b3944);
+for(let i=-6;i<=6;i++)for(let j=-4;j<=4;j++)obj(i*1.5,-.055,j*1.5,1.475,.11,1.475,(i+j)%2?0x263340:0x2b3944);
 for(let s of [-1,1]){
 for(let i=-13;i<14;i++){obj(s*1.85,.01,i*.7,.055,.02,.52,light);obj(i*.7,.01,s*1.43,.51,.02,.055,steel)}
-for(let j=-5;j<=5;j++){obj(s*9,1.65,j*1.65,.4,3.3,1.6,steel);obj(s*8.7,1.5,j*1.65,.45,3.4,.15,ink);obj(s*8.45,1.6,j*1.65,.04,2,.075,j%3?ice:red,true)}
-for(let i=0;i<4;i++)obj(s*(7.6+i*.22),.18,0,.18,19,.18,i==1?0x992422:steel,false,cyl,0,Math.PI/2)
-for(let j=-4;j<=4;j++)obj(s*7.95,.29,j*2,.99,.15,.13,ink);
+for(let j=-4;j<=4;j++){if(!j)continue;obj(s*9,1.65,j*1.65,.4,3.3,1.6,steel);obj(s*8.7,1.5,j*1.65,.45,3.4,.15,ink);obj(s*8.45,1.6,j*1.65,.04,2,.075,j%3?ice:red,true)}
+for(let sign of [-1,1])for(let i=0;i<4;i++)obj(s*(7.6+i*.22),.18,sign*4.1,.18,6.4,.18,i==1?0x992422:steel,false,cyl,0,Math.PI/2)
+for(let j=-3;j<=3;j++)if(j)obj(s*7.95,.29,j*2,.99,.15,.13,ink);
 lamp(7*s,2,-5,red,22,6);lamp(6*s,2,4,0x68cfff,11,5)}
 for(let j=-6;j<=6;j++){if(Math.abs(j)<2)continue;let x=j*1.5;obj(x,1.7,-6.4,1.47,3.4,.38,steel);obj(x,1.8,-6.16,1.3,2.75,.15,ink);for(let k=0;k<8;k++)obj(x,.6+k*.29,-6.05,1.2,.05,.13,steel);obj(x,3.22,-6,1.17,.07,.12,j%3?ice:red,true);halo(x,3.2,-5.9,j%3?ice:red,2,.5)}
 for(let s of [-1,1])obj(s*1.957,1.69,-6.4,.622,3.39,.41,steel);
@@ -126,8 +126,8 @@ function suit(a){
  a.fillStyle='#0e191f';for(let i=0;i<4;i++)a.fillRect(33+i*117,177,94,61)
 }
 function actor(zombie,type=0){
- const hunter=type===3, scout=type===4, isDoc=!zombie&&type===0;
- let b=zombie,root=group(S),hip=group(root),chest=group(hip),head=group(chest,0,.765,0),legs=[],arms=[],c=scout?0xf6ca9f:hunter?0x192739:b?tones[type]:0xffca1c,j=scout?0x673827:hunter?0x183246:b?[0x456649,0x554786,0x9a3626][type]:0xf4f8ff,tr=scout?0x222128:b?0x342b34:0x203651;
+ const rpd=type===5,armored=rpd||type===3, isDoc=!zombie&&type===0;
+ let b=zombie,root=group(S),hip=group(root),chest=group(hip),head=group(chest,0,.765,0),legs=[],arms=[],c=rpd?0xf6c599:armored?0x192739:b?tones[type]:0xffca1c,j=rpd?0x103e75:armored?0x183246:b?[0x456649,0x554786,0x9a3626][type]:0xf4f8ff,tr=b?0x342b34:0x203651;
  function toy(p,col,x,y,z,g,map){let m=new T.MeshPhongMaterial({color:col,shininess:60,specular:0x515151,map:map||null}),q=new T.Mesh(g,m);q.position.set(x,y,z);p.add(q);return q}
  function brick(p,col,x,y,z,w,h,d,r){return toy(p,col,x,y,z,rounded(w,h,d,r))}
  function tube(p,col,x,y,z,r,h){return toy(p,col,x,y,z,new T.CylinderGeometry(r,r,h,32))}
@@ -135,15 +135,15 @@ function actor(zombie,type=0){
  brick(hip,tr,0,.007,0,.756,.145,.411);
  let torso=rounded(.79,.68,.421,.037),posi=torso.attributes.position;
  for(let i=0;i<posi.count;i++)posi.setX(i,posi.getX(i)*(1-(posi.getY(i)+.34)*.29));
- let body=toy(chest,j,0,.421,0,torso);body.material=Array(6).fill(body.material);body.material[4]=new T.MeshPhongMaterial({map:tex(a=>scout||isDoc?printUniform(a,scout):hunter?suit(a):labelTexture(a,b)),shininess:50});
+ let body=toy(chest,j,0,.421,0,torso);body.material=Array(6).fill(body.material);body.material[4]=new T.MeshPhongMaterial({map:tex(a=>isDoc?printUniform(a,false):armored?suit(a):labelTexture(a,b)),shininess:50});
  tube(chest,c,0,.78,0,.206,.11);
  let shape=[[0,.042],[.25,.042],[.31,.067],[.337,.11],[.337,.552],[.325,.585],[.29,.616],[.23,.62],[0,.62]];
  let skull=new T.LatheGeometry(shape.map(([x,y])=>new T.Vector2(x,y)),48);skull.rotateY(Math.PI);
  let uv=skull.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,Math.max(0,Math.min(1,(skull.attributes.position.getY(i)-.106)/.45)));
- toy(head,0xffffff,0,0,0,skull,tex(a=>scout||isDoc?printFace(a,scout):hunter?(a.fillStyle="#142536",a.fillRect(0,0,512,256)):b?mutant(a,type):faceArt(a,b)));
- if(!isDoc&&!scout)tube(head,c,0,.669,0,.165,.11);
- if(!isDoc&&!scout)tube(head,b?0x4d712b:0xc98d09,0,.725,0,.118,.004);
- let hc=scout?0x583b2a:b?0x30232a:0xd2d9dc;
+ toy(head,0xffffff,0,0,0,skull,tex(a=>isDoc?printFace(a,false):rpd?printFace(a,true):armored?(a.fillStyle="#142536",a.fillRect(0,0,512,256)):b?mutant(a,type):faceArt(a,b)));
+ if(!isDoc)tube(head,c,0,.669,0,.165,.11);
+ if(!isDoc)tube(head,b?0x4d712b:0xc98d09,0,.725,0,.118,.004);
+ let hc=rpd?0x987b51:b?0x30232a:0xd2d9dc;
  for(let s of [-1,1]){
   brick(head,hc,s*.32,.46,-.057,.112,.27,.34,.052);
   let h=brick(head,hc,s*.192,.6,-.03,.338,.157,.49,.068);h.rotation.z=-.19*s;
@@ -166,8 +166,21 @@ function actor(zombie,type=0){
  }
  brick(head,hc,0,.508,-.235,.558,.271,.245,.08);
  let muzzle;
- if(scout||isDoc){muzzle=dressFigure(T,{head,arms,legs,chest,brick,tube,toy,group},scout)}
- else if(hunter){
+ if(isDoc){muzzle=dressFigure(T,{head,arms,legs,chest,brick,tube,toy,group},false)}
+ else if(armored){
+  if(rpd){
+   brick(head,0x94714e,0,.606,-.05,.752,.279,.682,.131);
+   for(const s of [-1,1]){
+    brick(head,0x957748,s*.296,.451,-.062,.156,.328,.392,.058);
+    brick(arms[s>0?1:0].elbow,0xdde2df,0,-.135,0,.256,.21,.257,.047);
+    brick(chest,0x162330,s*.25,.51,.204,.111,.436,.102)
+   }
+   brick(head,0xb28b5d,.13,.568,.224,.544,.168,.326,.081).rotation.z=-.52;
+   brick(head,0xa17e55,-.217,.565,.199,.334,.159,.239,.072).rotation.z=.77;
+   brick(chest,0x111e28,0,.367,.221,.65,.41,.053);
+   for(let i=-2;i<=2;i++)brick(chest,0x20242a,i*.134,.18,.233,.114,.14,.087);
+  }else{
+
  brick(head,0x172839,0,.53,0,.833,.47,.795,.135);
  brick(head,0x0a1119,0,.342,.31,.744,.27,.276,.085);
  brick(head,0x45e3fa,0,.364,.449,.584,.118,.03);
@@ -178,9 +191,10 @@ function actor(zombie,type=0){
  }
  brick(chest,0x152334,0,.376,-.275,.673,.632,.267);
  for(let k=0;k<3;k++)brick(chest,0xf0741d,0,.21+k*.147,-.419,.382,.067,.028);
+ }
  let gun=group(chest,.271,.492,.731);
  brick(gun,0x121e28,0,0,0,.32,.315,1.074);
- brick(gun,0xff721d,0,.034,.092,.338,.135,.605);
+ brick(gun,rpd?0x425068:0xff721d,0,.034,.092,.338,.135,.605);
  brick(gun,0x335066,0,.211,-.1,.152,.122,.332);
  brick(gun,0x243847,0,-.196,.195,.163,.255,.222);
  brick(gun,0x50e6ff,0,0,.586,.22,.198,.127);
@@ -197,7 +211,7 @@ function actor(zombie,type=0){
  batchFixedParts(root,T);
  return {root,hip,chest,head,legs,arms,zombie,muzzle}
 }
-const staff=[actor(false),actor(true)];
+const staff=[actor(false)];
 function walk(o,time){
  const {root,hip,chest,head,legs,arms,zombie:b}=o;
  let v=b?.83:1.14,r=.416,L=2.36,total=2*L+2*Math.PI*r,u=(time*v+(b?total-2.02:.17))%total,ang=0,x=0,z=0;
@@ -253,6 +267,7 @@ for(let s of [-1,1]){
  for(let i=-5;i<=5;i++){
   for(let j=0;j<3;j++){
    let z=i*1.65+j*.44;
+   if(Math.abs(z)<1.06||Math.abs(z)>7.48)continue;
    obj(s*8.23,.56,z,.81,1.12,.427,j===0?0xa41522:0x2d414e);
    for(let k of [-1,1])stud(s*8.23+k*.194,1.12,z,j===0?0xc91a22:steel)
   }
@@ -323,153 +338,7 @@ for(const {g,lit,transforms,colors} of Object.values(batch)){
  instanced.matrixAutoUpdate=false;S.add(instanced)
 }
 batchFixedParts(dna,T);
-const wanderer=actor(true,0);const zone=group(S),sentinel=actor(false,3),scout=actor(false,4),foes=[staff[1],actor(true,1),actor(true,2)];
-let guard=scout,inPortrait=false;
-sentinel.root.visible=false;
-for(let unit of [sentinel,scout,...foes])zone.add(unit.root);
-function alternateGuard(){
- const old=guard;old.root.visible=false;
- guard=old===scout?sentinel:scout;
- guard.root.position.copy(old.root.position);guard.root.visible=true;
- invalidate()
-}
-let fixedArena=group(zone), props=fixedArena;
-function unitBox(x,y,z,w,h,d,c,lit=false){
- let q=new T.Mesh(box,lit?new T.MeshBasicMaterial({color:c}):new T.MeshPhongMaterial({color:c,shininess:36}));q.position.set(x,y,z);q.scale.set(w,h,d);props.add(q);return q
-}
-unitBox(0,-.11,10.7,18,.22,9.3,0x18242b);
-for(let k=0;k<3;k++){
- let z=8.25+k*2.2;
- unitBox(0,.016,z,13,.028,2.13,0x344651);
- for(let s of [-1,1])unitBox(0,.034,z+s*.96,12,.011,.035,0x99acac);
- for(let n=0;n<12;n++)unitBox(-5.7+n,.034,z,.42,.012,.046,0x57656b);
- unitBox(6.03,.4,z,.55,.84,2.08,ink);unitBox(5.72,.79,z,.08,.085,1.91,tones[k],true)
-}
-for(let s of [-1,1]){
- for(let k=0;k<7;k++){unitBox(s*(.43+k*.86),.083,14.04,.74,.074,.25,k%2?ink:0xffb42b);unitBox(s*(.43+k*.86),1.2,6.52,.836,2.48,.36,0x233242)}
- unitBox(s*3,2.35,6.78,5.89,.068,.05,red,true);unitBox(s*3,.28,6.73,5.89,.09,.05,ice,true);
- for(let i=0;i<5;i++)unitBox(s*(1.35+i*1.02),1.34,6.76,.12,2.03,.19,ink)
- for(let i=0;i<3;i++){unitBox(s*6.34,1.52,7.27+i*3,.35,3,.38,ink);unitBox(s*6.33,1.66,7.51+i*3,.13,2.13,.04,red,true)}
-}
-let sign=new T.Mesh(new T.PlaneGeometry(3.3,1.55),new T.MeshBasicMaterial({map:tex(a=>{a.fillStyle='#121c25';a.fillRect(0,0,512,256);a.fillStyle='#ff9242';a.font='bold 44px monospace';a.fillText('KARANTINA',132,82);a.fillStyle='white';a.font='bold 92px monospace';a.fillText('B - 07',88,191)})}));zone.add(sign);sign.position.set(0,1.42,6.86);
-for(let [x,z,col] of [[-4.9,11,0xff9458],[1,10,0x9edcff],[0,7,red],[0,14,0xb5dbff]]){let q=lamp(x,3.5,z,col,21,7);zone.add(q)}
-// Dinding sisi B-07 terlihat dari kamera potret. Semua panel masuk ke batch statis.
-for(let k=0;k<7;k++){
- const z=6.92+k*1.28;
- unitBox(-6.83,1.92,z,.38,3.91,1.265,0x202c36);
- unitBox(-6.58,1.96,z,.167,3.18,1.088,0x10181f);
- for(let j=0;j<12;j++)unitBox(-6.462,.57+j*.254,z,.089,.074,.995,0x313d44);
- unitBox(-6.38,3.55,z,.215,.197,1.18,ink);
- unitBox(-6.253,3.54,z,.034,.076,.993,k%3?ice:red,true);
- for(let y of [.31,3.22]){
-  unitBox(-6.39,y,z,.255,.214,1.18,0x39444c);
-  for(let n=-2;n<=2;n++)unitBox(-6.258,y,z+n*.206,.026,.157,.088,k%2?ink:0xffad39).rotation.x=-.51
- }
-}
-for(let i=0;i<4;i++){
- const z=7.26+i*1.98;
- unitBox(-6.24,1.73,z,.34,3.47,.237,ink);
- for(const s of [-1,1])unitBox(-6.02,1.67,z+s*.105,.122,2.84,.115,0x704839);
- for(const y of [.57,1.6,2.71])unitBox(-5.99,y,z,.222,.09,.466,steel);
- unitBox(-5.9,2.26,z,.21,.454,.403,0x14191f);
- unitBox(-5.76,2.26,z,.096,.28,.282,red,true);
- let light=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xff2315,transparent:true,opacity:.68,blending:T.AdditiveBlending,depthWrite:false}));
- light.position.set(-5.66,2.26,z);light.scale.set(1.95,1.95,1);zone.add(light);
-}
-for(let k=0;k<6;k++){
- const z=7.46+k*1.22;
- const h=k%3===2?.92:.59;
- unitBox(-5.72,h/2,z,.9,h,1.09,0x33404a);
- unitBox(-5.72,h,z,.93,.119,1.14,0x1e272e);
- for(let s of [-1,1]){
-  unitBox(-5.251,h*.6,z+s*.328,.035,h*.62,.127,0xac8758);
-  for(let j=-1;j<=1;j++){
-   const stud=unitBox(-5.72+j*.251,h+.082,z+s*.25,.164,.064,.164,steel);
-   stud.geometry=peg
-  }
- }
-}
-batchFixedParts(fixedArena,T);props=zone;
-const debris=foes.map((o,i)=>Array.from({length:13},(_,k)=>{
- let d=k===0?.42:.16+(k%3)*.046;
- let q=unitBox(0,0,0,d,d*.72,d*.85,[tones[i],ink,steel,tones[i]][k%4]);q.visible=false;
- let stud=new T.Mesh(peg,q.material);stud.position.y=.6;stud.scale.set(.54,.22,.54);q.add(stud);
- return q
-}));
-let ray=unitBox(0,0,0,.047,.047,1,0x74ffff,true),bolt=unitBox(0,0,0,.17,.17,.34,0xfff4ca,true);
-let flash=lamp(0,0,0,0xffbb57,0,3);zone.add(flash);
-const barrels=new T.Vector3(),dest=new T.Vector3(),impacts=[null,null,null];
-let hunt=0,hits=0,victim=0,mode='patrol',elapsed=0,tracked=0,aimYaw=1.57,shotTime=1,arenaTime=0;
-function setText(id,value){
- const el=$(id);if(el.textContent!==value)el.textContent=value
-}
-function arena(dt){
- zone.position.y=.13;zone.visible=watch===1||watch===2;
- wanderer.root.visible=!zone.visible;
- if(!zone.visible){
-  walk(wanderer,t);
-  let zp=wanderer.root.position;zp.z+=1.52;
-  zp.x+=T.MathUtils.clamp((doc.root.position.x+.5)*1.5,0,1)*(.12-zp.x*.85);
-  return
- }
- arenaTime+=dt;elapsed+=dt;shotTime+=dt;
- guard.root.visible=watch!==1||foes[tracked].root.position.x>2.4;let g=guard.root.position;
- if(!hunt){hunt=1;g.set(-3.76,.01,10.44)}
- let choice=Infinity,nearest=-1;
- for(let i=0;i<3;i++){
-  let f=foes[i],state=f.state??={x:[1.9,3.55,.86][i],wait:0},z=8.25+i*2.2;
-  if(state.wait>0){state.wait=Math.max(0,state.wait-dt);if(!state.wait)state.x=5.05}
-  const up=!state.wait;f.root.visible=up&&!inPortrait;
-  if(up){
-   let v=[.67,.84,.57][i];state.x=Math.max(-1.52,state.x-dt*v);
-   walk(f,arenaTime*v*1.36+i);
-   f.root.position.set(state.x,.046,z+Math.sin(arenaTime*2+i)*.072);f.root.rotation.y=-1.21+.12*Math.sin(arenaTime*2.3+i);
-   if(state.x<choice){choice=state.x;nearest=i}
-  }
-  for(let j=0;j<13;j++){
-   let q=debris[i][j],age=3.55-state.wait;q.visible=!inPortrait&&!up&&age<2.4;
-   if(q.visible){
-    let r=Math.min(1,age*1.6),a=j*2.4;
-    q.position.copy(impacts[i]);q.position.x+=r*(.37+Math.sin(a)*.82);q.position.z+=r*Math.cos(a)*.85;
-    q.position.y=.18+Math.max(0,1.01+(1.55+j%4*.75)*age-7*age*age)+.15*Math.abs(Math.sin(age*14))*Math.max(0,1-age);
-    q.rotation.set(r*Math.PI*(j%3),a+r,r*Math.PI*(j%4)*.5);q.scale.y=(j===0?.42:.16+(j%3)*.046)*.72*Math.min(1,(2.4-age)*3)
-   }
-  }
- }
- if(mode==='patrol'&&nearest!==-1)victim=nearest;if(mode==='patrol'&&nearest!==-1&&elapsed>.86){mode='aim';victim=nearest;elapsed=0}
- let target=foes[victim].root.position;
- let dz=(mode==='patrol'?10.45+2.15*Math.sin(arenaTime*1.74):target.z)-g.z;
- let speed=T.MathUtils.clamp(dz*3,-2.1,2.1);
- g.z+=speed*dt;g.x=-3.9+.38*Math.sin(arenaTime*1.37);
- const desired=Math.atan2(target.x-g.x,target.z-g.z);
- aimYaw+=(desired-aimYaw)*(1-Math.exp(-8*dt));guard.root.rotation.y=aimYaw-.067;
- const stride=Math.sin(arenaTime*10)*Math.min(1,Math.abs(speed)/1.35);
- for(let leg of guard.legs)leg.thigh.rotation.x=leg.s*stride*.38;
- guard.hip.position.y=.917+.025*stride*stride;
- guard.chest.rotation.x=.055-(shotTime<.19?.11*(1-shotTime/.19):0);
- guard.head.rotation.y=mode==='patrol'?.24*Math.sin(arenaTime*3):0;
- guard.arms[0].upper.rotation.x=-1.2;guard.arms[1].upper.rotation.x=-1.45;
- guard.arms[1].elbow.rotation.x=-.17;
- if(mode==='aim'&&elapsed>.94){
-  mode='fire';elapsed=0;shotTime=0;
-  guard.muzzle.getWorldPosition(barrels);barrels.y-=.13;dest.copy(target);dest.y=1.29
- }
- if(mode==='fire'&&elapsed>.23){
-  hits++;impacts[victim]=target.clone();foes[victim].state.wait=3.55;foes[victim].root.visible=false;
-  mode='patrol';elapsed=0
- }
- ray.visible=bolt.visible=shotTime<.235;
- if(ray.visible){
-  let progress=shotTime/.235,dist=dest.distanceTo(barrels);
-  bolt.position.lerpVectors(barrels,dest,progress);bolt.lookAt(dest);
-  ray.position.lerpVectors(barrels,dest,progress*.5);ray.scale.z=dist*progress;ray.lookAt(dest)
- }
- flash.position.copy(barrels);flash.intensity=shotTime<.19?4:0;
- setText('count',String(hits).padStart(2,'0'));
- setText('unit',watch===2?(guard===scout?'PEMBURU':'PENJAGA R-07'):'ZOMBI • '+variants[tracked].toUpperCase());
- setText('state',watch===2?({aim:'Membidik',fire:'Menembak',patrol:'Patroli'})[mode]+' / '+variants[victim]:foes[tracked].state.wait?'Muncul kembali…':'Varian fiktif');
-}
-
+const perimeter=watchFence({T,S,group,actor,box,lamp,halo});
 let active=-1,t=0,stop=false,px=0,py=0,compact=false,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 stop=reduce;
 const surface=studioPipeline(T,R,C,S);
@@ -655,15 +524,15 @@ let now=u;
  for(let i=1;i<4;i++)deviceState(i,active===i?tap:0);
 }
 function select(i,viewer=-1){
- deck.view('');inPortrait=false;watch=viewer;active=i;
+ deck.view(i<0&&viewer<0&&!lite?(innerWidth<720?'core':'wide'):'');watch=viewer;active=i;
  if(i>=0||route)navigate(i);
  invalidate()
 }
-function changeVariant(){tracked=(tracked+1)%3;invalidate()}
 function pointer(e){px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5}
 window.addEventListener('pointermove',pointer);
 const aim=new T.Vector3(),V=T.Vector3;
 const facility=buildFacility({T,S,group,actor,tex,rounded,lamp,contact,glow,box,peg,lab});
+facility.posts=perimeter.posts.map(g=>g.o.root.position);
 const deck=flightDeck(T,R,C,facility,invalidate);
 S.add(deck.outline);deck.outline.visible=false;
 surface.collect();surface.resize();
@@ -684,7 +553,7 @@ function positionLabels(){
    labels[i].style.transform='translate3d('+left.toFixed(2)+'px,'+top.toFixed(2)+'px,0) translate(-50%,-50%)'
  }
 }
-function draw(dt,init=false){if(!stop)t+=dt;arena(stop?0:inPortrait?dt*.44:dt);work(stop?0:dt);motes.position.y=Math.sin(t*.43)*.27;motes.position.x=.2*Math.cos(t*.34);dna.rotation.y=t*.88;beacon.intensity=15+10*Math.sin(t*2);
+function draw(dt,init=false){if(!stop)t+=dt;perimeter.tick(t,stop?0:dt);work(stop?0:dt);motes.position.y=Math.sin(t*.43)*.27;motes.position.x=.2*Math.cos(t*.34);dna.rotation.y=t*.88;beacon.intensity=15+10*Math.sin(t*2);
 let f=active<0,k=stop||init?1:1-Math.exp(-dt*5),[x,z]=f?[0,0]:pts[active],d=Math.max(1,(compact?1.05:1.49)/C.aspect),a=f?subject.set(0,.4,0):subject.set(x+(compact?0:1.7),compact?-1.6:1.25,z),p=f?eye.set(Math.sin(t*.33)*1.1+(stop?0:px*1.6),(compact?14.7:12.9)*d+(stop?0:py*.8),(compact?11.3:13.5)*d):eye.set(x+(x>0?-1:1),compact?7:4.9,z+(compact?9:5.8));
 focus+=((active>=0?1:0)-focus)*k;
 if(focus>.001){C.setViewOffset(innerWidth,innerHeight,compact?0:panelWidth*focus/2,compact?innerHeight*.255*focus:0,innerWidth,innerHeight)}else if(C.view?.enabled)C.clearViewOffset();
@@ -695,41 +564,30 @@ if(active>=0){
  a.set(pos.x,.94,pos.z).lerp(goal.set(4.21*sign,1.38,end-1.72),mix);
  p.copy(a).add(offset.set((.45+2.54*mix)*sign*scale,(8.3-6.18*mix)*scale,(4.55+.56*mix)*scale))
 }
-if(watch===2&&inPortrait){
- const g=guard.root.position,zoom=Math.max(1,.59/C.aspect),angle=.49+Math.sin(t*.44)*.17+(stop?0:px*.48);
- a.set(g.x,1.49,g.z);
- p.set(g.x+Math.cos(angle)*5.1*zoom,1.71+zoom*.26,g.z+Math.sin(angle)*5.1*zoom);
-}else if(watch===2){
- a.set(.16,1.06,10.68);let zoom=Math.max(1,1.52/C.aspect);
- p.set(-.86,1.06+5.71*zoom,10.44+9.94*zoom)
-}else if(watch===1){
- let v=foes[tracked].root.position;a.set(v.x,1.23,v.z);let zoom=Math.max(1,.68/C.aspect);
- p.set(v.x-5.7*zoom,2.65,v.z+1.11*zoom)
-}else if(watch===0){
+if(watch===0){
  let target=staff[watch].root.position;
  a.set(target.x,1.22,target.z);p.set(target.x+(watch?1:-1)*.44,2.35,target.z+(compact?6.05:5.65));k=stop?1:1-Math.exp(-dt*3.7);
 }
-facility.tick(t,stop?0:dt,a,C,deck.mode,doc.root,watch);
 deck.update(a,p,t,stop?0:dt,stop||init);
-const extraAngle=deck.mode==='zone'?19:deck.mode==='iso'?10:
- (deck.mode==='first'||deck.mode==='third'||deck.mode==='guard'||deck.mode==='infected'||deck.mode==='tech'||deck.mode==='cctv')?25:0;
+facility.tick(t,stop?0:dt,a,C,deck.mode,doc.root,watch);
+labConsole.tick?.(facility,deck,t);
+const extraAngle=deck.mode==='wide'?-9:deck.mode==='zone'?19:['iso','core','top','orbit','perimeter'].includes(deck.mode)?10:
+ (deck.mode==='follow'||deck.mode==='third'||deck.mode==='guard'||deck.mode==='person'||deck.mode==='tech'||deck.mode==='cctv')?25:0;
 const fovTarget=Math.min(89,cfg.fov+extraAngle);
 if(Math.abs(C.fov-fovTarget)>.01){
  C.fov+=(fovTarget-C.fov)*(stop||init?1:1-Math.exp(-dt*6));
  C.updateProjectionMatrix()
 }
-if(deck.mode)k=stop||init?1:1-Math.exp(-dt*(deck.mode==='first'?16:6));
-if(watch<0&&deck.mode!=='first'&&deck.mode!=='third'&&a.z< -6){
- facility.north.visible=true
-}
-S.fog.density=(compact?.014:.023)*Math.min(1,19/C.position.length());
+if(deck.mode)k=stop||init?1:1-Math.exp(-dt*(deck.mode==='follow'?16:6));
+
+S.fog.density=(compact?.011:.017)*Math.min(1,17/C.position.length());
 aim.lerp(a,k);C.position.lerp(p,k);
 motionMatrix.lookAt(C.position,aim,C.up);motionQuaternion.setFromRotationMatrix(motionMatrix);
-C.quaternion.slerp(motionQuaternion,stop||init?1:1-Math.exp(-dt*(deck.mode==='first'?22:14)));
+C.quaternion.slerp(motionQuaternion,stop||init?1:1-Math.exp(-dt*(deck.mode==='follow'?22:14)));
 C.updateMatrixWorld();
 if(f&&watch<0&&!deck.mode)positionLabels();
 motes.geometry.setDrawRange(0,Math.round(4.6*cfg.density));
-surface.light(aim,watch>=1);surface.draw(aim)
+surface.cutaway(deck.mode==='third'||deck.mode==='follow'||deck.mode==='person'||deck.mode==='portrait',aim);surface.light(aim,aim.z>7.7);surface.draw(aim)
 }
 // Satu gambar per refresh. Hindari membuang setiap refresh kedua pada layar 60 Hz.
 function frame(now){
@@ -772,7 +630,6 @@ if(warm){
  cancelAnimationFrame(raf);raf=0;warming=true;
  warm.catch(()=>{}).finally(()=>{warming=false;ready()})
 }else ready();
-return {select,refresh,view:deck.view,key:deck.key,use:deck.use,clearKeys:deck.clearKeys,updateScreens,changeVariant,printReady,dispose,visibility,alternateGuard,
- portrait(v){inPortrait=v;invalidate()},
+return {select,refresh,view:deck.view,key:deck.key,use:deck.use,clearKeys:deck.clearKeys,updateScreens,printReady,dispose,visibility,facility,perimeter,deck,
  pause(v){stop=v;last=0;surface.reset();invalidate()}}
 }

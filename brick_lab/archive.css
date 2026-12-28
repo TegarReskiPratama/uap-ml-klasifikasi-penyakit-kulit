@@ -114,3 +114,26 @@
 .ar-note{padding-left:11px}
 .ar-chart{min-width:440px}
 }
+
+.docLookup{margin-bottom:22px}.docLookup>div,.ar .layerInfo>div{display:flex;gap:8px;flex-wrap:wrap}.docLookup input,.docLookup select{min-width:0;background:#102630;color:#e1f2f5;border:1px solid #395964;border-radius:6px;padding:10px 12px;font:14px 'Segoe UI',sans-serif}.docLookup input{flex:1 1 200px}.docLookup input::placeholder{color:#a7bec6}
+.docResults{padding-top:12px}.layerInfo{padding:14px;background:#102833;border-radius:8px}.layerInfo summary{cursor:pointer;color:#8bdfd7}.layerInfo output{display:block;margin-top:13px}.layerInfo>div{margin-top:14px}
+.ar .ar-group:before{content:"";display:inline-block;width:14px;height:10px;background:#80c6c6;clip-path:polygon(0 0,40% 0,54% 23%,100% 23%,100% 100%,0 100%);margin-right:9px;transform-origin:bottom;transition:transform .23s}
+.ar .ar-group[aria-expanded=true]:before{background:#ffad61;transform:skew(-14deg) scaleY(.84)}
+.ar .ar-legend{flex-wrap:wrap;align-items:center}.ar-legend button{min-height:35px}
+@keyframes docPage{from{transform:perspective(1200px) rotateY(-3deg) translateX(13px);opacity:.12}to{transform:none;opacity:1}}
+@keyframes docText{from{transform:translateY(11px);opacity:.07}to{opacity:1;transform:none}}
+@keyframes docPlot{from{clip-path:inset(0 99% 0 0)}to{clip-path:inset(0)}}
+@keyframes docBar{from{transform:scaleX(.025)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .ar-body.newPage:not(.quiet){animation:docPage .34s ease-out;transform-origin:left}
+ .newPage:not(.quiet) :is(h1,.ar-kicker,.revealed,.revealed tr,.revealed.ar-stats>*,.revealed.ar-flow>*,.ar-dots>div,.ar-legend>span){animation:docText .35s ease-out var(--beat,0ms) backwards}
+ .newPage:not(.quiet) .revealed :is(.ar-chart,.ar-figure img){animation:docPlot .83s ease-out}
+ .newPage:not(.quiet) .ar-axis b,#room .barline div{animation:docBar .56s ease-out;transform-origin:left}
+ #panel .image img+img{animation:docPlot .56s ease-out}
+}
+.ar-body.quiet *{animation:none!important;transition:none!important}
+
+.ar .uapLead{border:1px solid #376371;border-left:3px solid #64e2dc;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(110deg,#11323c,#091720);padding:16px 19px;margin:18px 0}
+.ar .uapLead b{font:22px Condensed,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#ecfcff}
+.ar .uapLead p{margin:4px 0 0;color:#c1d8e1;font-size:14px}
+.ar .uapLead button{background:#173c47;border:1px solid #63b7c2;color:#eff;cursor:pointer;padding:10px 14px}

@@ -16,7 +16,7 @@ Ada dua notebook dengan nama sama. Salinan dalam folder UAP berisi 162 sel, SHA-
 | Praproses, Guard, model dan pelatihan | 56, 60–84, 87–110, 126 | watermark, logs, kurva, peringkat validasi |
 | Evaluasi test | 124–146, 155–156 | evaluation dan intervensi |
 | XAI | 111–122, 160–186 | xai/9b273b951b78, pengukuran berpasangan |
-| Model dan pemeriksaan | 61, 188, 190–195, 200–208 | deployment, pemeriksaan CPU, tanya jawab |
+| Model dan pemeriksaan | 61, 188, 190–195, 200–208 | deployment, pemeriksaan CPU |
 
 ## Asal angka
 

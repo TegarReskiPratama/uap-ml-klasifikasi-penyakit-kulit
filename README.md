@@ -2,9 +2,9 @@
 
 **Klasifikasi Penyakit Kulit Menggunakan Arsitektur ConvNeXt-Tiny dan ResNet50 dengan Explainable Artificial Intelligence**
 
-[Demo Streamlit](https://dermalens-bricklab06.streamlit.app/) · [Repositori](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit) · [Bobot FP32](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/releases/tag/bobot-v1) · [Demo tiga menit dan rubrik](docs/PEMETAAN_UAP.md)
+[Demo Streamlit V1](https://dermalens-bricklab06.streamlit.app/) · [Kode versi ini](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/tree/local/bricklab-original) · [Bobot FP32](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/releases/tag/bobot-v1) · [Demo tiga menit dan rubrik](docs/PEMETAAN_UAP.md)
 
-![Derma Lens · Brick Lab 06](docs/gambar/beranda.png)
+![Derma Lens · Brick Lab 06](docs/gambar/LabTerpadu.png)
 
 Proyek UAP Praktikum Machine Learning, Informatika, Universitas Muhammadiyah Malang. Kemiripan tampilan antarkelas, distribusi data yang timpang dan watermark dapat memengaruhi klasifikasi citra kulit. Tujuannya membandingkan dua arsitektur pada pembagian yang sama, mengukur dampak pembatasan fitur dan menelaah alasan di balik skor model.
 
@@ -12,9 +12,26 @@ Proyek UAP Praktikum Machine Learning, Informatika, Universitas Muhammadiyah Mal
 
 ## Menjelajahi lab
 
-Di beranda, pilih **Masuk lab 3D** atau langsung buka salah satu dari empat stasiun. **Profesor** memperlihatkan personel dan **Karantina B-07** membuka potret pemburu. Pilih **Lihat arena** untuk mengikuti simulasi atau **Penjaga R-07** untuk berganti karakter. Logo DERMA LENS di kiri atas mengembalikan pengguna ke beranda.
 
-Di dalam lab, pilih alat, ketuk layar atau tekan **1–4**. **Esc** kembali ke peta. Tur tidak mengirim berkas. **Arsip riset** dan **Mode ringan** dapat dipakai tanpa bobot. Di ponsel gunakan **Menu**. Profesor, pemburu, penjaga R-07 dan tiga zombi adalah tokoh fiksi. Karantina B-07 terpisah dari analisis.
+Branch `local/bricklab-original` mengembangkan bunker asli dari `af093de` menjadi satu lantai dengan 21 zona. Tautan demo publik di atas masih memakai V1 dari `main`. Untuk mencoba versi ini, gunakan ZIP atau branch di atas.
+
+**Arsip riset → Proyek dan rubrik UAP** memuat tujuh bagian, dari syarat Image Data hingga dua tautan pengumpulan. Buka **Perbandingan** untuk melihat interval selisih, **Kinerja per kelas** untuk kesalahan per diagnosis, dan **Evaluasi XAI** untuk memahami batas pengukuran.
+
+### Kontrol
+
+| Kontrol | Fungsi |
+|---|---|
+| Main karakter atau WASD | Mainkan Leon. W maju, S mundur, A kiri, D kanan terhadap kamera |
+| Shift, Spasi, E | Berlari, melompat, memakai alat atau sakelar di dekat pemain |
+| M atau Denah | Beralih ke denah atas atau isometrik. Pilih nomor zona, lalu gunakan WASD untuk mengikuti jalur kuning di minimap |
+| C atau Kamera | Ganti kamera. Tersedia potret Leon, sudut isometrik asli, kamera bebas, CCTV dan tur sinematik |
+| Seret, roda tetikus | Putar dan zoom kamera. Seret dengan tombol kanan untuk menggeser kamera bebas |
+| 1–4, Esc | Buka stasiun, tutup tampilan aktif atau kembali ke peta |
+| Profesor, Aktivitas, Keamanan | Ikuti profesor, pilih petugas, lihat polisi R.P.D. dan penjaga menghadapi zombi di luar pagar |
+| Jeda, Grafis | Jeda animasi atau atur resolusi, efek, batas FPS dan layar penuh |
+| Menu, Mode ringan | Akses kendali dari layar sempit atau jalankan empat stasiun dalam 2D |
+
+Di layar sentuh, pilih **Menu → Main karakter** untuk tombol arah, aksi dan lompat. Klik logo Derma Lens untuk halaman pembuka. Tur lab di bilah atas mengunjungi empat stasiun. Tur sinematik di menu Kamera berkeliling 21 zona. Adegan perimeter sepenuhnya fiksi dan terpisah dari keluaran penelitian.
 
 | Stasiun | Fungsi |
 |---|---|
@@ -25,16 +42,22 @@ Di dalam lab, pilih alat, ketuk layar atau tekan **1–4**. **Esc** kembali ke p
 
 ## Instalasi
 
-Ekstrak ZIP sepenuhnya, buka folder yang berisi `app.py` di VS Code. Untuk salinan Git, gunakan `git clone https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit.git` lalu masuk ke folder repo. Gunakan Python 3.12 64-bit. Unduhan diperlukan saat instalasi. Tidak diperlukan Node.js atau GPU.
+Ekstrak ZIP sepenuhnya, buka folder yang berisi `app.py` di VS Code. Untuk salinan Git, gunakan `git clone --branch local/bricklab-original --single-branch https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit.git` lalu masuk ke folder repo. Gunakan Python 3.12 64-bit. Unduhan diperlukan saat instalasi. Tidak diperlukan Node.js atau GPU.
 
-### Windows PowerShell
+### Windows dan VS Code
+
+Buka folder hasil ekstraksi, lalu klik dua kali `run_local.bat`. Jika belum ada lingkungan Python, skrip akan menjalankan `setup_windows.ps1`. Tunggu instalasi selesai. Buka [127.0.0.1 pada port 8590](http://127.0.0.1:8590/) jika browser belum terbuka. Hentikan dengan Ctrl+C di terminal. Jika port sudah dipakai, atur `$env:BRICKLAB_PORT = '8591'` di terminal PowerShell lalu jalankan `.\run_local.bat`.
+
+Dependensi standar memakai PyTorch CPU. WebGL memanfaatkan GPU peramban. Untuk lingkungan PyTorch CUDA yang sudah kompatibel, pilih lokasi environment lewat `BRICKLAB_ENV` dan set `BRICKLAB_DEVICE=auto`. Instalasi biasa tidak memerlukan CUDA.
+
+### Windows PowerShell secara manual
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe tools\verify_project.py
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8590
 ```
 
 ### Linux x86-64
@@ -45,7 +68,7 @@ source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 python tools/verify_project.py
 python -m pytest -q
-python -m streamlit run app.py
+python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8590
 ```
 
 Untuk hanya menjalankan web gunakan `requirements.txt`. Pilih interpreter .venv di VS Code. Buka URL lokal yang dicetak Streamlit. Gunakan Ctrl+C untuk berhenti.
@@ -75,16 +98,16 @@ Setelah cocok, gunakan `--out data/public` dari root proyek untuk membangun ulan
 
 ## Temuan penelitian
 
-[Skin Diseases Image Dataset di Kaggle](https://www.kaggle.com/datasets/ismailpromus/skin-diseases-image-dataset/data) memuat 27.153 citra dalam sepuluh kelas. Setelah mengeluarkan 501 duplikat dan 240 konflik label, 26.412 citra dibagi berbasis grup menjadi 18.489 latih, 3.962 validasi dan 3.961 test. Augmentasi hanya untuk train, maksimal empat variasi per asli.
+[Skin Diseases Image Dataset di Kaggle](https://www.kaggle.com/datasets/ismailpromus/skin-diseases-image-dataset/data) memuat 27.153 citra dalam sepuluh kelas. Setelah mengeluarkan 501 duplikat dan 240 konflik label, 26.412 citra dibagi berbasis grup menjadi 18.489 latih, 3.962 validasi dan 3.961 test. Rasio augmentasi maksimal 1∶4 hanya untuk data latih. Gambar validasi dan uji tidak ditambah. Syarat minimal 5.000 gambar dan tiga kelas sudah terpenuhi sebelum augmentasi.
 
-Kedua backbone mulai dari transfer ImageNet. Tahap satu melatih kepala. Tahap kedua membuka blok akhir ConvNeXt-Tiny atau layer4 ResNet50. Ada jalur original dan Watermark Guard untuk tiap arsitektur. Dua checkpoint yang dipilih melalui macro-F1 validasi sama-sama original dengan partial fine-tuning.
+Kedua CNN menggunakan bobot pralatih ImageNet dan menerima RGB 224 × 224. ConvNeXt-Tiny memakai konvolusi depthwise. ResNet50 memakai koneksi residual. Loss berbobot kelas mengurangi dominasi kelas besar. Tahap satu melatih kepala. Tahap kedua membuka blok akhir ConvNeXt-Tiny atau layer4 ResNet50. Ada jalur original dan Watermark Guard untuk tiap arsitektur. Dua checkpoint yang dipilih melalui macro-F1 validasi sama-sama original dengan partial fine-tuning.
 
 | Model | Akurasi test | Macro-F1 | Top-3 | AUC OvR makro |
 |---|---:|---:|---:|---:|
 | CN-O2 · ConvNeXt-Tiny | **82,68%** | **0,76121** | 97,00% | 0,97886 |
 | RN-O2 · ResNet50 | 80,33% | 0,73168 | 96,24% | 0,97297 |
 
-CN-O2 unggul untuk F1 seluruh kelas pada run ini. Macro-F1 memberi bobot sama bagi kelas kecil dan besar. Selisih akurasi +2,348 poin persentase dengan IK 95% [1,072, 3,625] dari bootstrap grup berpasangan. RN-O2 tetap lebih sensitif untuk Tinea, recall 0,7184 dibanding 0,6980. Hasil ini belum diuji pada kohort klinis independen.
+CN-O2 unggul pada macro-F1 dan akurasi agregat pada run ini. Akurasi CN naik dari 75,94% menjadi 82,68% setelah fine-tuning. Akurasi RN naik dari 74,38% menjadi 80,33%. Jalur Guard tahap kedua mencatat macro-F1 0,72221 untuk CN dan 0,55121 untuk RN. Keduanya lebih rendah daripada jalur asli. Guard tetap ditampilkan sebagai eksperimen untuk menguji ketergantungan pada watermark. Macro-F1 memberi bobot sama bagi kelas kecil dan besar. Selisih akurasi +2,348 poin persentase dengan IK 95% [1,072, 3,625] dari bootstrap grup berpasangan. RN-O2 tetap lebih sensitif untuk Tinea, recall 0,7184 dibanding 0,6980. Hasil ini belum diuji pada kohort klinis independen.
 
 | Metode | Gain CN-O2 | Gain RN-O2 | Penafsiran pada 20 citra |
 |---|---:|---:|---|
@@ -96,9 +119,15 @@ Gain mengukur penurunan skor target dibanding kontrol acak seluas sama. Setiap p
 
 ![Perbandingan hasil test](docs/gambar/perbandingan.png)
 
+## Bukti pelaksanaan
+
+[Denah](docs/gambar/Denah.png) · [Leon](docs/gambar/PotretLeon.png) · [Perimeter](docs/gambar/Perimeter.png) · [Rubrik di aplikasi](docs/gambar/RubrikUAP.png) · [Laporan pengujian](docs/HASIL_UJI.md)
+
+Modul meminta tautan repositori dan demo di spreadsheet serta demonstrasi langsung. Kesesuaian topik dengan peserta lain dan penilaian lisan harus diperiksa saat pengumpulan. Gunakan tautan demo yang sesuai dengan versi yang akan dinilai.
+
 ## Deployment dan pemeliharaan
 
-Di [Streamlit Community Cloud](https://share.streamlit.io/) pilih **Create app → Deploy from repo**. Gunakan repo di atas, branch `main`, berkas `app.py`, **Advanced settings → Python 3.12**. Secrets boleh kosong. Simpan, deploy, periksa log lalu buka URL dari sesi privat. Uji Arsip riset dan kesiapan model. Rincian ada di [panduan deployment](docs/DEPLOY.md).
+Panduan berikut berlaku untuk rilis stabil. Branch pengembangan tidak mengganti demo. Di [Streamlit Community Cloud](https://share.streamlit.io/) pilih **Create app → Deploy from repo**. Gunakan repo di atas, branch `main`, berkas `app.py`, **Advanced settings → Python 3.12**. Secrets boleh kosong. Simpan, deploy, periksa log lalu buka URL dari sesi privat. Uji Arsip riset dan kesiapan model. Rincian ada di [panduan deployment](docs/DEPLOY.md).
 
 | Kendala | Tindakan |
 |---|---|

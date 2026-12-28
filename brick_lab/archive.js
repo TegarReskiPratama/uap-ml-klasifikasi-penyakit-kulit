@@ -12,11 +12,11 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
   const campus="UAP Praktikum Machine Learning · Informatika · Universitas Muhammadiyah Malang";
   const source="https://www.kaggle.com/datasets/ismailpromus/skin-diseases-image-dataset/data";
   const groups=[
-    ["Ikhtisar riset",{home:"Beranda",flow:"Alur penelitian",data:"Eksplorasi dataset",quality:"Kualitas dan pembagian data",dictionary:"Kamus 10 kelas"}],
+    ["Ikhtisar riset",{home:"Beranda",uap:"Proyek dan rubrik UAP",flow:"Alur penelitian",data:"Eksplorasi dataset",quality:"Kualitas dan pembagian data",dictionary:"Kamus 10 kelas"}],
     ["Pengembangan model",{architecture:"Arsitektur",guard:"Watermark Guard",config:"Konfigurasi",training:"Riwayat pelatihan",validation:"Validasi dan checkpoint"}],
     ["Evaluasi model",{compare:"Perbandingan",class:"Kinerja per kelas",cm:"Matriks konfusi",roc:"ROC dan kalibrasi",errors:"Analisis kesalahan",sensitivity:"Sensitivitas watermark",external:"Uji eksternal"}],
     ["Explainable AI",{explore:"Eksplorasi XAI",evaluation:"Evaluasi XAI",xai:"Perbandingan XAI",time:"Stabilitas dan waktu",mass:"Atribusi watermark",gallery:"Galeri keputusan"}],
-    ["Dokumentasi",{docs:"Temuan",limits:"Keterbatasan",references:"Metode dan referensi",assets:"Artefak riset",about:"Tentang penelitian",repro:"Reproduksibilitas",privacy:"Privasi dan panduan",readiness:"Validasi aplikasi",qa:"Tanya jawab UAP",presentation:"Presentasi UAP"}]
+    ["Dokumentasi",{docs:"Temuan",limits:"Keterbatasan",references:"Metode dan referensi",assets:"Artefak riset",about:"Tentang penelitian",repro:"Reproduksibilitas",privacy:"Privasi dan panduan",readiness:"Validasi aplikasi",presentation:"Presentasi UAP"}]
   ];
   const pages=Object.assign({},...groups.map(g=>g[1]));
   const s={page:pages[startPage]?startPage:'home', tag:'CN-O2',mode:'Pilihan validasi',metric:'macro_f1',cls:'8',split:'lolos',measure:'f1',norm:'Jumlah',curve:'macro_f1',arch:'CN-O2',method:'Semua',priority:'Fidelity',frac:'Semua',stage:'0',step:'0',kind:'geser',contrast:'Arsitektur',cond:'Semua',trueClass:'Semua'};
@@ -115,6 +115,7 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
   const home=()=>`<div class="ar-kicker">IMAGE DATA &nbsp;/&nbsp; ${r.version} &nbsp;/&nbsp; SEED ${r.seed}</div>
     <h2 class="ar-title">${title}</h2><p class="ar-source">${campus}</p>
     <p>Di antara sepuluh kelas citra kulit yang jumlahnya timpang, arsitektur mana yang paling konsisten? Bagian citra mana yang memengaruhi skor, dan seberapa andal penjelasannya?</p>
+    <div class="uapLead"><div><b>Proyek dan rubrik UAP</b><p>${f(all)} citra · ${r.classes.length} kelas · 2 arsitektur · 3 metode XAI</p></div>${link('uap','Buka ringkasan')}</div>
     ${actions('flow','data','presentation')}${section('Hasil dua checkpoint pilihan',pair()+conclusion()+actions('compare','class','xai'),groupNote)}
     ${section('Dari citra ke penjelasan',`<p>Bandingkan dua jaringan pralatih, pembukaan blok terakhir dan efek pembatasan fitur watermark. Tiga metode XAI diuji pada ${xn} citra dengan target yang sama. Heliks di laboratorium hanya dekorasi. Model menerima citra RGB.</p>${actions('architecture','training','guard','limits')}`)}`;
 
@@ -352,8 +353,8 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
   const assets=()=>section('Ketersediaan artefak',stats([r.figures.length,'PNG agregat'],[Object.keys(r.logs).length,'Log pelatihan'],[Object.keys(r.cm).length,'Matriks numerik'],[Object.keys(r.extra).length,'Set ROC'])+
     `<p>Data agregat dan manifest tersedia di data/public. Berkas per sampel, notebook dan bobot dikelola terpisah. Status model aktif tercantum di stasiun unggah.</p>`+
     table('pemeriksaan',['Pemeriksaan','Status','Keterangan'],r.checks.map(a=>[a.pemeriksaan,a.status,a.detail])),'Sel 206 · Pemeriksaan eksperimen asli')+
-    section('Verifikasi ekspor CPU asli',table('ekspor',['Tag','n','Top-1 sama','Galat maks','Toleransi','Status','MiB'],r.reload.map(a=>[a.tag,a.n,a.top1_equal?'Ya':'Tidak',a.max_abs,a.tolerance,a.status,a.size_MiB]))+actions('repro','qa'),'Sel 195 · Hasil verifikasi notebook, terpisah dari uji aplikasi');
-  const about=()=>section(title,`<p>${campus}</p><p>Tujuan penelitian ini adalah membandingkan dua arsitektur transfer learning pada citra kulit, menilai ketergantungan pada watermark, dan menguji keandalan tiga teknik penjelasan. Laboratorium balok dan tokoh karantina merupakan latar fiksi.</p><p>${caution}</p>`+actions('references','limits','privacy'));
+    section('Verifikasi ekspor CPU asli',table('ekspor',['Tag','n','Top-1 sama','Galat maks','Toleransi','Status','MiB'],r.reload.map(a=>[a.tag,a.n,a.top1_equal?'Ya':'Tidak',a.max_abs,a.tolerance,a.status,a.size_MiB]))+actions('repro','uap'),'Sel 195 · Hasil verifikasi notebook, terpisah dari uji aplikasi');
+  const about=()=>section(title,`<p>${campus}</p><p>Tujuan penelitian ini adalah membandingkan dua arsitektur transfer learning pada citra kulit, menilai ketergantungan pada watermark, dan menguji keandalan tiga teknik penjelasan. Laboratorium balok dan pengamanan perimeter merupakan latar fiksi.</p><p>${caution}</p>`+actions('references','limits','privacy'));
   const repro=()=>section('Protokol dan jejak sumber',`<p>Run penuh <code>${r.run}</code> · Protokol ${r.version} · Seed ${r.seed} · Sidik split ${r.split}…</p><p>Periksa manifest SHA-256 dan kontrak urutan kelas. Bangun ulang ringkasan dengan tools/prepare_assets.py dari sumber lokal. Gunakan --verify-only untuk pemeriksaan tanpa menulis. Uraian sumber dan pembulatan ada di docs/SUMBER_DATA.md.</p>
     <p>Angka model dan XAI berasal dari eksperimen asli. ROC per kelas, reliabilitas, ECE, log loss dan Brier dihitung terpisah dari probabilitas yang sudah terkunci. Hasil foto sesi tidak ikut dalam arsip.</p>`+actions('assets','validation','roc'));
   const privacy=()=>actions('readiness')+section('Analisis foto berizin',`<ol><li>Periksa kesiapan model dan pemeriksaan cakupan sebelum mengunggah. Gunakan foto tanpa identitas dan setujui pengiriman ke server.</li><li>Pilih satu foto, beberapa foto atau kamera. Bandingkan skor relatif kedua model hanya jika diterima. Skor tinggi belum menjamin foto termasuk domain penelitian.</li><li>Gunakan kelas target yang sama ketika membuka penjelasan. Unduh hanya data yang perlu disimpan, lalu hapus riwayat sesi. Salinan yang sudah diunduh berada dalam kendali pengguna.</li></ol><p>${caution}</p><button type="button" data-upload>Buka stasiun 01 →</button>`);
@@ -382,19 +383,57 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
         'Cakupan menunjukkan bagian foto internal yang memperoleh prediksi. Penyebut akurasi di sini hanya foto internal yang diterima.',
         'Uji ini belum mengukur penolakan kulit sehat atau penyakit lain. Penilaian klinis eksternal masih diperlukan.'),
       'Analisis tambahan untuk aplikasi · Bagian pelaporan terpisah dari kalibrasi filter · data/ood/ood_metrics.json')+
-      actions('external','compare','privacy','qa');
+      actions('external','compare','privacy','uap');
   }
-  const evidence=['architecture','compare','quality','training','guard','sensitivity','explore','evaluation','xai','assets'];
-  const qa=()=>`<p>Latihan berdasarkan sel 202. Buka satu pertanyaan untuk melihat jawaban dari run penuh.</p>`+r.qa.map(([q,a],i)=>`<details><summary>${esc(q)}</summary><p>${esc(a.replace(/(\d)\.(?=\d)/g,'$1,'))}</p>${actions(evidence[i]||'docs')}</details>`).join('')+actions('presentation','readiness','docs');
+  function uap(){
+    const repo='https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit';
+    const branch=repo+'/tree/local/bricklab-original';
+    const external=(url,label)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
+    const count=sum(r.classes,'arsip'),base=by(r.metrics,'CN-O1'),resbase=by(r.metrics,'RN-O1');
+    const gain=(m,b)=>signed(100*(m.accuracy-b.accuracy),2);
+    return `<div class="ar-kicker">UAP　/　IMAGE DATA　/　${esc(r.run)}</div>
+    <h2 class="ar-title">Dari dataset ke aplikasi</h2>
+    <p>Proyek ini membandingkan dua arsitektur pada kumpulan foto kulit yang sama. Tujuan kedua adalah menguji apakah bagian yang disorot model berubah saat ada watermark.</p>`+
+    stats([f(count),'Citra sumber'],[f(all),'Lolos audit'],[r.classes.length,'Kelas target'],[nTest,'Citra uji'])+
+    section('Pemilihan topik',`<p>Modul meminta minimal 5.000 gambar dan tiga kelas untuk jalur Image Data. Setelah kurasi, penelitian ini menggunakan <b>${f(all)} gambar dalam ${r.classes.length} kelas</b>. Jumlah tersebut sudah melewati batas sebelum augmentasi.</p>`+
+    table('uap-kelas',['Kelas','Sumber','Lolos','Latih','Validasi','Uji'],r.classes.map(c=>[c.kelas,c.arsip,c.lolos,c.train,c.validation,c.test]))+
+    actions('data','dictionary'),'Modul hlm. 4 · Sel 18 dan 26')+
+    section('Sumber, kurasi, dan augmentasi',`<p>Dataset berasal dari ${external(source,'Skin Diseases Image Dataset di Kaggle')}. Audit mengeluarkan ${f(r.audit.exact_duplicate)} duplikat identik dan ${f(r.audit.label_conflict)} gambar dengan konflik label. Citra yang berpotensi mirip dikelompokkan sebelum dibagi untuk mengurangi kebocoran data antarbagian.</p>
+    <p>${f(nt)} gambar digunakan untuk belajar, ${f(nv)} untuk memilih checkpoint, dan ${nTest} untuk evaluasi akhir. Karena tidak tersedia identitas pasien terverifikasi, pemisahan grup belum menjamin pemisahan pasien.</p>
+    <p>Modul membatasi rasio gambar asli terhadap variasi menjadi <b>1:4</b>. Hanya citra latih yang bergiliran melalui paling banyak empat variasi per asli. Rotasi hingga 12°, pembalikan, dan perubahan kecerahan serta kontras memberi variasi selama pelatihan. Variasi itu tidak dihitung sebagai sampel independen.</p>`+actions('quality','config'))+
+    section('Dua arsitektur deep learning',`<p>Kedua CNN memakai bobot awal ImageNet dan menerima citra RGB berukuran 224 × 224. ConvNeXt-Tiny mengolah pola spasial per kanal dengan konvolusi depthwise. ResNet50 meneruskan informasi lewat koneksi residual. Kepala klasifikasi masing-masing menghasilkan sepuluh skor.</p>
+    <p>Pada tahap pertama hanya kepala yang dilatih. Tahap kedua turut melatih blok akhir ConvNeXt-Tiny atau layer4 ResNet50. O menandai jalur asli dan G menandai eksperimen Watermark Guard. Angka 1 dan 2 menunjukkan tahap. Pemilihan untuk aplikasi memakai macro-F1 validasi.</p>`+
+    table('uap-model',['Checkpoint','Akurasi uji','Macro-F1','Akurasi berimbang'],r.metrics.map(m=>[m.tag,m.accuracy,m.macro_f1,m.balanced]),{digits:[null,'%',5,'%'],heat:[1,2]})+
+    `<p>Setelah blok akhir ikut dilatih, akurasi jalur asli berubah ${gain(cn,base)} poin persentase pada ConvNeXt-Tiny dan ${gain(rn,resbase)} pada ResNet50. Di antara dua pilihan validasi, CN-O2 unggul ${f((cn.accuracy-rn.accuracy)*100,2)} poin persentase dan ${f(cn.macro_f1-rn.macro_f1,5)} macro-F1 pada uji internal. Macro-F1 memberi bobot yang sama pada kelas besar dan kecil. RN-O2 masih memiliki recall lebih tinggi pada kelompok Tinea.</p>`+
+    actions('architecture','training','compare','class','cm'),groupNote)+
+    section('Pengembangan Web AI',`<p>Empat stasiun menghubungkan unggahan tunggal, batch dan kamera dengan prediksi, penjelasan visual, serta ekspor PDF, CSV dan JSON. Untuk membandingkan kedua model, pilih target kelas yang sama di stasiun XAI. Navigasi 3D dan animasi berlangsung di peramban. Mode ringan menyediakan jalur 2D.</p>
+    <p>Peningkatan model diuji melalui kurasi, pembobotan kelas dan fine-tuning parsial. Watermark Guard menguji ketergantungan fitur terhadap penanda. Kedua checkpoint Guard tahap kedua memperoleh macro-F1 lebih rendah dari pasangan asli. Aplikasi menggunakan CN-O2 dan RN-O2.</p>`+
+    table('uap-xai',['Model','Metode','Gain','Detik per peta'],r.xai.map(x=>[x.tag,x.method,x.gain,x.seconds]),{digits:[null,null,5,4],heat:[2]})+
+    `<p>Pada ${xn} citra, LIME memberi selisih penurunan skor terbesar terhadap penghapusan acak dengan luas sama. Grad-CAM++ paling cepat. SHAP menunjukkan arah kontribusi. Kesetiaan terhadap skor model tidak membuktikan ketepatan lokasi medis. Waktu di tabel berasal dari eksperimen notebook.</p>`+actions('guard','sensitivity','evaluation','xai','limits'),xnote)+
+    section('Deployment',`<p>Streamlit menjalankan Python dan PyTorch di server. Three.js menangani laboratorium di browser. ${external('https://dermalens-bricklab06.streamlit.app/','Demo publik V1')} menampilkan rilis stabil. Versi satu lantai yang diperluas tersedia untuk pengujian lokal di branch terpisah.</p>`+actions('readiness','privacy'))+
+    section('Dokumentasi dan repositori',`<p>${external(branch+'#readme','README proyek')} merangkum tujuan, instalasi, kontrol, arsitektur, tabel metrik, batas interpretasi dan tautan demo. Salinan Git memuat kode dan agregat. Bobot tersedia di GitHub Releases. Foto privat tetap di luar repositori.</p>`+actions('assets','repro','references'))+
+    section('Berkas pengumpulan',`<p>${external(repo,'Repositori GitHub')}　·　${external(branch,'Source versi ini')}　·　${external('https://dermalens-bricklab06.streamlit.app/','Demo V1')}</p><p>Modul meminta kedua tautan dicantumkan di lembar pengumpulan, kemudian aplikasi didemonstrasikan kepada asisten. Periksa kecocokan versi demo dengan versi yang akan dinilai.</p>`+
+    table('rubrik',['Komponen penilaian','Bobot','Bukti atau pemeriksaan'],[
+      ['Dataset dan masalah',10,'Topik, sampel dan kelas'],
+      ['Kesesuaian proyek',10,'Sumber, augmentasi, dua CNN'],
+      ['Program berjalan',10,'Uji alur input hingga laporan'],
+      ['Implementasi dan analisis model',10,'Tahap pelatihan dan validasi'],
+      ['Penjelasan hasil analisis',20,'Selisih metrik, kesalahan per kelas dan batas XAI'],
+      ['Deployment, fungsi dan kreativitas',10,'Demo web, interaksi laboratorium dan XAI'],
+      ['Dokumentasi dan GitHub',10,'README, kode, grafik dan demo'],
+      ['Penguasaan materi saat demonstrasi',20,'Dinilai langsung oleh asisten']
+    ]),'Modul hlm. 6–7 · Bobot maksimum 100 · Nilai ditentukan asisten')
+  }
+
   function presentation(){
     const stages=[['Masalah',home],['Dataset',distribution],['Metode',architecture],['Evaluasi',docs],['Demonstrasi',privacy],['Kesimpulan dan batas',()=>conclusion()+limits()]];
     const i=+s.stage;
     return `<div class="ar-flow">${stages.map(([label],j)=>`<button data-set="stage" data-value="${j}" aria-pressed="${j===i}">${j+1} · ${label}</button>`).join('')}</div>
       ${head(stages[i][0],`Tahap ${i+1} dari ${stages.length} · Presentasi tiga menit`)}
       ${stages[i][1]()}${i===3?original('perbandingan_model','Perbandingan model')+original('xai_berpasangan','Perbandingan XAI'):''}
-      <div class="ar-actions">${i>0?`<button data-set="stage" data-value="${i-1}">← Sebelumnya</button>`:''}${i<5?`<button data-set="stage" data-value="${i+1}">Lanjut →</button>`:link('qa')}</div>`;
+      <div class="ar-actions">${i>0?`<button data-set="stage" data-value="${i-1}">← Sebelumnya</button>`:''}${i<5?`<button data-set="stage" data-value="${i+1}">Lanjut →</button>`:link('uap')}</div>`;
   }
-  const views={home,flow,data:distribution,quality,dictionary,architecture,guard,config,training,validation,compare,class:perClass,cm:confusion,roc,errors,sensitivity,external,explore,evaluation,xai,time,mass,gallery,docs,limits,references,assets,about,repro,privacy,readiness,qa,presentation};
+  const views={home,flow,data:distribution,quality,dictionary,architecture,guard,config,training,validation,compare,class:perClass,cm:confusion,roc,errors,sensitivity,external,explore,evaluation,xai,time,mass,gallery,docs,limits,references,assets,about,repro,privacy,readiness,uap,presentation};
   function render(key,focus){
     const stage=s.page;
     if(key&&Object.hasOwn(views,key))s.page=key;
@@ -438,6 +477,7 @@ window.mountArchive = function mountArchive(container, research, onClose, startP
       }
     });
     const move=key||stage!==s.page;
+    readingRoom(container,groups,s.page,render,move);
     const target=focus&&!move?$(focus):$('h1');
     target?.focus({preventScroll:true});
     container.scrollTop=move?0:previous;

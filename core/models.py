@@ -138,16 +138,22 @@ def _loader():
     import streamlit as st
 
     @st.cache_resource(max_entries=2, show_spinner=False)
-    def load_cpu(arch, version):
+    def load_model(arch, version):
         from . import inference
 
         inference.torch.set_num_threads(min(4, inference.torch.get_num_threads()))
-        net, cfg = inference.load_bundle(ROOT / arch, device="cpu")
+        want_gpu = os.getenv("BRICKLAB_DEVICE", "cpu").lower() in {"auto", "cuda"}
+        device = "cuda" if want_gpu and inference.torch.cuda.is_available() else "cpu"
+        try:
+            net, cfg = inference.load_bundle(ROOT / arch, device=device)
+        except inference.torch.cuda.OutOfMemoryError:
+            inference.torch.cuda.empty_cache()
+            net, cfg = inference.load_bundle(ROOT / arch, device="cpu")
         if cfg != config(arch) or cfg["sha256"] != version[0]:
             raise PackageError("Konfigurasi berubah. Muat ulang aplikasi.")
         return net, cfg
 
-    return load_cpu
+    return load_model
 
 
 def bundle(arch: str):

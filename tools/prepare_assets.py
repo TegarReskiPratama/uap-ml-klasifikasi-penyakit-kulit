@@ -214,12 +214,6 @@ def aggregate(data):
     coverage = table(XAI+"coverage_by_class",60)
     require(sum(a["valid"] for a in coverage)==600 and len({(a["tag"],a["method"]) for a in xai})==6,
             "Cakupan XAI salah")
-    qa = []
-    for entry in data["latihan_uap.md"].decode("utf-8-sig").replace("\r","").split("\n\n"):
-        if ". **" in entry:
-            q, a = entry.split(". **",1)[1].split("**",1)
-            qa.append([q,a.strip().replace("**","")])
-    require(len(qa)==10, "Latihan tidak lengkap")
     return dict(run="01_da4ec591c01c", version="UAP-2.2-final-1", seed=42, split="6b1cffbe5870",
                 selected=SELECTED, classes=classes, metrics=metrics, validation=valid, logs=logs, cm=cm, extra=extra,
                 xai=xai, coverage=coverage, fractions=table(XAI+"fidelity_by_fraction",18),
@@ -228,7 +222,7 @@ def aggregate(data):
                 guard=table("evaluation/intervensi/efek_guard",12), interventions=table("evaluation/intervensi/ringkasan",24),
                 internal=obj("watermark/internal"), wm=table("watermark/coverage",2), prevalence=table("watermark/prevalence",30),
                 statuses=table("evaluation/akurasi_status",24), modalities=table("evaluation/modalitas",32),
-                params=table("metadata/model",4), reload=table("evaluation/reload_cpu",2), qa=qa,
+                params=table("metadata/model",4), reload=table("evaluation/reload_cpu",2),
                 audit=audit, overlap=table("splits/irisan",3), checks=table("metadata/pemeriksaan_akhir"),
                 figures=sorted(name for name in data if name.startswith("figures/")))
 

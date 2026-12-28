@@ -61,12 +61,29 @@ function studioPipeline(T,R,C,S){
  R.outputColorSpace=T.SRGBColorSpace;
  // Gunakan satu shader stabil untuk plastik berwarna. Hindari muat ulang saat ganti zona.
  const cache=new Map();
+ // Transparansi tersaring hanya pada geometri di antara kamera dan subjek.
+ const sight={value:new T.Vector4(0,0,0,0)};
+ function cutaway(on,q){
+  const p=v.copy(q).applyMatrix4(C.matrixWorldInverse);
+  sight.value.set(p.x,p.y,p.z,on?1:0)
+ }
+ function occlusion(shader){
+  shader.uniforms.sight=sight;
+  shader.fragmentShader='uniform vec4 sight;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+   '#include <clipping_planes_fragment>\n'+
+   'if (sight.w>.5 && vViewPosition.z < -sight.z-0.77){'+
+   'vec2 delta=vViewPosition.xy+sight.xy*(vViewPosition.z/max(.01,-sight.z));'+
+   'float rad=length(delta*vec2(1.12,.76));'+
+   'float dither=fract(dot(floor(gl_FragCoord.xy),vec2(.25,.5)));'+
+   'if(rad<.78+.68*dither)discard;}')
+ }
+
  function finish(m,g){
   if(m.isMeshPhongMaterial&&!m.transparent&&!m.map){
    const key=m.color.getHex()+'/'+m.vertexColors+'/'+!!g.attributes.uv;
    if(cache.has(key))return cache.get(key);
    const n=new T.MeshStandardMaterial({color:m.color,vertexColors:m.vertexColors,metalness:.025,roughness:.385,roughnessMap:g.attributes.uv?rough:null});
-   cache.set(key,n);pbr.push(n);return n
+   n.onBeforeCompile=occlusion;cache.set(key,n);pbr.push(n);return n
   }
   if(m.map)textures.add(m.map);
   if(m.isMeshStandardMaterial)pbr.push(m);
@@ -158,7 +175,7 @@ function studioPipeline(T,R,C,S){
   u.vel.value.set(v.x,v.z+v.y).multiplyScalar(o.blur?.006:0).clampLength(0,.004);
   R.setRenderTarget(rt);R.render(S,C);R.setRenderTarget(null);R.render(quad,cam)
  }
- return {collect,light,draw,resize,reset(){state.at=0},sample:visualOptions.auto,dispose(){
+ return {collect,cutaway,light,draw,resize,reset(){state.at=0},sample:visualOptions.auto,dispose(){
    mat?.dispose();quad?.children[0].geometry.dispose();rt?.dispose();rough.dispose();env.dispose()
  }}
 }

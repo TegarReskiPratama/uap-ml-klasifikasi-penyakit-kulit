@@ -1,5 +1,7 @@
 # Menjalankan di Streamlit Community Cloud
 
+Dokumen ini membahas rilis stabil dari main. Versi satu lantai di branch local/bricklab-original diuji lokal.
+
 [Demo](https://dermalens-bricklab06.streamlit.app/) · [Sumber](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit) · [Rilis](https://github.com/TegarReskiPratama/uap-ml-klasifikasi-penyakit-kulit/releases/tag/bobot-v1)
 
 1. Jalankan pemeriksaan di [README](../README.md) dari root proyek. Periksa perubahan Git dan pastikan tidak ada foto, file .env, secrets, bobot, notebook atau dataset mentah. Gunakan [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) untuk dua checkpoint yang memang diizinkan pemilik. File CN lebih besar daripada [batas 100 MiB untuk Git biasa](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github).
@@ -10,7 +12,7 @@
 
 ## Pilihan teknis
 
-Python 3.12, Streamlit 1.69.0 dan PyTorch 2.8.0 CPU serta TorchVision 0.23.0 CPU. Lihat [pasangan PyTorch](https://pytorch.org/get-started/previous-versions/). NumPy, SciPy, scikit-image, scikit-learn, LIME, SHAP, Pillow dan ReportLab mengikuti berkas requirements. Halaman grafik memakai SVG dan PNG lokal. OpenCV dan Plotly tidak dibutuhkan saat runtime. Pengujian pytest dan pypdf terpisah di requirements-dev. Dependensi CUDA dari pelatihan tidak dipasang di Cloud.
+Python 3.12, Streamlit 1.69.0 dan PyTorch 2.8.0 CPU serta TorchVision 0.23.0 CPU. Lihat [pasangan PyTorch](https://pytorch.org/get-started/previous-versions/). NumPy, SciPy, scikit-image, scikit-learn, LIME, SHAP, Pillow dan ReportLab mengikuti berkas requirements. Halaman grafik memakai SVG dan PNG lokal. OpenCV headless mendukung pemrosesan citra. Pengujian pytest dan pypdf terpisah di requirements-dev. Dependensi CUDA dari pelatihan tidak dipasang di Cloud.
 
 Kunci resource menggunakan versi terverifikasi dengan [cache_resource](https://docs.streamlit.io/develop/api-reference/caching-and-state/st.cache_resource). Simpan hanya model dalam cache resource. Agregat publik di-cache terpisah. Widget [file_uploader](https://docs.streamlit.io/develop/api-reference/widgets/st.file_uploader) dan [camera_input](https://docs.streamlit.io/develop/api-reference/widgets/st.camera_input) berjalan dalam dialog. Kamera memerlukan izin perangkat. Tidak ada pelatihan atau penyimpanan foto ke disk di aplikasi.
 

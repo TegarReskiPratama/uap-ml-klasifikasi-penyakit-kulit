@@ -162,10 +162,7 @@ body{font-family:Barlow,Arial,sans-serif;font-weight:500}
 }
 @media(prefers-reduced-motion:reduce){#entry *:not(#cinematic):not(.warningLamp):not(#dust i){animation:none!important;transition:none!important}}
 
-#actorTools{position:absolute;top:calc(var(--top) + 13px);right:3%;display:flex;gap:8px;z-index:1}
-#actorTools #changeGuard,#actorTools #inspectHunter{position:static;font:var(--display);font-size:15px;letter-spacing:.05em;text-transform:uppercase;border-radius:2px}
 #room .bar #guard.on{color:#090c0b}
-@media(max-width:719px){#actorTools #changeGuard,#actorTools #inspectHunter{padding:9px;font-size:13px}}
 #room .bar nav button#guard:not(.on):not(:hover){background:#1b1212;border-color:#b36050;color:#ff9584}
 #room .bar nav button#guard:is(:hover,.on){background:#9f251d;color:white;border-color:#fa7464}
 #lobby{overflow-x:clip}

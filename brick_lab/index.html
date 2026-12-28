@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="archive.css">
 <link rel="stylesheet" href="cinema.css">
 <link rel="stylesheet" href="explore.css">
+<link rel="stylesheet" href="expanded.css">
 </head><body>
 <main id="entry" inert>
  <div id="keyArt" aria-hidden="true">
@@ -24,7 +25,7 @@
     <button data-dest="team">Profesor</button>
    </nav>
    <div class="tools">
-    <button id="quarantine" data-dest="guard"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2 22 7.5V17L12 22 2 17V7.5Z"/><path d="M12 7V14M12 16v2" stroke-width="2.5"/></svg><span>Karantina </span>B-07</button>
+    <button id="quarantine" data-dest="guard"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2 22 7.5V17L12 22 2 17V7.5Z"/><path d="M12 7V14M12 16v2" stroke-width="2.5"/></svg><span>Sampel </span>B-07</button>
     <button id="motion" aria-label="Jeda animasi" title="Jeda animasi"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
    </div>
   </header>
@@ -59,28 +60,32 @@
   <button id="archiveTop">Arsip riset</button>
   <button id="menu" aria-expanded="false" aria-controls="controls">Menu</button>
   <nav id="controls" aria-label="Kendali lab">
-    <button id="tour">Tur lab</button><button id="follow0">Profesor</button><button id="guard">Pemburu</button>
-    <button id="follow1">Zombi</button><button id="pause">Ⅱ　Jeda</button><button id="light">Mode ringan</button>
+    <button id="tour">Tur lab</button><button id="play">Main karakter</button><button id="follow0">Profesor</button><button id="guard">Keamanan</button>
+    <button id="follow1">Aktivitas</button><button id="pause">Ⅱ　Jeda</button><button id="light">Mode ringan</button>
   </nav><button id="home">Peta lab</button>
 </header>
 <div id="mobileLegend"><small>BRICK LAB　 /　 06</small><strong>Pilih stasiun</strong></div><div id="mobileHint">Ketuk alat untuk membuka panel</div>
 <div id="spots" aria-label="Stasiun"></div>
 <button id="terminal" title="Buka arsip riset">▤　ARSIP RISET</button>
-<div id="actorTools" hidden><button id="changeGuard">Penjaga R-07</button><button id="inspectHunter">Potret 3D</button></div>
 <div id="cam" hidden></div>
 <aside id="panel" inert aria-label="Kendali stasiun"></aside>
-<div id="hud" hidden><div><b id="unit"></b><div id="state"></div></div><button id="switch">Ganti zombi</button>
-<span>KO　<b id="count">00</b></span></div>
 <footer class="bar"><span id="status">Mode riset</span><span id="hint">Citra kulit · Demonstrasi akademik</span>
 <span id="footnote">Pilih stasiun 01–04　 /　 Esc untuk kembali</span></footer>
 </div>
 <div id="archive" hidden></div>
 <script src="three.r160.min.js"></script>
+<script src="reading.js"></script>
 <script src="archive.js"></script>
 <script src="stations.js"></script>
 <script src="rendering.js"></script>
 <script src="figures.js"></script>
 <script src="graphics.js"></script>
+<script src="lead.js"></script>
+<script src="motion.js"></script>
+<script src="crew.js"></script>
+<script src="wings.js"></script>
+<script src="perimeter.js"></script>
+<script src="atlas.js"></script>
 <script src="facility.js"></script>
 <script src="camera.js"></script>
 <script src="scene.js"></script>

@@ -1,5 +1,5 @@
 // Motif dan cetakan karakter dibuat langsung untuk permukaan balok 3D.
-function printUniform(a,isHunter){
+function printUniform(a,isLeon){
  const dark='#171619';
  function path(fill,stroke,width,...points){
   a.beginPath();a.moveTo(...points[0]);for(const p of points.slice(1))a.lineTo(...p);
@@ -8,11 +8,11 @@ function printUniform(a,isHunter){
  }
  function rect(color,...r){a.fillStyle=color;a.fillRect(...r)}
  function dot(c,x,y,r){a.beginPath();a.arc(x,y,r,0,7);a.fillStyle=c;a.fill()}
- rect(isHunter?'#633728':'#e5e7e5',0,0,512,256);
- const shirt=isHunter?'#313234':'#235359';
+ rect(isLeon?'#633728':'#e5e7e5',0,0,512,256);
+ const shirt=isLeon?'#313234':'#235359';
  path(shirt,dark,8,[162,0],[350,0],[313,211],[190,211],[162,0]);
- path(isHunter?'#282729':'#ffcb27',dark,6,[214,-3],[259,55],[302,-3]);
- if(isHunter){
+ path(isLeon?'#282729':'#ffcb27',dark,6,[214,-3],[259,55],[302,-3]);
+ if(isLeon){
   rect('#181818',241,0,25,210);rect('#8b887f',251,0,5,210);
   for(let k=0;k<14;k++)rect('#c6c5bc',248+(k%2)*6,k*12,7,4)
  }else{
@@ -21,7 +21,7 @@ function printUniform(a,isHunter){
  }
  for(const side of [-1,1]){
   a.save();if(side===1){a.translate(512,0);a.scale(-1,1)}
-  if(isHunter){
+  if(isLeon){
    path('#452920',dark,5,[0,89],[108,74],[166,123],[171,208],[0,208]);
    path(null,'#251718',8,[32,198],[135,164],[118,156],[31,186]);
    path('#e6cc98',dark,6,[92,0],[169,0],[200,60],[182,202],[164,202],[167,57],[126,38],[63,40],[92,0]);
@@ -36,34 +36,34 @@ function printUniform(a,isHunter){
   }
   a.restore();
  }
- if(isHunter){
+ if(isLeon){
   rect('#211f21',0,209,512,47);rect('#393838',5,219,502,23);
   for(let j=0;j<7;j++)rect('#1b1617',j*80,210,13,46)
  }else rect('#1f2426',185,199,143,57);
  rect('#abaca5',212,210,87,32);rect(dark,222,216,67,19)
 }
-function printFace(a,hunter){
+function printFace(a,leon){
  const ink='#17120f';
  const disk=(x,y,w,h,c)=>{a.fillStyle=c;a.beginPath();a.ellipse(x,y,w,h,0,0,Math.PI*2);a.fill()};
  const stroke=(c,w,...coords)=>{
   a.strokeStyle=c;a.lineWidth=w;a.lineJoin=a.lineCap='round';a.beginPath();
   for(let i=0;i<coords.length;i+=2)a.lineTo(coords[i],coords[i+1]);a.stroke()
  };
- a.fillStyle=hunter?'#f6ca9f':'#ffca23';a.fillRect(0,0,512,256);
- if(!hunter)stroke(ink,7,158,105,206,113,309,113,355,105);
+ a.fillStyle=leon?'#f6ca9f':'#ffca23';a.fillRect(0,0,512,256);
+ if(!leon)stroke(ink,7,158,105,206,113,309,113,355,105);
  for(const s of [-1,1]){
   const x=256+s*34;
-  if(!hunter){disk(x,114,31,41,ink);disk(x,114,25,33,'#ffcc23')}
+  if(!leon){disk(x,114,31,41,ink);disk(x,114,25,33,'#ffcc23')}
   disk(x,114,12,18,ink);disk(x-4,108,4,6,'#fff');
-  stroke(hunter?'#50392a':ink,11,x-s*18,77,x+s*14,61,x+s*23,65);
-  stroke(hunter?'#b07557':'#bf7710',4,x+s*25,145,x+s*20,155,x+s*23,169)
+  stroke(leon?'#50392a':ink,11,x-s*18,77,x+s*14,61,x+s*23,65);
+  stroke(leon?'#b07557':'#bf7710',4,x+s*25,145,x+s*20,155,x+s*23,169)
  }
  stroke(ink,6,235,192,253,187,275,192);
- if(hunter)stroke('#986952',3,246,206,264,205);
+ if(leon)stroke('#986952',3,246,206,264,205);
 }
-function dressFigure(T,body,hunter){
+function dressFigure(T,body,leon){
  const {head,arms,legs,chest,brick,tube,toy,group}=body;
- const hair=hunter?[0x775337,0x926c4b,0xa9805b,0x593b28]:[0x9ea3a7,0xd3d6da,0xbcc2cc,0x777e85];
+ const hair=leon?[0x775337,0x926c4b,0xa9805b,0x593b28]:[0x9ea3a7,0xd3d6da,0xbcc2cc,0x777e85];
  function strand(col,r,...points){
   const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));
   const g=new T.TubeGeometry(curve,10,r,9,false),p=g.attributes.position;
@@ -88,7 +88,7 @@ function dressFigure(T,body,hunter){
   for(let j=0;j<3;j++)strand(hair[(j+1)%4],.089,[side*.328,.326-j*.04,.16-j*.145],
    [side*.365,.502,.185-j*.145],[side*.27,.644,.19-j*.134],[side*.095,.694,.095-j*.083]);
   const leg=legs[side<0?0:1].thigh;
-  if(hunter){
+  if(leon){
    for(const y of [-.23,-.335]){
     brick(leg,0x191715,0,y,0,.369,.073,.366,.01);
     brick(leg,0xa7a59c,.06*side,y,.188,.139,.045,.012,.005)
@@ -97,7 +97,7 @@ function dressFigure(T,body,hunter){
    brick(arms[side<0?0:1].elbow,0x412820,0,-.15,0,.253,.17,.26,.033)
   }
  }
- if(hunter){
+ if(leon){
   strand(hair[1],.1,[-.264,.679,.13],[-.14,.727,.289],[.06,.621,.322],[.235,.484,.294],[.275,.305,.219]);
   strand(hair[0],.086,[-.248,.632,.128],[-.242,.67,.264],[-.18,.559,.317],[-.222,.367,.284]);
   brick(chest,0x372921,0,.39,-.302,.51,.557,.214,.05);

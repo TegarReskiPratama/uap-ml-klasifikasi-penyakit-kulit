@@ -61,8 +61,7 @@ entry.addEventListener('click',e=>{
   enterRoom();
   if(failed){returnToDeck();$('noGpu').hidden=false;return}
   if(lite)lightMode(false);
-  go(-1,false,key==='professor'?0:2);
-  if(key==='guard')$('inspectHunter').click();
+  if(key==='guard')labConsole.choose(6);else go(-1,false,0);
   return
  }
  go(key==='lab'?-1:Number(key));
@@ -70,13 +69,4 @@ entry.addEventListener('click',e=>{
 });
 $('backToDeck').onclick=returnToDeck;
 $('motion').onclick=()=>{paused=!paused;syncMotion()};
-$('changeGuard').onclick=()=>{
- scene?.alternateGuard();
- const b=$('changeGuard');b.textContent=b.textContent==='Penjaga R-07'?'Pemburu':'Penjaga R-07'
-};
-$('inspectHunter').onclick=()=>{
- const btn=$('inspectHunter'),on=btn.getAttribute('aria-pressed')!=='true';
- btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Lihat arena':'Potret 3D';
- scene?.portrait(on)
-};
 reduced.addEventListener('change',()=>{paused=reduced.matches;syncMotion()});
